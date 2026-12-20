@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Pagina privata: niente indicizzazione sui motori di ricerca -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0d0d0f">
+  <meta name="color-scheme" content="dark">
+  <!-- "Aggiungi a Home": si apre a tutto schermo come un'app -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="STARK OS">
+  <meta name="format-detection" content="telephone=no">
+  <title>STARK OS · Archivio di Marco</title>
+  <!-- Favicon: piccolo reattore disegnato in SVG, nessun file esterno -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230d0d0f'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23d4af37' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23e23636' stroke-width='2' stroke-dasharray='3 1.4'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23d4af37'/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <h1 class="sr-only">STARK OS — Archivio personale di Marco</h1>
+
+  <noscript>
+    <p class="noscript">Questo archivio richiede JavaScript attivo, signore.</p>
+  </noscript>
+
+  <!-- ============ FASE 1 · INTRO ============ -->
+  <section id="intro" class="intro" aria-label="Introduzione" hidden>
+    <div class="intro-stage" aria-hidden="true">
+      <div class="intro-book" id="intro-book"></div>
+    </div>
+    <div class="intro-tint" aria-hidden="true"></div>
+    <div class="intro-title">
+      <span class="intro-title-box" id="intro-title-text">MARK.25</span>
+      <span class="intro-sub" id="intro-sub">PROTOCOLLO MARCO</span>
+    </div>
+    <div class="intro-progress" aria-hidden="true"></div>
+    <button type="button" class="intro-skip" id="intro-skip">
+      Salta intro <kbd aria-hidden="true">Esc</kbd>
+    </button>
+  </section>
+
+  <!-- ============ FASE 2 · TERMINALE J.A.R.V.I.S. (chat) ============ -->
+  <section id="terminal" class="view terminal" aria-labelledby="term-title" hidden>
+    <div class="jv">
+      <header class="jv-head">
+        <div class="jv-orb" id="jv-orb" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="jv-id">
+          <h2 id="term-title">J.A.R.V.I.S.</h2>
+          <p class="jv-status" id="jv-status" aria-live="polite">Online</p>
+        </div>
+        <span class="jv-counter label" id="q-counter"></span>
+      </header>
+      <div class="steps jv-steps" id="q-steps" aria-hidden="true"></div>
+
+      <ol class="jv-log" id="jv-log" role="log" aria-live="polite" aria-label="Conversazione con J.A.R.V.I.S."></ol>
+
+      <form class="jv-input" id="q-form" autocomplete="off" novalidate>
+        <label for="q-input" class="sr-only">La tua risposta</label>
+        <div class="jv-field" id="jv-field">
+          <input id="q-input" name="risposta" type="text" autocapitalize="off" autocorrect="off"
+                 spellcheck="false" enterkeyhint="send" placeholder="Rispondi a J.A.R.V.I.S.…" disabled>
+          <button type="submit" class="jv-send" id="q-submit" aria-label="Invia risposta" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div class="access-granted" id="access-granted" hidden>
+      <div class="access-inner">
+        <span class="access-line" aria-hidden="true"></span>
+        <p role="status">ACCESSO CONCESSO</p>
+        <span class="access-line" aria-hidden="true"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FASE 3 · DASHBOARD ============ -->
+  <section id="dashboard" class="view dashboard" aria-label="Archivio" hidden>
+    <header class="dash-head" id="dash-head">
+      <div class="dash-head-inner">
+        <div class="brand">
+          <span class="brand-mark" id="brand-mark" aria-hidden="true"></span>
+          <span class="brand-name">STARK OS</span>
+        </div>
+        <p class="dash-head-title" id="dash-head-title" aria-hidden="true"></p>
+        <p class="dash-status label"><span class="status-dot is-ok" aria-hidden="true"></span><span class="dash-status-text">Archivio sbloccato</span></p>
+      </div>
+    </header>
+
+    <main class="dash-main">
+      <!-- TAB 1 · MESSAGGIO -->
+      <div class="panel" role="tabpanel" id="panel-messaggio" aria-labelledby="tab-messaggio" tabindex="0">
+        <!-- Benvenuto di J.A.R.V.I.S. -->
+        <header class="welcome section-head">
+          <div class="welcome-orb" id="welcome-orb" aria-hidden="true"></div>
+          <p class="eyebrow" id="welcome-time"></p>
+          <h2 id="welcome-title">Bentornato, Marco</h2>
+          <p class="welcome-line" id="welcome-line"></p>
+          <ul class="welcome-chips" aria-label="Stato dei sistemi">
+            <li><span class="status-dot is-ok" aria-hidden="true"></span>Sistemi operativi</li>
+            <li id="chip-read"></li>
+          </ul>
+        </header>
+
+        <!-- Riprendi da qui: il prossimo numero da leggere -->
+        <button type="button" class="resume" id="resume" aria-describedby="resume-title">
+          <span class="resume-cover" id="resume-cover" aria-hidden="true"></span>
+          <span class="resume-body">
+            <span class="label resume-kicker" id="resume-kicker">Riprendi da qui</span>
+            <span class="resume-title" id="resume-title"></span>
+            <span class="resume-meta" id="resume-meta"></span>
+            <span class="resume-bar" aria-hidden="true"><i id="resume-bar"></i></span>
+          </span>
+          <svg class="resume-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+
+        <!-- La lettera: un messaggio in arrivo -->
+        <article class="letter card" aria-labelledby="letter-h">
+          <header class="letter-head">
+            <span class="letter-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
+            </span>
+            <span class="letter-from">
+              <span class="label">Messaggio da</span>
+              <strong id="letter-h">K.</strong>
+            </span>
+            <time class="label letter-date" id="letter-date"></time>
+          </header>
+          <div class="letter-body" id="letter-body"></div>
+          <p class="letter-sign" id="letter-sign"></p>
+        </article>
+
+        <aside class="voucher" id="voucher" aria-labelledby="voucher-title" hidden>
+          <p class="voucher-tag label"><span class="status-dot" aria-hidden="true"></span>Protocollo attivo · Buono regalo</p>
+          <h3 class="voucher-title" id="voucher-title"></h3>
+          <p class="voucher-text" id="voucher-text"></p>
+        </aside>
+      </div>
+
+      <!-- TAB 2 · READING COMPANION -->
+      <div class="panel" role="tabpanel" id="panel-lettura" aria-labelledby="tab-lettura" tabindex="0" hidden>
+        <header class="section-head">
+          <p class="eyebrow">Archivio Stark · J.A.R.V.I.S.</p>
+          <h2 id="book-title"></h2>
+          <p class="lead" id="book-meta"></p>
+        </header>
+
+        <!-- Riepilogo: indicatore circolare stile reattore -->
+        <section class="hud card" aria-label="Riepilogo letture">
+          <div class="hud-gauge" id="read-bar" role="progressbar" aria-label="Storie lette"
+               aria-valuemin="0" aria-valuemax="15" aria-valuenow="0">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="hud-track" cx="60" cy="60" r="52"/>
+              <circle class="hud-ticks" cx="60" cy="60" r="44"/>
+              <circle class="hud-fill" id="read-bar-fill" cx="60" cy="60" r="52" pathLength="100"/>
+            </svg>
+            <div class="hud-center">
+              <strong id="read-pct">0%</strong>
+              <span class="label">Letto</span>
+            </div>
+          </div>
+          <div class="hud-side">
+            <p class="hud-count"><strong id="read-num">0</strong><span id="read-total">/ 15 numeri</span></p>
+            <dl class="hud-stats">
+              <div><dt class="label">Voto medio</dt><dd id="stat-avg">—</dd></div>
+              <div><dt class="label">Preferito</dt><dd id="stat-fav">—</dd></div>
+              <div><dt class="label">Note</dt><dd id="stat-notes">0</dd></div>
+              <div><dt class="label">Prossimo</dt><dd id="stat-next">—</dd></div>
+            </dl>
+          </div>
+        </section>
+
+        <div class="reading-sticky">
+          <div class="segmented" role="group" aria-label="Filtra i numeri" id="story-filter">
+            <button type="button" data-filter="tutte" aria-pressed="true">Tutti<span class="count" id="count-tutte"></span></button>
+            <button type="button" data-filter="da-leggere" aria-pressed="false">Da leggere<span class="count" id="count-da-leggere"></span></button>
+            <button type="button" data-filter="lette" aria-pressed="false">Letti<span class="count" id="count-lette"></span></button>
+          </div>
+        </div>
+
+        <ol class="dossier-grid" id="story-list"></ol>
+        <p class="empty-state" id="story-empty" hidden></p>
+
+        <div class="backup">
+          <p class="label">Backup dei progressi</p>
+          <div class="backup-actions">
+            <button type="button" class="btn btn-ghost btn-sm" id="export-btn">Esporta backup</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="import-btn">Importa backup</button>
+            <input type="file" id="import-file" accept="application/json,.json" hidden>
+          </div>
+          <p class="backup-msg" id="backup-msg" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <!-- TAB 3 · STAMPA 3D -->
+      <div class="panel" role="tabpanel" id="panel-stampa" aria-labelledby="tab-stampa" tabindex="0" hidden>
+        <header class="section-head">
+          <p class="eyebrow">Protocollo stampa 3D</p>
+          <h2>Segnalibro Reattore</h2>
+          <p class="lead">150 × 40 mm · rilievo 0.6 mm · nessun supporto</p>
+        </header>
+
+        <article class="card">
+          <div class="print-hero">
+            <div class="reactor-wrap" id="reactor-big"></div>
+            <div class="print-hero-text">
+              <p class="label">File di stampa</p>
+              <p>Un segnalibro sottile con il reattore in rilievo e le vostre iniziali. Si stampa in meno di un'ora.</p>
+            </div>
+            <div class="stl-action" id="stl-action">
+              <p class="stl-checking">Verifica file in corso…</p>
+            </div>
+          </div>
+        </article>
+
+        <section class="card" aria-labelledby="params-title">
+          <h3 class="label" id="params-title">Parametri</h3>
+          <dl class="params">
+            <div><dt class="label">Materiale</dt><dd>PLA</dd></div>
+            <div><dt class="label">Altezza layer</dt><dd>0.2 mm</dd></div>
+            <div><dt class="label">Supporti</dt><dd>No</dd></div>
+            <div><dt class="label">Riempimento</dt><dd>15–20%</dd></div>
+          </dl>
+        </section>
+
+        <section class="card" aria-labelledby="steps-title">
+          <h3 class="label" id="steps-title">Procedura</h3>
+          <ol class="print-steps">
+            <li><span><strong>Scarica il file .STL</strong> e aprilo nello slicer (Cura, PrusaSlicer, Bambu Studio…).</span></li>
+            <li><span>Appoggialo <strong>con il lato del rilievo verso l'alto</strong>: è già orientato così.</span></li>
+            <li class="is-key"><span>Per far risaltare il rilievo, metti in pausa e cambia filamento a <span class="hl">Z = 0.8 mm</span> (inizio del rilievo, dopo 4 layer).</span></li>
+            <li><span>Avvia la stampa e lascia raffreddare il piatto prima di staccarlo.</span></li>
+          </ol>
+        </section>
+      </div>
+
+      <footer class="dash-foot">
+        <button type="button" class="link-btn" id="replay-intro">Rivedi intro</button>
+        <span aria-hidden="true">·</span>
+        <button type="button" class="link-btn" id="relock">Blocca di nuovo</button>
+      </footer>
+    </main>
+
+    <!-- Dossier del numero (si apre toccando una copertina) -->
+    <dialog class="dossier" id="dossier" aria-labelledby="dos-title">
+      <div class="dossier-inner">
+        <div class="dossier-bar">
+          <span class="dossier-file label" id="dos-file"></span>
+          <button type="button" class="sheet-close" id="dos-close" aria-label="Chiudi dossier">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
+        <div class="dossier-scroll" id="dos-scroll">
+          <figure class="dossier-hero" id="dos-hero"></figure>
+
+          <header class="dossier-head">
+            <p class="dossier-series" id="dos-series"></p>
+            <h3 class="dossier-title" id="dos-title"></h3>
+            <dl class="dossier-facts">
+              <div><dt class="label">Uscita</dt><dd id="dos-date"></dd></div>
+              <div><dt class="label">Autori</dt><dd id="dos-authors"></dd></div>
+            </dl>
+          </header>
+
+          <section class="dossier-block dossier-jarvis">
+            <h4 class="dossier-h"><span class="mini-orb" aria-hidden="true"></span>Analisi J.A.R.V.I.S.</h4>
+            <p id="dos-plot"></p>
+          </section>
+
+          <section class="dossier-block">
+            <h4 class="dossier-h">Dati riservati</h4>
+            <ol class="intel" id="dos-intel"></ol>
+          </section>
+
+          <section class="dossier-block dossier-film" id="dos-film-wrap">
+            <h4 class="dossier-h">Collegamento MCU</h4>
+            <p id="dos-film"></p>
+          </section>
+
+          <section class="dossier-block dossier-diary" aria-labelledby="dos-diary-h">
+            <h4 class="dossier-h" id="dos-diary-h">Il tuo diario</h4>
+            <div class="diary-row">
+              <label class="check"><input type="checkbox" id="dos-read"><span>Letto</span></label>
+              <div class="stars" id="dos-stars" role="group" aria-label="Voto"></div>
+            </div>
+            <label class="sr-only" for="dos-note">Nota personale</label>
+            <textarea class="note" id="dos-note" rows="3" maxlength="5000" placeholder="Pensieri, citazioni, vignette preferite…"></textarea>
+            <p class="note-saved label" id="dos-saved" aria-live="polite"></p>
+          </section>
+        </div>
+        <div class="sheet-nav">
+          <button type="button" class="btn btn-ghost" id="dos-prev">‹ Precedente</button>
+          <button type="button" class="btn btn-ghost" id="dos-next">Successivo ›</button>
+        </div>
+      </div>
+    </dialog>
+
+    <nav class="tabbar" aria-label="Sezioni dell'archivio">
+      <div class="tablist" role="tablist" aria-label="Sezioni dell'archivio">
+        <button type="button" role="tab" class="tab" id="tab-messaggio" data-tab="messaggio"
+                aria-controls="panel-messaggio" aria-selected="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg>
+          <span>Messaggio</span>
+        </button>
+        <button type="button" role="tab" class="tab" id="tab-lettura" data-tab="lettura"
+                aria-controls="panel-lettura" aria-selected="false" tabindex="-1">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5Z"/><path d="M12 6.5v13"/></svg>
+          <span>Archivio</span>
+        </button>
+        <button type="button" role="tab" class="tab" id="tab-stampa" data-tab="stampa"
+                aria-controls="panel-stampa" aria-selected="false" tabindex="-1">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>
+          <span>Stampa 3D</span>
+        </button>
+      </div>
+    </nav>
+  </section>
+</body>
+</html>
