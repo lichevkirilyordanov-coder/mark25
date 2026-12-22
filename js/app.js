@@ -1017,19 +1017,29 @@ const Intro = (() => {
      Le lettere sono buchi veri: attraverso si vede il montaggio, come nel resto dello sfondo. */
   /* Logo alla Marvel: Anton maiuscolo, spaziatura strettissima (-0,05 em), allungato in altezza del 112%,
      poco rosso intorno (margine ≈ 7% dell'altezza). cap = altezza delle maiuscole, misurata col font vero. */
-  const LOGO = { fs: 100, stretch: 1.12, pad: 0.07, padXk: 1.3, depth: 26, step: 1.7 };
+  const LOGO = { fs: 100, stretch: 1.12, pad: 0.07, padXk: 1.3, depth: 26, spacing: -0.05 };
   function logoMetrics() {
     let ascent = 73.5; // altezza maiuscole di Anton a 100px, se la misura non è disponibile
+    let width = 346;   // larghezza del titolo senza spaziatura
     try {
       const ctx = document.createElement('canvas').getContext('2d');
       ctx.font = `${LOGO.fs}px Anton`;
       const m = ctx.measureText(INTRO_TITLE);
       if (m.actualBoundingBoxAscent > 0) ascent = m.actualBoundingBoxAscent;
+      if (m.width > 0) width = m.width;
     } catch (_) { /* resta il valore di riserva */ }
     const cap = ascent * LOGO.stretch;
     const H = cap / (1 - LOGO.pad * 2);
     const padY = H * LOGO.pad;
-    return { cap, H, padY, padX: padY * LOGO.padXk };
+    const padX = padY * LOGO.padXk;
+    // la spaziatura la contiamo noi: Safari e Chrome la misurano in modo diverso dentro l'SVG
+    const W = Math.ceil(width + LOGO.spacing * LOGO.fs * (INTRO_TITLE.length - 1) + padX * 2);
+    return { cap, H, padY, padX, W };
+  }
+  /* Anton può arrivare tardi: se le misure non sono più quelle usate, la lastra si rifà */
+  let builtW = 0;
+  function refitLogo() {
+    if (running && logoMetrics().W !== builtW) buildLogo();
   }
   const svgEl = (tag, attrs = {}) => {
     const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
@@ -1038,8 +1048,9 @@ const Intro = (() => {
   };
 
   function buildLogo() {
-    const { fs, stretch, depth, step } = LOGO;
-    const { cap, H, padY, padX } = logoMetrics();
+    const { fs, stretch, depth } = LOGO;
+    const { cap, H, padY, padX, W } = logoMetrics();
+    builtW = W;
     const base = padY + cap; // linea di base: le lettere si allungano verso l'alto da qui
     const text = (attrs = {}) => {
       const t = svgEl('text', {
@@ -1050,15 +1061,6 @@ const Intro = (() => {
       t.textContent = INTRO_TITLE;
       return t;
     };
-    // misura il titolo con il font reale
-    const probe = svgEl('svg', { class: 'intro-logo' });
-    logoHost.replaceChildren(probe);
-    const pt = text();
-    probe.append(pt);
-    // getComputedTextLength conta anche la spaziatura negativa dopo l'ultima lettera: la togliamo
-    const tail = parseFloat(getComputedStyle(pt).letterSpacing) || 0;
-    const W = Math.ceil(pt.getComputedTextLength() - tail + padX * 2);
-
     // una lastra: rettangolo bucato dalle lettere (id diversi per ogni copia)
     const plate = (id, cls, fill, extra = []) => {
       const svg = svgEl('svg', { class: cls, viewBox: `0 0 ${W} ${H}`, 'aria-hidden': 'true' });
@@ -1109,7 +1111,7 @@ const Intro = (() => {
       const l = plate(`d${i}`, 'logo-depth', `hsl(212 7% ${light}%)`);
       // al lampo i fianchi passano dal grigio acciaio al rosso scuro (stessa luce, altra tinta)
       l.lastChild.style.fill = `hsl(var(--dh, 212) var(--ds, 7%) calc(${light}% * var(--dk, 1)))`;
-      l.style.transform = `translateZ(${(-i * step).toFixed(1)}px)`;
+      l.style.transform = `translateZ(calc(var(--lh) * ${(-i * 0.019).toFixed(3)}))`;
       layers.push(l);
     }
     logoHost.replaceChildren(...layers, face);
@@ -1214,12 +1216,6 @@ const Intro = (() => {
     const fontReady = document.fonts && document.fonts.load
       ? Promise.race([Promise.all([document.fonts.load('1em Anton'), document.fonts.load('1em "Bebas Neue"')]), new Promise((r) => setTimeout(r, 700))])
       : Promise.resolve();
-    // con una rete lenta Anton può arrivare dopo l'attesa: se il titolo non è ancora comparso, si rimisura
-    if (document.fonts && document.fonts.load) {
-      document.fonts.load('1em Anton').then(() => {
-        if (running && !root.classList.contains('phase-title')) buildLogo();
-      }).catch(() => {});
-    }
     Promise.all([introImagesReady, fontReady]).then(([images]) => {
       if (!running) return; // saltata nel frattempo
       buildLogo(); // di nuovo, ora che Anton è caricato: misure esatte
@@ -1265,6 +1261,8 @@ const Intro = (() => {
 
   /* Titolo, buio e uscita, a partire dall'inizio del montaggio */
   function schedule() {
+    // la misura si ricontrolla appena prima che la lastra entri in scena
+    at(INTRO_TIMING.titleAt - 250, refitLogo);
     at(INTRO_TIMING.titleAt, () => root.classList.add('phase-title'));
     at(INTRO_TIMING.brandAt, () => root.classList.add('phase-brand'));
     at(INTRO_TIMING.glitchAt, glitch);
@@ -1277,6 +1275,8 @@ const Intro = (() => {
     });
     at(INTRO_TIMING.leaveAt, () => finish(false));
   }
+
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', refitLogo);
 
   return { start };
 })();
@@ -1344,13 +1344,11 @@ const Terminal = (() => {
     el.jv.classList.toggle('is-speaking', on);
   }
 
-  /* Mentre J.A.R.V.I.S. parla il campo resta attivo ma in sola lettura: se fosse "disabled"
-     il telefono chiuderebbe la tastiera dopo ogni risposta e la riaprirebbe alla domanda dopo */
+  /* Il campo è sempre scrivibile, anche mentre J.A.R.V.I.S. parla: si blocca solo l'invio.
+     Mai "disabled" o "readonly": su iPhone un campo toccato mentre è bloccato non apre più la tastiera */
   function setInputEnabled(on) {
-    el.input.readOnly = !on;
-    el.input.setAttribute('aria-disabled', String(!on));
     el.form.classList.toggle('is-waiting', !on);
-    el.submit.disabled = !on;
+    el.submit.setAttribute('aria-disabled', String(!on));
     busy = !on;
   }
 
@@ -1825,6 +1823,9 @@ const Terminal = (() => {
   trackViewport();
 
   el.form.addEventListener('submit', onSubmit);
+  // il tasto invia non ruba il focus (la tastiera resta aperta); tutta la barra porta al campo
+  el.submit.addEventListener('mousedown', (e) => e.preventDefault());
+  el.field.addEventListener('click', (e) => { if (e.target === el.field) el.input.focus(); });
   el.field.addEventListener('animationend', () => el.field.classList.remove('is-error'));
   // Tocco sulla chat = completa la scrittura in corso
   el.log.addEventListener('pointerdown', () => completeTyping());
