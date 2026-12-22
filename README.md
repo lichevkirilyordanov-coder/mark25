@@ -1,6 +1,6 @@
 # STARK OS · Archivio di Marco
 
-Sito statico (HTML, CSS e JS vanilla) con intro a fumetti "MARK.25", terminale J.A.R.V.I.S. a 3 domande e una dashboard con lettera, Reading Companion e download del segnalibro in 3D.
+Sito statico (HTML, CSS e JS vanilla) con intro a fumetti "MARKVEL", chat con J.A.R.V.I.S. (6 domande con indizi e spiegazioni) e una dashboard con lettera, Reading Companion e download del segnalibro in 3D.
 
 ```
 index.html               struttura della pagina
@@ -40,18 +40,26 @@ Tutto si trova nel blocco **CONFIGURAZIONE** in cima a `js/app.js`:
 
 | Costante | Cosa contiene |
 |---|---|
-| `LETTERA` | data, testo (template string: gli a capo vengono mantenuti) e firma |
-| `BUONO` | box "Protocollo attivo / Buono regalo" (`attivo: false` lo nasconde) |
-| `QUESTIONS` | le domande (con livello), le risposte accettate e gli hint; il numero è libero |
-| `JARVIS_ERRORI` | le frasi ironiche per le risposte sbagliate |
-| `INTRO_IMAGES` | `null` = l'intro sfoglia le immagini dei numeri (`img` in STORIES) più `INTRO_EXTRA`; `[]` = solo pagine disegnate in CSS; oppure un elenco di file |
+| `FUMETTO` | la tavola a fumetti che si apre per prima dalla busta: didascalia, le tre battute di Iron Man (una per vignetta, compaiono una alla volta) e la battuta sopra i buoni. Il personaggio è `assets/ironman-vignetta.webp` |
+| `LETTERA` | mittente, testo e firma. Nel testo una riga con soli trattini (`---`) separa i frammenti; gli a capo vengono mantenuti |
+| `BUONI` | ultima pagina del regalo: "Stark Industries presenta", titolo, lista dei buoni (titolo + testo) e firma. `attivo: false` la toglie |
+| `PENSIERINO` | il messaggio che J.A.R.V.I.S. scrive la prima volta che si entra dopo il quiz (si vede una volta sola; per rivederlo cancella `pensierino_visto` dal localStorage) |
+| `ARMATURE` | tab Media (sezioni Armature, Canzoni, Film; le copertine sono solo nell'Archivio) → Armature: `fumetti` e `film`, ognuna con nome, dove, anno, `nota`, `aneddoto` (il riquadro «Lo sapevi?») e `img` (in assets/armature/). `pos` sceglie quale parte della vignetta tenere; i 3 colori disegnano un elmetto se manca l'immagine |
+| `CANZONI` | tab Media → Canzoni: titolo, artista, film, scena. Il tasto apre la ricerca su Spotify |
+| `FILM` | tab Media → Film: titolo, anno, descrizione e `id` della pagina Disney+ (la parte finale dell'indirizzo). `poster`: locandina in assets/film/ (senza, si vede una locandina disegnata). `saga: true` = trilogia di Iron Man |
+| `CURIOSITA` | le curiosità della Home (`cat` + `testo`), una a ogni tocco del nucleo di J.A.R.V.I.S. |
+| `QUESTIONS` | le domande: livello, risposte accettate, `soluzione`, parole `quasi`, `indizi` (dal più vago al più esplicito) e `spiegazione` mostrata dopo la risposta; il numero è libero |
+| `JARVIS_BENVENUTO` | i messaggi di benvenuto; `{natale}` diventa "Oggi è Natale", "È la vigilia di Natale"… secondo la data |
+| `JARVIS_ULTRON`, `JARVIS_REGOLE` | le risposte ai pulsanti "Chi è Ultron?" e "Come funziona?" |
+| `JARVIS_ERRORI`, `JARVIS_QUASI`, `JARVIS_OK`, `JARVIS_OK_AIUTATO`, `JARVIS_FINALE` | le frasi per risposte sbagliate, quasi giuste, giuste (con o senza aiuti) e la chiusura |
+| `INTRO_IMAGES` | `null` = l'intro usa le tavole di `INTRO_TAVOLE` e le copertine dei numeri (`img` in STORIES); oppure un elenco di file |
 | `TAB_STAMPA_ATTIVA` | `false` = solo Messaggio e Archivio; `true` = torna la tab "Stampa 3D" |
 | `LIBRO` | titolo e dettagli del volume nel Reading Companion |
 | `STORIES` | i 15 numeri del volume con il loro dossier: `img` (`assets/storie/NN.webp`, `null` = copertina disegnata), `trama`, `curiosita`, `film`. Non cambiare gli `id` dopo la consegna: sono le chiavi dei progressi salvati |
-| `INTRO_EXTRA` | tavole aggiuntive per l'intro finché non ci sono tutte le immagini dei numeri |
-| `INTRO_TITLE`, `INTRO_SUBTITLE` | titolo dell'intro ("MARK.25") e riga sotto |
-| `INTRO_FLASH_WORDS` | le parole che compaiono nelle vignette dell'intro |
-| `INTRO_TIMING` | tempi dell'intro (sfoglio, ingresso titolo, dissolvenza) |
+| `INTRO_TAVOLE` | tavole interne per i primi piani a inchiostro e in seppia all'inizio dell'intro |
+| `INTRO_TITLE`, `INTRO_SUBTITLE` | titolo dell'intro ("MARKVEL", lettere bucate) e sotto, su due righe: `prima` ("IO SONO") e `da` ("MARK"), che glitcha e diventa `a` ("IRON MAN"); tempo in `INTRO_TIMING.glitchAt` |
+| `INTRO_FLASH_WORDS` | le tre scritte che passano in trasparenza sul montaggio, una per fase |
+| `INTRO_TIMING` | tempi dell'intro, in stile Marvel Studios: montaggio veloce (inchiostro, seppia, colore), titolo in metallo 3D con le lettere bucate, dissolvenza al buio verso J.A.R.V.I.S. |
 | `STL_PATH` | percorso del file STL |
 
 Nota sulle storie: le schede del libro elencano 14 voci; *Iron Man #215/216* è stato diviso in due storie per arrivare alle 15 dichiarate. Gli autori mancanti si completano dall'indice del volume.
@@ -60,6 +68,6 @@ Per i test: nel footer della dashboard trovi "Rivedi intro" e "Blocca di nuovo".
 
 ## Sul telefono
 
-- Da Safari/Chrome: **Condividi → Aggiungi a Home**. Il sito si apre a tutto schermo come un'app, con l'icona del reattore (`assets/icon.svg`, `assets/apple-touch-icon.png`).
+- Da Safari/Chrome: **Condividi → Aggiungi a Home**. Il sito si apre a tutto schermo come un'app, con l'icona del reattore azzurro di J.A.R.V.I.S. (`assets/apple-touch-icon.png` per iPhone, `assets/icon-192.png` e `icon-512.png` per Android, `assets/favicon-32.png` per la scheda del browser).
 - La chat di J.A.R.V.I.S. segue l'altezza reale dello schermo: con la tastiera aperta il campo di risposta resta visibile.
 - Nell'Archivio la scheda si chiude trascinandola in basso; scorrendo l'immagine a destra/sinistra si passa alla tavola successiva.

@@ -5,25 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <!-- Pagina privata: niente indicizzazione sui motori di ricerca -->
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#0d0d0f">
+  <meta name="theme-color" content="#09090b">
   <meta name="color-scheme" content="dark">
   <!-- "Aggiungi a Home": si apre a tutto schermo come un'app -->
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=2">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="STARK OS">
   <meta name="format-detection" content="telephone=no">
   <title>STARK OS · Archivio di Marco</title>
-  <!-- Favicon: piccolo reattore disegnato in SVG, nessun file esterno -->
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230d0d0f'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23d4af37' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23e23636' stroke-width='2' stroke-dasharray='3 1.4'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23d4af37'/%3E%3C/svg%3E">
+  <!-- Favicon: lo stesso reattore dell'icona -->
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="css/style.css">
-  <script src="js/app.js" defer></script>
+  <link rel="preload" href="assets/fonts/stark-bold.otf" as="font" type="font/otf" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bangers&family=Bebas+Neue&family=Patrick+Hand&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="css/style.css?v=2697">
+  <script src="js/app.js?v=2697" defer></script>
 </head>
 <body>
   <h1 class="sr-only">STARK OS — Archivio personale di Marco</h1>
@@ -34,17 +35,24 @@
 
   <!-- ============ FASE 1 · INTRO ============ -->
   <section id="intro" class="intro" aria-label="Introduzione" hidden>
-    <div class="intro-stage" aria-hidden="true">
-      <div class="intro-book" id="intro-book"></div>
-    </div>
+    <div class="intro-stage" id="intro-stage" aria-hidden="true"></div>
     <div class="intro-tint" aria-hidden="true"></div>
+    <div class="intro-leak" aria-hidden="true"></div>
+    <div class="intro-fx" id="intro-fx" aria-hidden="true"></div>
+    <div class="intro-grain" aria-hidden="true"></div>
+    <div class="intro-shade" aria-hidden="true"></div>
     <div class="intro-title">
-      <span class="intro-title-box" id="intro-title-text">MARK.25</span>
-      <span class="intro-sub" id="intro-sub">PROTOCOLLO MARCO</span>
+      <div class="intro-cam" id="intro-cam">
+        <div class="intro-logo-host" id="intro-logo"></div>
+        <span class="intro-sub" id="intro-sub">IO SONO <span class="sub-swap">MARK</span></span>
+      </div>
     </div>
-    <div class="intro-progress" aria-hidden="true"></div>
-    <button type="button" class="intro-skip" id="intro-skip">
-      Salta intro <kbd aria-hidden="true">Esc</kbd>
+    <div class="intro-flash" aria-hidden="true"></div>
+    <div class="intro-pop" aria-hidden="true"></div>
+    <!-- Per saltare bisogna tenere premuto: un tocco per sbaglio non fa niente -->
+    <button type="button" class="intro-skip" id="intro-skip" aria-label="Salta intro (tieni premuto, oppure Esc)">
+      <span class="skip-label">Tieni premuto per saltare</span>
+      <span class="skip-bar" aria-hidden="true"></span>
     </button>
   </section>
 
@@ -63,6 +71,7 @@
 
       <ol class="jv-log" id="jv-log" role="log" aria-live="polite" aria-label="Conversazione con J.A.R.V.I.S."></ol>
 
+      <div class="jv-quick" id="jv-quick" role="group" aria-label="Risposte rapide" hidden></div>
       <form class="jv-input" id="q-form" autocomplete="off" novalidate>
         <label for="q-input" class="sr-only">La tua risposta</label>
         <div class="jv-field" id="jv-field">
@@ -77,9 +86,15 @@
 
     <div class="access-granted" id="access-granted" hidden>
       <div class="access-inner">
-        <span class="access-line" aria-hidden="true"></span>
-        <p role="status">ACCESSO CONCESSO</p>
-        <span class="access-line" aria-hidden="true"></span>
+        <svg class="access-ring" viewBox="0 0 100 100" aria-hidden="true">
+          <defs><radialGradient id="ar-glow"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#c8f3ff"/><stop offset=".7" stop-color="#8fe3ff" stop-opacity=".6"/><stop offset="1" stop-color="#8fe3ff" stop-opacity="0"/></radialGradient></defs>
+          <circle class="ar-track" cx="50" cy="50" r="46"/>
+          <circle class="ar-fill" cx="50" cy="50" r="46" pathLength="100"/>
+          <circle class="ar-core" cx="50" cy="50" r="24"/>
+        </svg>
+        <p class="access-title" role="status">Accesso concesso</p>
+        <p class="access-sub">Bentornato a casa, Marco</p>
+        <ul class="access-log" id="access-log"></ul>
       </div>
     </div>
   </section>
@@ -89,127 +104,162 @@
     <header class="dash-head" id="dash-head">
       <div class="dash-head-inner">
         <div class="brand">
-          <span class="brand-mark" id="brand-mark" aria-hidden="true"></span>
-          <span class="brand-name">STARK OS</span>
+          <span class="orb orb-sm" aria-hidden="true"></span>
+          <span class="brand-name">J.A.R.V.I.S.</span>
         </div>
         <p class="dash-head-title" id="dash-head-title" aria-hidden="true"></p>
-        <p class="dash-status label"><span class="status-dot is-ok" aria-hidden="true"></span><span class="dash-status-text">Archivio sbloccato</span></p>
+        <a class="head-progress" id="head-progress" href="#lettura" aria-label="Numeri letti">
+          <svg viewBox="0 0 36 36" aria-hidden="true">
+            <circle class="hp-track" cx="18" cy="18" r="15"/>
+            <circle class="hp-fill" id="head-ring" cx="18" cy="18" r="15" pathLength="100"/>
+          </svg>
+          <span id="head-read">0/15</span>
+        </a>
       </div>
     </header>
 
     <main class="dash-main">
-      <!-- TAB 1 · MESSAGGIO -->
+      <!-- TAB 1 · HOME -->
       <div class="panel" role="tabpanel" id="panel-messaggio" aria-labelledby="tab-messaggio" tabindex="0">
-        <!-- Benvenuto di J.A.R.V.I.S. -->
-        <header class="welcome section-head">
-          <div class="welcome-orb" id="welcome-orb" aria-hidden="true"></div>
-          <p class="eyebrow" id="welcome-time"></p>
-          <h2 id="welcome-title">Bentornato, Marco</h2>
-          <p class="welcome-line" id="welcome-line"></p>
-          <ul class="welcome-chips" aria-label="Stato dei sistemi">
-            <li><span class="status-dot is-ok" aria-hidden="true"></span>Sistemi operativi</li>
-            <li id="chip-read"></li>
-          </ul>
+        <header class="hero">
+          <p class="hero-status"><span id="hero-date"></span></p>
+          <h2 class="hero-title" id="welcome-title" data-title>Bentornato, Marco.</h2>
+          <!-- Il nucleo di J.A.R.V.I.S.: si inclina verso il dito/cursore, a ogni tocco una curiosità vera -->
+          <div class="core" id="core">
+            <button type="button" class="core-btn" id="core-btn" aria-label="J.A.R.V.I.S.: la risposta, poi un'altra curiosità">
+              <span class="core-gimbal" aria-hidden="true">
+                <span class="core-ring core-ticks"></span>
+                <span class="core-ring core-dash"></span>
+                <span class="core-ring core-arc"></span>
+                <span class="core-glow"></span>
+                <span class="core-heart"></span>
+                <span class="core-wave"><i></i><i></i><i></i><i></i><i></i></span>
+              </span>
+            </button>
+          </div>
+          <!-- Lo sapevi? Lo dice J.A.R.V.I.S.: una domanda sotto il nucleo, la risposta al tocco -->
+          <section class="voice" id="voice" aria-label="Lo sapevi?">
+            <p class="voice-cat" id="voice-cat"></p>
+            <button type="button" class="voice-q" id="voice-q" aria-expanded="false" aria-controls="voice-a"><span id="voice-q-text" aria-hidden="true"></span></button>
+            <div class="voice-a" id="voice-a" aria-hidden="true" aria-live="polite">
+              <div class="voice-a-in">
+                <p class="voice-text" id="voice-text"></p>
+                <p class="voice-src"><span>Fonte</span> <span id="voice-src"></span></p>
+              </div>
+            </div>
+            <p class="voice-hint" id="voice-hint"></p>
+          </section>
         </header>
 
-        <!-- Riprendi da qui: il prossimo numero da leggere -->
-        <button type="button" class="resume" id="resume" aria-describedby="resume-title">
-          <span class="resume-cover" id="resume-cover" aria-hidden="true"></span>
-          <span class="resume-body">
-            <span class="label resume-kicker" id="resume-kicker">Riprendi da qui</span>
-            <span class="resume-title" id="resume-title"></span>
-            <span class="resume-meta" id="resume-meta"></span>
-            <span class="resume-bar" aria-hidden="true"><i id="resume-bar"></i></span>
+        <!-- Messaggio da Kiril: un pop-up a fumetto che resta sopra la navbar, sul lato -->
+        <button type="button" class="kiril-pop" id="open-gift" aria-label="Kiril ha un messaggio per te: aprilo">
+          <span class="kp-face" aria-hidden="true"><img src="assets/ironman-testa.webp" alt="" width="144" height="144" decoding="async"></span>
+          <span class="kp-text" aria-hidden="true">
+            <span class="kp-title">Kiril ha un messaggio per te</span>
           </span>
-          <svg class="resume-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+          <span class="kp-dot" aria-hidden="true"></span>
         </button>
 
-        <!-- La lettera: un messaggio in arrivo -->
-        <article class="letter card" aria-labelledby="letter-h">
-          <header class="letter-head">
-            <span class="letter-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
-            </span>
-            <span class="letter-from">
-              <span class="label">Messaggio da</span>
-              <strong id="letter-h">K.</strong>
-            </span>
-            <time class="label letter-date" id="letter-date"></time>
-          </header>
-          <div class="letter-body" id="letter-body"></div>
-          <p class="letter-sign" id="letter-sign"></p>
-        </article>
 
-        <aside class="voucher" id="voucher" aria-labelledby="voucher-title" hidden>
-          <p class="voucher-tag label"><span class="status-dot" aria-hidden="true"></span>Protocollo attivo · Buono regalo</p>
-          <h3 class="voucher-title" id="voucher-title"></h3>
-          <p class="voucher-text" id="voucher-text"></p>
-        </aside>
+        <h3 class="home-label">Continua a leggere</h3>
+        <!-- Prossima lettura, con l'avanzamento dentro (niente doppioni) -->
+        <button type="button" class="resume" id="resume">
+          <span class="resume-bg" id="resume-bg" aria-hidden="true"></span>
+          <span class="resume-cover" id="resume-cover" aria-hidden="true"></span>
+          <span class="resume-body">
+            <span class="kicker" id="resume-kicker">Prossima lettura</span>
+            <span class="resume-title" id="resume-title"></span>
+            <span class="resume-meta" id="resume-meta"></span>
+            <span class="resume-progress" id="resume-progress">
+              <span class="segbar" id="home-segbar" aria-hidden="true"></span>
+              <span class="resume-count" id="home-count"></span>
+            </span>
+            <span class="resume-cta" id="resume-cta">Inizia a leggere
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </span>
+          </span>
+        </button>
+
+
       </div>
 
-      <!-- TAB 2 · READING COMPANION -->
+      <!-- TAB 2 · ARCHIVIO -->
       <div class="panel" role="tabpanel" id="panel-lettura" aria-labelledby="tab-lettura" tabindex="0" hidden>
-        <header class="section-head">
-          <p class="eyebrow">Archivio Stark · J.A.R.V.I.S.</p>
-          <h2 id="book-title"></h2>
-          <p class="lead" id="book-meta"></p>
+        <!-- Il volume regalato: copertina al centro, poi la presentazione -->
+        <header class="book-hero">
+          <div class="book-stage">
+            <span class="book-glow" id="book-glow" aria-hidden="true"></span>
+            <!-- il volume: toccandolo si gira e sul retro c'è la presentazione, come una quarta di copertina -->
+            <figure class="book-cover" id="book-obj" role="button" tabindex="0" aria-pressed="false" aria-label="Gira il volume e leggi il retro">
+              <span class="book-front"><img id="book-cover" src="" alt="" decoding="async"><span class="book-sheen" aria-hidden="true"></span></span>
+              <span class="book-back" aria-hidden="true"><span class="bb-bg" id="bb-bg"></span><span class="bb-text" id="book-blurb"></span></span>
+            </figure>
+          </div>
+          <h2 id="book-title" data-title></h2>
+          <p class="page-sub" id="book-meta"></p>
+          <!-- l'azione principale della pagina: leggere -->
+          <div class="book-actions">
+            <button type="button" class="book-cta" id="book-cta"><span id="book-cta-label">Inizia dal N.01</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            <a class="book-all" href="#phases-h" id="book-all">Tutte le storie
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>
+          </div>
+          <!-- a libro finito J.A.R.V.I.S. lo dice -->
+          <p class="book-done" id="book-done" hidden></p>
         </header>
 
-        <!-- Riepilogo: indicatore circolare stile reattore -->
-        <section class="hud card" aria-label="Riepilogo letture">
-          <div class="hud-gauge" id="read-bar" role="progressbar" aria-label="Storie lette"
-               aria-valuemin="0" aria-valuemax="15" aria-valuenow="0">
-            <svg viewBox="0 0 120 120" aria-hidden="true">
-              <circle class="hud-track" cx="60" cy="60" r="52"/>
-              <circle class="hud-ticks" cx="60" cy="60" r="44"/>
-              <circle class="hud-fill" id="read-bar-fill" cx="60" cy="60" r="52" pathLength="100"/>
-            </svg>
-            <div class="hud-center">
-              <strong id="read-pct">0%</strong>
-              <span class="label">Letto</span>
-            </div>
+
+        <!-- Il tuo percorso: anello di avanzamento, a che fase sei, il prossimo numero -->
+        <!-- I numeri, divisi in fasi richiudibili; le copertine scorrono in orizzontale -->
+        <section class="phases" aria-labelledby="phases-h">
+          <div class="phases-head sec-title">
+            <h3 id="phases-h"><span class="st-word st-years" id="phases-word"><b>60</b> anni</span><span class="st-sub" id="phases-sub">in quattro fasi</span></h3>
           </div>
-          <div class="hud-side">
-            <p class="hud-count"><strong id="read-num">0</strong><span id="read-total">/ 15 numeri</span></p>
-            <dl class="hud-stats">
-              <div><dt class="label">Voto medio</dt><dd id="stat-avg">—</dd></div>
-              <div><dt class="label">Preferito</dt><dd id="stat-fav">—</dd></div>
-              <div><dt class="label">Note</dt><dd id="stat-notes">0</dd></div>
-              <div><dt class="label">Prossimo</dt><dd id="stat-next">—</dd></div>
-            </dl>
-          </div>
+          <!-- le quattro fasi in una linea che si riempie leggendo: è anche l'indice, un tocco porta alla fase -->
+          <nav class="read-map" id="read-map" aria-label="Le fasi e le tue letture"></nav>
+          <div id="story-list"></div>
         </section>
 
-        <div class="reading-sticky">
-          <div class="segmented" role="group" aria-label="Filtra i numeri" id="story-filter">
-            <button type="button" data-filter="tutte" aria-pressed="true">Tutti<span class="count" id="count-tutte"></span></button>
-            <button type="button" data-filter="da-leggere" aria-pressed="false">Da leggere<span class="count" id="count-da-leggere"></span></button>
-            <button type="button" data-filter="lette" aria-pressed="false">Letti<span class="count" id="count-lette"></span></button>
-          </div>
-        </div>
-
-        <ol class="dossier-grid" id="story-list"></ol>
-        <p class="empty-state" id="story-empty" hidden></p>
-
         <div class="backup">
-          <p class="label">Backup dei progressi</p>
+          <p class="kicker">Backup dei progressi</p>
+          <p class="backup-text">Letture, voti e note restano su questo dispositivo. Esportali in un file per ritrovarli su un altro.</p>
           <div class="backup-actions">
-            <button type="button" class="btn btn-ghost btn-sm" id="export-btn">Esporta backup</button>
-            <button type="button" class="btn btn-ghost btn-sm" id="import-btn">Importa backup</button>
+            <button type="button" class="pill-btn" id="export-btn">Esporta</button>
+            <button type="button" class="pill-btn" id="import-btn">Importa</button>
             <input type="file" id="import-file" accept="application/json,.json" hidden>
           </div>
           <p class="backup-msg" id="backup-msg" role="status" aria-live="polite"></p>
         </div>
       </div>
 
-      <!-- TAB 3 · STAMPA 3D -->
-      <div class="panel" role="tabpanel" id="panel-stampa" aria-labelledby="tab-stampa" tabindex="0" hidden>
-        <header class="section-head">
-          <p class="eyebrow">Protocollo stampa 3D</p>
-          <h2>Segnalibro Reattore</h2>
-          <p class="lead">150 × 40 mm · rilievo 0.6 mm · nessun supporto</p>
+      <!-- TAB 3 · STAMPA 3D (disattivata: TAB_STAMPA_ATTIVA) -->
+      <!-- TAB 3 · MEDIA: armature, canzoni, film (stessa grafica dell'Archivio) -->
+      <div class="panel" role="tabpanel" id="panel-media" aria-labelledby="tab-media" tabindex="0" hidden>
+        <!-- In cima un palco che si sfoglia col dito: le armature, le locandine o i dischi,
+             a seconda della sezione scelta (li costruisce Media.init) -->
+        <header class="mx-hero" id="mx-hero">
+          <h2 class="sr-only" data-title>Media</h2>
         </header>
 
+        <section class="mx-sec" id="media-armature" aria-labelledby="mx-h-arm"></section>
+        <section class="mx-sec" id="media-canzoni" aria-labelledby="mx-h-song" hidden></section>
+        <section class="mx-sec" id="media-film" aria-labelledby="mx-h-film" hidden></section>
+
+        <!-- selettore delle sezioni: galleggia sopra la barra in basso -->
+        <div class="mx-switch" role="tablist" aria-label="Sezioni dei media" id="media-seg">
+          <span class="mx-switch-ind" aria-hidden="true"></span>
+          <button type="button" role="tab" class="mx-switch-btn" data-media="armature" aria-selected="true" aria-controls="media-armature">Armature</button>
+          <button type="button" role="tab" class="mx-switch-btn" data-media="canzoni" aria-selected="false" aria-controls="media-canzoni" tabindex="-1">Canzoni</button>
+          <button type="button" role="tab" class="mx-switch-btn" data-media="film" aria-selected="false" aria-controls="media-film" tabindex="-1">Film</button>
+        </div>
+      </div>
+
+      <div class="panel" role="tabpanel" id="panel-stampa" aria-labelledby="tab-stampa" tabindex="0" hidden>
+        <header class="page-head">
+          <p class="kicker">Protocollo stampa 3D</p>
+          <h2 data-title>Segnalibro Reattore</h2>
+          <p class="page-sub">150 × 40 mm · rilievo 0.6 mm · nessun supporto</p>
+        </header>
         <article class="card">
           <div class="print-hero">
             <div class="reactor-wrap" id="reactor-big"></div>
@@ -222,7 +272,6 @@
             </div>
           </div>
         </article>
-
         <section class="card" aria-labelledby="params-title">
           <h3 class="label" id="params-title">Parametri</h3>
           <dl class="params">
@@ -232,7 +281,6 @@
             <div><dt class="label">Riempimento</dt><dd>15–20%</dd></div>
           </dl>
         </section>
-
         <section class="card" aria-labelledby="steps-title">
           <h3 class="label" id="steps-title">Procedura</h3>
           <ol class="print-steps">
@@ -251,76 +299,253 @@
       </footer>
     </main>
 
-    <!-- Dossier del numero (si apre toccando una copertina) -->
+    <!-- Dossier del numero -->
     <dialog class="dossier" id="dossier" aria-labelledby="dos-title">
       <div class="dossier-inner">
         <div class="dossier-bar">
-          <span class="dossier-file label" id="dos-file"></span>
-          <button type="button" class="sheet-close" id="dos-close" aria-label="Chiudi dossier">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
-          </button>
+          <span class="grabber" aria-hidden="true"></span>
+          <span class="dossier-file" id="dos-file"></span>
+          <div class="dossier-actions">
+            <button type="button" class="icon-btn" id="dos-prev" aria-label="Numero precedente">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+            </button>
+            <button type="button" class="icon-btn" id="dos-next" aria-label="Numero successivo">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+            </button>
+            <button type="button" class="icon-btn" id="dos-close" aria-label="Chiudi dossier">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+          </div>
         </div>
-        <div class="dossier-scroll" id="dos-scroll">
-          <figure class="dossier-hero" id="dos-hero"></figure>
+        <div class="dossier-scroll" id="dos-scroll" tabindex="-1">
+          <div class="dossier-content" id="dos-content">
+            <!-- Testata: il fumetto al centro, come un oggetto; toccandolo si prende in mano (comic-view) -->
+            <header class="dh" id="dos-head">
+              <span class="dh-bg" id="dos-backdrop" aria-hidden="true"></span>
+              <div class="comic-stage" id="dos-stage">
+                <div class="comic-slot" id="dos-slot">
+                  <div class="comic" id="dos-cover" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Prendi in mano il fumetto">
+                    <span class="comic-face paper" id="dos-front"></span>
+                    <span class="comic-edge" aria-hidden="true"></span>
+                  </div>
+                </div>
+              </div>
+              <p class="dh-phase" id="dos-phase"></p>
+              <h3 class="dh-title" id="dos-title"></h3>
+              <p class="dh-series" id="dos-series"></p>
+            </header>
 
-          <header class="dossier-head">
-            <p class="dossier-series" id="dos-series"></p>
-            <h3 class="dossier-title" id="dos-title"></h3>
-            <dl class="dossier-facts">
-              <div><dt class="label">Uscita</dt><dd id="dos-date"></dd></div>
-              <div><dt class="label">Autori</dt><dd id="dos-authors"></dd></div>
+            <dl class="dh-meta">
+              <div><dt>Uscita</dt><dd id="dos-date"></dd></div>
+              <div><dt>Autori</dt><dd id="dos-authors"></dd></div>
             </dl>
-          </header>
 
-          <section class="dossier-block dossier-jarvis">
-            <h4 class="dossier-h"><span class="mini-orb" aria-hidden="true"></span>Analisi J.A.R.V.I.S.</h4>
-            <p id="dos-plot"></p>
-          </section>
+            <section class="dos-sec" aria-labelledby="dos-plot-h">
+              <h4 class="dos-h is-plot" id="dos-plot-h">La storia</h4>
+              <p class="dos-plot" id="dos-plot"></p>
+            </section>
 
-          <section class="dossier-block">
-            <h4 class="dossier-h">Dati riservati</h4>
-            <ol class="intel" id="dos-intel"></ol>
-          </section>
+            <section class="dos-sec" aria-labelledby="dos-intel-h">
+              <h4 class="dos-h is-intel" id="dos-intel-h">Da sapere</h4>
+              <ul class="intel" id="dos-intel"></ul>
+            </section>
 
-          <section class="dossier-block dossier-film" id="dos-film-wrap">
-            <h4 class="dossier-h">Collegamento MCU</h4>
-            <p id="dos-film"></p>
-          </section>
+            <section class="dos-sec film" id="dos-film-wrap" aria-labelledby="dos-film-h">
+              <h4 class="dos-h is-film" id="dos-film-h">Al cinema</h4>
+              <div class="film-row">
+                <img class="film-poster" id="dos-poster" alt="" decoding="async" hidden>
+                <p class="film-text" id="dos-film"></p>
+              </div>
+            </section>
 
-          <section class="dossier-block dossier-diary" aria-labelledby="dos-diary-h">
-            <h4 class="dossier-h" id="dos-diary-h">Il tuo diario</h4>
-            <div class="diary-row">
-              <label class="check"><input type="checkbox" id="dos-read"><span>Letto</span></label>
-              <div class="stars" id="dos-stars" role="group" aria-label="Voto"></div>
-            </div>
-            <label class="sr-only" for="dos-note">Nota personale</label>
-            <textarea class="note" id="dos-note" rows="3" maxlength="5000" placeholder="Pensieri, citazioni, vignette preferite…"></textarea>
-            <p class="note-saved label" id="dos-saved" aria-live="polite"></p>
-          </section>
+            <section class="dos-sec diary" aria-labelledby="dos-diary-h">
+              <h4 class="dos-h is-diary" id="dos-diary-h">Il tuo diario</h4>
+              <div class="diary-card">
+                <div class="diary-rate">
+                  <span>Il tuo voto</span>
+                  <div class="stars" id="dos-stars" role="group" aria-label="Voto"></div>
+                </div>
+                <label class="sr-only" for="dos-note">Nota personale</label>
+                <textarea class="note" id="dos-note" rows="3" maxlength="5000" placeholder="Una vignetta, una battuta, cosa ne pensi…"></textarea>
+                <p class="note-saved" id="dos-saved" aria-live="polite"></p>
+              </div>
+            </section>
+
+            <!-- In fondo: il numero successivo, per continuare senza tornare all'archivio -->
+            <button type="button" class="dos-upnext" id="dos-upnext">
+              <span class="upnext-cover paper" id="upnext-cover" aria-hidden="true"></span>
+              <span class="upnext-text">
+                <span class="upnext-kicker" id="upnext-kicker">Numero successivo</span>
+                <span class="upnext-title" id="upnext-title"></span>
+                <span class="upnext-meta" id="upnext-meta"></span>
+              </span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+          </div>
         </div>
-        <div class="sheet-nav">
-          <button type="button" class="btn btn-ghost" id="dos-prev">‹ Precedente</button>
-          <button type="button" class="btn btn-ghost" id="dos-next">Successivo ›</button>
+        <!-- Azione principale sempre a portata di pollice -->
+        <div class="dossier-foot">
+          <!-- da leggere: un bottone largo. Letto: il bottone si stringe in una spunta,
+               accanto compaiono le stelle per votarlo subito e il numero dopo -->
+          <div class="foot-row" id="foot-row">
+            <button type="button" class="read-btn" id="dos-read" aria-pressed="false">
+              <span class="read-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+              <span class="read-label" id="dos-read-label">Segna come letto</span>
+            </button>
+            <div class="stars foot-stars" id="foot-stars" role="group" aria-label="Voto"></div>
+            <button type="button" class="foot-next" id="foot-next"><span id="foot-next-label"></span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          </div>
         </div>
       </div>
     </dialog>
 
-    <nav class="tabbar" aria-label="Sezioni dell'archivio">
-      <div class="tablist" role="tablist" aria-label="Sezioni dell'archivio">
+    <!-- Il fumetto in mano: si gira trascinandolo, dietro c'è il colophon col voto e la nota -->
+    <dialog class="comic-view" id="comic-view" aria-label="Il fumetto in primo piano">
+      <span class="cv-bg" id="cv-bg" aria-hidden="true"></span>
+      <button type="button" class="icon-btn cv-close" id="cv-close" aria-label="Rimetti a posto il fumetto">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <div class="cv-box" id="cv-box">
+        <div class="comic-slot" id="cv-slot">
+          <div class="comic is-thick" id="cv-comic" role="button" tabindex="0">
+            <span class="comic-face paper" id="cv-front"></span>
+            <span class="comic-face comic-back" id="cv-back" aria-hidden="true"></span>
+            <span class="comic-edge" aria-hidden="true"></span>
+            <span class="comic-spine" aria-hidden="true"></span>
+          </div>
+        </div>
+      </div>
+      <p class="cv-hint" aria-hidden="true">Trascinalo per girarlo</p>
+    </dialog>
+
+    <!-- Il regalo a tutta pagina: la lettera, poi il buono. Pagine verticali, si scorre in giù -->
+    <dialog class="gift" id="gift" aria-labelledby="gift-h">
+      <h2 class="sr-only" id="gift-h">Messaggio da Kiril</h2>
+      <button type="button" class="gift-close" id="gift-close" aria-label="Chiudi">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <div class="gift-dots" id="gift-dots" aria-hidden="true"></div>
+      <div class="gift-pages" id="gift-pages">
+        <!-- Pagina 1: la tavola a fumetti. Le vignette entrano una alla volta; un tocco fa avanzare -->
+        <section class="gift-page page-comic" id="page-comic" aria-label="Il fumetto">
+          <div class="cm-grid" id="cm-grid">
+            <figure class="cm-panel cm-p1" data-step="1">
+              <span class="cm-sky" aria-hidden="true"></span>
+              <span class="cm-lines" aria-hidden="true"></span>
+              <span class="cm-garden" aria-hidden="true"></span>
+              <span class="cm-figure" aria-hidden="true"><img src="assets/ironman-vignetta.webp" alt="" decoding="async"></span>
+              <span class="cm-sfx cm-sfx-1" aria-hidden="true">Fwoosh!</span>
+              <div class="cm-top">
+                <p class="cm-caption" id="cm-caption"></p>
+                <div class="cm-balloon tail-right" id="cm-b1"></div>
+              </div>
+            </figure>
+            <figure class="cm-panel cm-p2" data-step="2">
+              <span class="cm-rays" aria-hidden="true"></span>
+              <span class="cm-art" aria-hidden="true"></span>
+              <div class="cm-balloon tail-up" id="cm-b2"></div>
+            </figure>
+            <figure class="cm-panel cm-p3" data-step="3">
+              <span class="cm-art" aria-hidden="true"></span>
+              <span class="cm-sfx cm-sfx-3" aria-hidden="true">Bzzt!</span>
+              <div class="cm-balloon tail-down" id="cm-b3"></div>
+            </figure>
+          </div>
+          <p class="cm-hint" id="cm-hint" aria-hidden="true">Tocca per continuare</p>
+          <button type="button" class="gift-more" id="cm-next" hidden>
+            Leggi la lettera
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+        </section>
+
+        <!-- Pagina 2: la lettera, a frammenti -->
+        <section class="gift-page page-letter" aria-label="La lettera">
+          <article class="comic-letter">
+            <div class="cl-body" id="cl-body"></div>
+            <p class="cl-sign" id="cl-sign"></p>
+          </article>
+          <button type="button" class="gift-more" id="gift-more" hidden>
+            Non è finita qui
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+        </section>
+
+        <!-- Pagina 3: i Buoni Felicità -->
+        <section class="gift-page page-voucher" id="page-voucher" aria-label="I buoni regalo" hidden>
+          <div class="vc-intro">
+            <span class="vc-intro-art" aria-hidden="true"></span>
+            <div class="cm-balloon tail-left vc-intro-balloon" id="vc-intro-text"></div>
+          </div>
+          <header class="bn-head">
+            <p class="bn-kicker" id="bn-kicker"></p>
+            <h3 class="bn-title" id="bn-title"></h3>
+          </header>
+          <ol class="bn-list" id="bn-list"></ol>
+        </section>
+      </div>
+    </dialog>
+
+    <!-- Visore delle copertine (Media) -->
+    <dialog class="viewer" id="viewer" aria-label="Visore immagini">
+      <button type="button" class="viewer-close" id="viewer-close" aria-label="Chiudi">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <figure class="viewer-fig" id="viewer-fig">
+        <img id="viewer-img" alt="">
+        <figcaption><b id="viewer-title"></b><span id="viewer-meta"></span></figcaption>
+      </figure>
+      <button type="button" class="viewer-nav viewer-prev" id="viewer-prev" aria-label="Immagine precedente">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <button type="button" class="viewer-nav viewer-next" id="viewer-next" aria-label="Immagine successiva">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+    </dialog>
+
+    <!-- Primo ingresso: solo il nucleo di J.A.R.V.I.S. che scrive un messaggio, poi la Home compare -->
+    <div class="welcome-note" id="welcome-note" hidden>
+      <div class="wn-inner">
+        <div class="core wn-core" aria-hidden="true">
+          <span class="core-btn">
+            <span class="core-gimbal">
+              <span class="core-ring core-ticks"></span>
+              <span class="core-ring core-dash"></span>
+              <span class="core-ring core-arc"></span>
+              <span class="core-glow"></span>
+              <span class="core-heart"></span>
+              <span class="core-wave"><i></i><i></i><i></i><i></i><i></i></span>
+            </span>
+          </span>
+        </div>
+        <p class="wn-label">J.A.R.V.I.S. · messaggio</p>
+        <p class="wn-text" id="wn-text" role="status"></p>
+        <p class="wn-skip" id="wn-skip">Tocca per continuare</p>
+      </div>
+    </div>
+
+    <nav class="tabbar" aria-label="Sezioni">
+      <div class="tablist" role="tablist" aria-label="Sezioni">
+        <span class="tab-indicator" aria-hidden="true"></span>
         <button type="button" role="tab" class="tab" id="tab-messaggio" data-tab="messaggio"
                 aria-controls="panel-messaggio" aria-selected="true">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg>
-          <span>Messaggio</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1v-8.5Z"/></svg>
+          <span>Home</span>
         </button>
         <button type="button" role="tab" class="tab" id="tab-lettura" data-tab="lettura"
                 aria-controls="panel-lettura" aria-selected="false" tabindex="-1">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5Z"/><path d="M12 6.5v13"/></svg>
           <span>Archivio</span>
         </button>
+        <button type="button" role="tab" class="tab" id="tab-media" data-tab="media"
+                aria-controls="panel-media" aria-selected="false" tabindex="-1">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="m10 9.2 5 2.8-5 2.8V9.2Z"/></svg>
+          <span>Media</span>
+        </button>
         <button type="button" role="tab" class="tab" id="tab-stampa" data-tab="stampa"
                 aria-controls="panel-stampa" aria-selected="false" tabindex="-1">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>
-          <span>Stampa 3D</span>
+          <span>Stampa</span>
         </button>
       </div>
     </nav>
