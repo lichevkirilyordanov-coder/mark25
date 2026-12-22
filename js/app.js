@@ -228,6 +228,10 @@ const BUONI = {
 /* Armature: img in assets/armature/, pos = punto da tenere quando l'immagine viene ritagliata
    (solo per le vignette dei fumetti), nota = in breve, aneddoto = la curiosità.
    colori: servono a disegnare un elmetto se manca l'immagine (elmo, maschera, occhi). */
+/* Le armature con `file` non hanno ancora l'immagine: per aggiungerla basta mettere
+   assets/armature/<file>.webp e cambiare `file: 'nome'` in `img: 'assets/armature/nome.webp'`.
+   Finché manca, la scheda disegna un elmetto con i tre `colori` (testa, maschera, occhi);
+   `forma` ne cambia il disegno: 'pesante', 'ragno', 'destino'. */
 const ARMATURE = {
   fumetti: [
     { nome: 'Armatura grigia', dove: 'Tales of Suspense #39', anno: 1963, img: 'assets/armature/grigia.webp',
@@ -246,10 +250,84 @@ const ARMATURE = {
       nota: 'Argento e rosso, linee spigolose: l\'armatura simbolo degli anni Ottanta.',
       aneddoto: 'Tony la indossa al suo ritorno dopo la lotta contro l\'alcol, e con questa affronta Obadiah Stane, chiuso nell\'Iron Monger, nello scontro finale del numero 200.',
       colori: ['#b9c0c8', '#a3141c', '#fff6c9'] },
+    { nome: 'Modular', dove: 'Iron Man #300', anno: 1994, img: 'assets/armature/modular.webp',
+      nota: 'A pezzi intercambiabili: Tony la monta in modo diverso per ogni missione.',
+      aneddoto: 'È la prima che può trasformarsi in una Hulkbuster: basta aggiungere i pezzi giusti. Un\'idea che arriverà fino al cinema, in Avengers: Age of Ultron.',
+      colori: ['#c41e1e', '#e0b23a', '#fff6c9'] },
     { nome: 'Extremis', dove: 'Iron Man (2005)', anno: 2005, img: 'assets/armature/extremis.webp', pos: 'center 15%',
       nota: 'Warren Ellis e Adi Granov: Tony si fonde con l\'armatura e la controlla col pensiero.',
       aneddoto: 'Adi Granov, che la disegnò, lavorò poi come concept artist per il film del 2008: molto dell\'armatura di Robert Downey Jr. nasce da qui.',
-      colori: ['#b3161c', '#e7b93c', '#e6fbff'] }
+      colori: ['#b3161c', '#e7b93c', '#e6fbff'] },
+    { nome: 'Bleeding Edge', dove: 'Invincible Iron Man #25', anno: 2010, img: 'assets/armature/bleeding-edge.webp',
+      nota: 'Nascosta dentro il corpo di Tony: esce quando lui la chiama.',
+      aneddoto: 'Per Tony non è un\'Extremis migliorata, è «quello che viene dopo». Al cinema l\'idea ritorna con il Mark L di Avengers: Infinity War.',
+      colori: ['#a8141b', '#e0b23a', '#e6fbff'] }
+  ],
+  // armature costruite per uno scopo preciso
+  missioni: [
+    { nome: 'Space Armor', dove: 'Iron Man #142', anno: 1981, img: 'assets/armature/space.webp',
+      nota: 'Fatta per volare fuori dall\'atmosfera.',
+      aneddoto: 'Tony la costruisce per scoprire da dove arrivano delle misteriose microonde dallo spazio. Lassù trova un avversario, Sunturion.',
+      colori: ['#c41e1e', '#e0b23a', '#fff6c9'] },
+    { nome: 'Stealth', dove: 'Iron Man #152', anno: 1981, img: 'assets/armature/stealth.webp',
+      nota: 'Nera, pensata per non farsi vedere dai radar.',
+      aneddoto: 'È la prima armatura di Iron Man senza nessuna arma. Tony la usa per entrare di nascosto a Berlino e salvare la donna che ama.',
+      colori: ['#23262b', '#3a3f47', '#ff5a4d'] },
+    { nome: 'Telepresence', dove: 'Iron Man #290', anno: 1993, img: 'assets/armature/telepresence.webp',
+      nota: 'Dentro non c\'è nessuno: Tony la guida a distanza.',
+      aneddoto: 'Il suo sistema nervoso era troppo danneggiato per combattere. Così costruisce un\'armatura vuota, e nello spazio rimasto libero mette altre armi.',
+      colori: ['#c41e1e', '#e0b23a', '#fff6c9'] },
+    { nome: 'Hulkbuster', dove: 'Iron Man #304', anno: 1994, img: 'assets/armature/hulkbuster-fumetto.webp',
+      nota: 'L\'originale: un rinforzo enorme da montare sopra la Modular.',
+      aneddoto: 'Arriva nei fumetti ventuno anni prima di Avengers: Age of Ultron, dove Tony la usa contro Hulk a Johannesburg.',
+      colori: ['#a8141b', '#d9a92b', '#fff6c9'] },
+    { nome: 'Arctic', dove: 'Iron Man #318', anno: 1995, img: 'assets/armature/arctic.webp',
+      nota: 'Bianca e blu, per il freddo estremo.',
+      aneddoto: 'Tony la usa per raggiungere la sua base segreta tra i ghiacci. La luce sul petto non è rotonda, è un esagono.',
+      colori: ['#e8eef3', '#a9bccb', '#8fe3ff'] },
+    { nome: 'Thorbuster', dove: 'Iron Man vol. 3 #64', anno: 2003, img: 'assets/armature/thorbuster.webp',
+      nota: 'Costruita per tenere testa a Thor.',
+      aneddoto: 'La alimenta un cristallo asgardiano che Thor stesso gli aveva regalato. Thor non la prende bene, e la distrugge.',
+      colori: ['#8d9399', '#d9a92b', '#ffb03a'] },
+    { nome: 'Armatura di Uru', dove: 'Fear Itself', anno: 2011, img: 'assets/armature/uru.webp',
+      nota: 'Forgiata dai nani nel metallo del martello di Thor.',
+      aneddoto: 'Tony la chiama «Iron Destroyer», perché ricorda il Distruttore, il gigante di metallo di Odino. La prepara a Svartalfheim, il regno dei nani.',
+      colori: ['#b9c0c8', '#e0b23a', '#ffb03a'] }
+  ],
+  // chi altro ha indossato un'armatura, e il Tony «sbagliato»
+  speciali: [
+    { nome: 'Iron Man 2020', dove: 'Machine Man #2', anno: 1984, img: 'assets/armature/iron-man-2020.webp',
+      nota: 'Arno Stark, un parente di Tony che nel futuro fa il mercenario, con due ingranaggi sulle spalle.',
+      aneddoto: 'Nel 1984 il 2020 sembrava lontanissimo. Quando è arrivato davvero, la Marvel gli ha dedicato una serie intera, chiamata proprio Iron Man 2020.',
+      colori: ['#b3161c', '#d9a92b', '#fff6c9'] },
+    { nome: 'Iron Monger', dove: 'Iron Man #200', anno: 1985, img: 'assets/armature/iron-monger.webp',
+      nota: 'L\'armatura di Obadiah Stane, enorme e nata per battere Iron Man.',
+      aneddoto: 'Stane la fa costruire partendo da alcuni appunti incompleti di Tony. Compare nello stesso numero della Silver Centurion, quella che Tony usa per fermarlo.',
+      colori: ['#6f7f92', '#4f5c6b', '#ffd23a'] },
+    { nome: 'War Machine', dove: 'Iron Man #281', anno: 1992, img: 'assets/armature/war-machine.webp',
+      nota: 'Nera, bianca e piena di armi: la costruisce Tony, poi diventa di Rhodey.',
+      aneddoto: 'Due mitragliatrici, un lanciarazzi e una lama laser. In una storia le hanno montato persino due motoseghe.',
+      colori: ['#3b4046', '#b9c0c8', '#ff5a4d'] },
+    { nome: 'Iron Spider', dove: 'Amazing Spider-Man #529', anno: 2006, img: 'assets/armature/iron-spider.webp',
+      nota: 'Rossa e oro, fatta da Tony per Peter Parker.',
+      aneddoto: 'Nei fumetti le zampe meccaniche sono tre. Al cinema, in Avengers: Infinity War, sono diventate quattro.',
+      colori: ['#b3161c', '#e0b23a', '#ffe9a8'] },
+    { nome: 'Rescue', dove: 'Invincible Iron Man #10', anno: 2009, img: 'assets/armature/rescue.webp',
+      nota: 'L\'armatura che Tony prepara di nascosto per Pepper.',
+      aneddoto: 'Pepper la scopre in un laboratorio segreto mentre sfascia l\'ufficio. Non è fatta per combattere ma per salvare le persone, e infatti Rescue vuol dire «soccorso».',
+      colori: ['#b3161c', '#c9ced3', '#8fe3ff'] },
+    { nome: 'Superior Iron Man', dove: 'Superior Iron Man #1', anno: 2014, img: 'assets/armature/superior.webp',
+      nota: 'Bianca e liquida: un incantesimo ha rovesciato il carattere di Tony, che ora pensa solo a sé.',
+      aneddoto: 'Si chiama Endo-Sym ed è ispirata ai simbionti, come Venom. Obbedisce al pensiero e si accende di rosso quando Tony si arrabbia.',
+      colori: ['#eef1f4', '#c7ced6', '#4db8ff'] },
+    { nome: 'Infamous Iron Man', dove: 'Infamous Iron Man #1', anno: 2016, img: 'assets/armature/infamous.webp',
+      nota: 'Dopo Civil War II è il Dottor Destino a prendere il posto di Tony.',
+      aneddoto: 'Anche da Iron Man resta Destino: armatura grigia, dettagli verdi e mantello nero col cappuccio. E al cinema, in Avengers: Doomsday, Destino ha il volto di Robert Downey Jr.',
+      colori: ['#1c2320', '#9aa3a8', '#7dff9a'] },
+    { nome: 'Ironheart', dove: 'Invincible Iron Man #7', anno: 2016, img: 'assets/armature/ironheart.webp',
+      nota: 'Riri Williams, quindici anni, ne costruisce una studiando una vecchia armatura di Iron Man.',
+      aneddoto: 'Il nome glielo suggerisce Tony, o meglio la sua copia digitale: un\'intelligenza artificiale che le fa da maestro.',
+      colori: ['#c02a4a', '#e0b23a', '#ffd9f0'] }
   ],
   film: [
     { nome: 'Mark I', dove: 'Iron Man', anno: 2008, img: 'assets/armature/mark-01.webp',
@@ -739,6 +817,110 @@ function livingObject(obj, stage) {
       run();
     },
   };
+}
+/* RILIEVO · le immagini dei fumetti su due livelli: dietro la tavola senza la figura, davanti la figura
+   ritagliata, un po' più grande, che esce dal riquadro. I file stanno in assets/rilievo/ (<nome>-dietro e
+   <nome>-davanti; le copertine dell'Archivio sono n01…n15). Un'immagine che non è qui si vede piatta, come prima.
+   [larghezza, altezza, origine x %, origine y %, ingrandimento, lati dove la figura è già tagliata dalla tavola] */
+const RILIEVO = {
+  'n01': [732, 1060, 71, 56, 1.15, ''],
+  'n02': [900, 1312, 10, 80, 1.07, ''],
+  'n03': [400, 586, 89, 25, 1.133, ''],
+  'n04': [258, 397, 0, 100, 1.07, 'blr'],
+  'n05': [400, 615, 46, 17, 1.15, ''],
+  'n06': [400, 615, 0, 24, 1.15, 'l'],
+  'n07': [323, 500, 33, 16, 1.104, ''],
+  'n08': [399, 501, 52, 100, 1.15, 'b'],
+  'n09': [323, 500, 50, 100, 1.07, 'blr'],
+  'n10': [900, 1384, 100, 100, 1.098, 'br'],
+  'n11': [839, 1280, 100, 14, 1.098, 'r'],
+  'n12': [550, 835, 100, 100, 1.07, 'br'],
+  'n13': [323, 500, 0, 42, 1.15, 'l'],
+  'n14': [650, 1000, 54, 100, 1.08, ''],
+  'n15': [665, 1000, 40, 70, 1.08, ''],
+  'arctic': [900, 591, 50, 45, 1.05, ''],
+  'bleeding-edge': [593, 900, 13, 67, 1.07, ''],
+  'dorata': [399, 501, 50, 55, 1.118, ''],
+  'extremis': [593, 900, 85, 100, 1.072, 'b'],
+  'grigia': [250, 356, 60, 69, 1.101, ''],
+  'hulkbuster-fumetto': [658, 1000, 55, 100, 1.092, 'b'],
+  'infamous': [657, 892, 60, 100, 1.07, 'b'],
+  'iron-man-2020': [653, 1000, 52, 9, 1.07, ''],
+  'iron-monger': [671, 1000, 100, 10, 1.07, 'r'],
+  'iron-spider': [656, 1000, 38, 17, 1.129, ''],
+  'ironheart': [650, 1000, 53, 24, 1.123, ''],
+  'modular': [363, 550, 46, 100, 1.15, 'b'],
+  'rescue': [660, 1000, 60, 95, 1.15, ''],
+  'rosso-oro': [612, 603, 0, 100, 1.139, 'bl'],
+  'silver-centurion': [495, 619, 50, 40, 1.06, ''],
+  'space': [661, 1000, 100, 100, 1.07, 'br'],
+  'stealth': [756, 1000, 93, 28, 1.07, ''],
+  'superior': [633, 801, 0, 100, 1.07, 'b'],
+  'telepresence': [359, 557, 54, 100, 1.128, 'b'],
+  'thorbuster': [506, 780, 26, 100, 1.07, 'b'],
+  'uru': [595, 795, 100, 100, 1.079, 'br'],
+  'war-machine': [695, 1000, 0, 100, 1.07, 'bl']
+};
+const rilievoOf = (src) => {
+  const m = /(storie|armature)\/([\w-]+)\.webp$/.exec(src || '');
+  const key = m && (m[1] === 'storie' ? `n${m[2]}` : m[2]);
+  return key && RILIEVO[key] ? { key, data: RILIEVO[key] } : null;
+};
+/* I due livelli: { dietro, davanti, ar } oppure null. Se un file manca torna l'immagine intera */
+function rilievo(src, { alt = '', loading = 'lazy', cls = '' } = {}) {
+  const r = rilievoOf(src);
+  if (!r) return null;
+  const [w, ht, ox, oy, sc, cut] = r.data;
+  // dove la tavola taglia la figura, il taglio resta fermo sul bordo; sugli altri lati è libera di uscire
+  const side = (k) => (cut.includes(k) ? '0' : '-30%');
+  const slack = (a, b) => (cut.includes(a) === cut.includes(b) ? '0%' : cut.includes(b) ? '1.5%' : '-1.5%');
+  const amp = (a, b) => (cut.includes(a) || cut.includes(b) ? '1.4%' : '2.6%');
+  const file = (k) => `assets/rilievo/${r.key}-${k}.webp`;
+  const dietro = h('img', { class: cls, src: file('dietro'), alt, loading, decoding: 'async', draggable: 'false' });
+  const fig = h('img', { class: 'ril-fig', src: file('davanti'), alt: '', loading, decoding: 'async', draggable: 'false',
+    style: `transform-origin:${ox}% ${oy}%;--s:${sc};--sx:${slack('l', 'r')};--sy:${slack('t', 'b')};--ax:${amp('l', 'r')};--ay:${amp('t', 'b')}` });
+  const davanti = h('span', { class: 'ril-clip', 'aria-hidden': 'true', style: `clip-path:inset(${side('t')} ${side('r')} ${side('b')} ${side('l')})` }, fig);
+  const flat = () => { davanti.remove(); if (!dietro.src.endsWith(src)) dietro.src = src; };
+  dietro.addEventListener('error', flat, { once: true });
+  fig.addEventListener('error', flat, { once: true });
+  return { dietro, davanti, ar: (w / ht).toFixed(4) };
+}
+/* Un riquadro intero in rilievo, grande quanto dice il CSS */
+function rilievoBox(src, opts) {
+  const r = rilievo(src, opts);
+  return r && h('span', { class: 'ril', style: `--ar:${r.ar}` }, r.dietro, r.davanti);
+}
+/* Scorrendo la fila (o passandoci col mouse) lo sfondo e la figura si spostano in modo diverso: è questo che dà la profondità.
+   --px, --py vanno da -1 a 1 */
+function rilievoRail(rail) {
+  if (prefersReducedMotion()) return;
+  let raf = 0;
+  const upd = () => {
+    raf = 0;
+    const R = rail.getBoundingClientRect();
+    if (!R.width || R.bottom < -100 || R.top > window.innerHeight + 100) return;
+    for (const li of rail.children) {
+      const b = li.getBoundingClientRect();
+      if (b.right < R.left - 60 || b.left > R.right + 60) continue;
+      li.style.setProperty('--px', Math.max(-1, Math.min(1, ((b.left + b.width / 2) - (R.left + R.width / 2)) / (R.width * 0.5))).toFixed(3));
+    }
+  };
+  const ask = () => { if (!raf) raf = requestAnimationFrame(upd); };
+  rail.addEventListener('scroll', ask, { passive: true });
+  if ('ResizeObserver' in window) new ResizeObserver(ask).observe(rail);
+  ask();
+  let over = null;
+  const leave = () => { if (over) { over.classList.remove('is-tilt'); over.style.removeProperty('--py'); over = null; ask(); } };
+  rail.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const li = e.target.closest('li');
+    if (li !== over) { leave(); over = li; li?.classList.add('is-tilt'); }
+    if (!li) return;
+    const b = li.getBoundingClientRect();
+    li.style.setProperty('--px', (((e.clientX - b.left) / b.width) * 2 - 1).toFixed(3));
+    li.style.setProperty('--py', (((e.clientY - b.top) / b.height) * 2 - 1).toFixed(3));
+  });
+  rail.addEventListener('pointerleave', leave);
 }
 const randomItem = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
@@ -2237,6 +2419,7 @@ const Reading = (() => {
     rail.addEventListener('scroll', updateArrows, { passive: true });
     requestAnimationFrame(updateArrows);
     items.forEach((li, k) => li.style.setProperty('--k', k));
+    rilievoRail(rail);
     return h('section', {
       class: `phase${collapsed.has(e) ? ' is-collapsed' : ''}`,
       'data-era': String(e)
@@ -2267,6 +2450,7 @@ const Reading = (() => {
 
   function coverCard(story, i) {
     const st = data[story.id];
+    const ril = rilievo(story.img, { cls: 'cover-img' });
     const li = h('li', { 'data-id': story.id, 'data-era': String(eraOf(story)), class: st.letta ? 'is-read' : '', style: `--d:${Math.min(i, 10)}` });
     li.append(h('button', {
       type: 'button',
@@ -2274,8 +2458,9 @@ const Reading = (() => {
       'aria-label': `N. ${num(i)}, ${story.storia}, ${story.titolo}, ${story.anno}${st.letta ? ', letto' : ''}. Apri il dossier`,
       onclick: () => open(i)
     },
-      h('span', { class: 'cover paper', style: `--age:${age(story)}` },
-        cover(story, i),
+      h('span', { class: 'cover-box' },
+        h('span', { class: 'cover paper', style: `--age:${age(story)}` }, ril ? ril.dietro : cover(story, i)),
+        ril?.davanti,
         st.letta ? h('span', { class: 'cover-read', html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>' }) : null
       ),
       h('span', { class: 'cover-info' },
@@ -2337,6 +2522,14 @@ const Reading = (() => {
       .sort((a, b) => b.titolo.length - a.titolo.length)[0];
   }
 
+  /* La copertina di un albo in mano: la carta sulla faccia, la figura un passo davanti */
+  function dress(obj, face, story) {
+    const ril = rilievo(story.img, { cls: 'cover-img', loading: 'eager', alt: `Copertina di ${story.titolo}` });
+    obj.querySelector('.ril-clip')?.remove();
+    face.replaceChildren(ril ? ril.dietro : cover(story, current, true), h('span', { class: 'comic-shine' }));
+    if (ril) face.after(ril.davanti);
+  }
+
   function fill(i, dir = 0) {
     flushNote();
     current = (i + STORIES.length) % STORIES.length;
@@ -2353,7 +2546,7 @@ const Reading = (() => {
     $('#dos-file').textContent = `N.${num(current)}`;
     $('#dos-backdrop').style.backgroundImage = story.img ? `url('${story.img}')` : '';
     $('#dos-cover').style.setProperty('--age', age(story));
-    $('#dos-front').replaceChildren(cover(story, current, true), h('span', { class: 'comic-shine' }));
+    dress($('#dos-cover'), $('#dos-front'), story);
     const k = eraOf(story);
     $('#dos-phase').textContent = `Fase ${k + 1} · ${ERE[k].titolo}`;
     $('#dos-title').textContent = story.storia;
@@ -2454,7 +2647,7 @@ const Reading = (() => {
       const story = STORIES[current];
       flushNote();
       obj.style.setProperty('--age', age(story));
-      $('#cv-front').replaceChildren(cover(story, current, true), h('span', { class: 'comic-shine' }));
+      dress(obj, $('#cv-front'), story);
       $('#cv-back').replaceChildren(backPage(story));
       $('#cv-bg').style.backgroundImage = story.img ? `url('${story.img}')` : '';
       live.reset?.();
@@ -3218,12 +3411,49 @@ const Media = (() => {
   };
 
   /* Elmetto disegnato, se un'armatura non ha l'immagine */
-  function helmet([head, face, eyes]) {
-    return `<svg viewBox="0 0 100 120" aria-hidden="true">
-      <path d="M50 6C26 6 14 24 14 48c0 22 4 40 14 54 6 8 14 12 22 12s16-4 22-12c10-14 14-32 14-54C86 24 74 6 50 6Z" fill="${head}" stroke="#111" stroke-width="3"/>
-      <path d="M50 26c-14 0-24 6-26 18l2 22c1 12 6 24 12 32 3 4 7 6 12 6s9-2 12-6c6-8 11-20 12-32l2-22C74 32 64 26 50 26Z" fill="${face}" stroke="#111" stroke-width="3"/>
-      <path d="M29 54l15 3-2 6-13-3ZM71 54l-15 3 2 6 13-3Z" fill="${eyes}" stroke="#111" stroke-width="2"/>
-    </svg>`;
+  function helmet([head, face, eyes], forma) {
+    const ink = 'stroke="#0b0c0f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+    // mezza figura in ombra, come nel disegno a china
+    const shade = (d) => `<path d="${d}" fill="#000" opacity="0.28"/>`;
+    const HEAD = 'M60 8C34 8 20 26 20 52c0 24 4 42 14 56 7 10 16 14 26 14s19-4 26-14c10-14 14-32 14-56C100 26 86 8 60 8Z';
+    const HALF = 'M60 8C86 8 100 26 100 52c0 24-4 42-14 56-7 10-16 14-26 14Z';
+    const draw = {
+      base: `
+        <rect x="12" y="50" width="13" height="28" rx="5" fill="${head}" ${ink}/><rect x="95" y="50" width="13" height="28" rx="5" fill="${head}" ${ink}/>
+        <path d="${HEAD}" fill="${head}" ${ink}/>
+        <path d="M60 40 46 30 31 36l-2 26 5 14 3 22 11 15h24l11-15 3-22 5-14-2-26-15-6Z" fill="${face}" ${ink}/>
+        ${shade(HALF)}
+        <path d="M34 60l19 5v7l-17-4ZM86 60l-19 5v7l17-4Z" fill="${eyes}" ${ink} stroke-width="2.4"/>
+        <path d="M49 97h22M37 82l9 7M83 82l-9 7M60 8v32" fill="none" ${ink} stroke-width="2.4"/>
+        <path d="M31 30c4-8 10-12 17-14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="0.55"/>`,
+      // elmo tozzo e largo, incassato nelle spalle
+      pesante: `
+        <path d="M4 122c2-22 14-34 30-38h52c16 4 28 16 30 38Z" fill="${head}" ${ink}/>
+        <path d="M28 44c0-20 13-32 32-32s32 12 32 32v36c0 14-12 22-32 22S28 94 28 80Z" fill="${head}" ${ink}/>
+        <path d="M37 46h46v32c0 9-9 14-23 14s-23-5-23-14Z" fill="${face}" ${ink}/>
+        ${shade('M60 12c19 0 32 12 32 32v36c0 14-12 22-32 22Z')}${shade('M60 102h52c3 6 4 12 4 20H60Z')}
+        <path d="M42 54l14 4v6l-14-3ZM78 54l-14 4v6l14-3Z" fill="${eyes}" ${ink} stroke-width="2.4"/>
+        <path d="M50 76v10M56.7 76v11M63.3 76v11M70 76v10M60 12v34" fill="none" ${ink} stroke-width="2.4"/>
+        <circle cx="16" cy="112" r="3" fill="#0b0c0f"/><circle cx="104" cy="112" r="3" fill="#0b0c0f"/>
+        <path d="M38 30c3-5 7-8 12-9" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="0.5"/>`,
+      // maschera di Peter: occhi grandi e niente bocca
+      ragno: `
+        <path d="M60 8C34 8 22 28 22 54c0 34 20 66 38 68 18-2 38-34 38-68C98 28 86 8 60 8Z" fill="${head}" ${ink}/>
+        ${shade('M60 8c26 0 38 20 38 46 0 34-20 66-38 68Z')}
+        <path d="M28 50c14 0 25 8 28 24-14 4-27-4-28-24ZM92 50c-14 0-25 8-28 24 14 4 27-4 28-24Z" fill="${eyes}" stroke="${face}" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M60 8v28M60 36 44 20M60 36l16-16M60 36l-6 14M60 36l6 14M60 86v36M46 100l14-6 14 6" fill="none" stroke="${face}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M34 32c3-6 7-10 13-12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="0.45"/>`,
+      // Destino: cappuccio, maschera di ferro con i rivetti, grata sulla bocca
+      destino: `
+        <path d="M60 4C28 4 14 32 12 66c-1 22-4 40-8 56h112c-4-16-7-34-8-56C106 32 92 4 60 4Z" fill="${head}" ${ink} stroke="#050706"/>
+        <path d="M60 4C28 4 14 32 12 66c-1 22-4 40-8 56" fill="none" stroke="#4f8a5e" stroke-width="2.4" opacity="0.9"/>
+        <path d="M60 24c-20 0-29 14-29 34 0 26 11 50 29 56 18-6 29-30 29-56 0-20-9-34-29-34Z" fill="${face}" ${ink}/>
+        ${shade('M60 24c20 0 29 14 29 34 0 26-11 50-29 56Z')}
+        <path d="M37 54h17v9H40ZM83 54H66v9h14Z" fill="${eyes}" ${ink} stroke-width="2.4"/>
+        <path d="M60 60v18M50 86h20v12H50ZM55 86v12M60 86v12M65 86v12M34 46l20 3M86 46l-20 3" fill="none" ${ink} stroke-width="2.4"/>
+        <g fill="#0b0c0f"><circle cx="45" cy="34" r="1.8"/><circle cx="60" cy="30" r="1.8"/><circle cx="75" cy="34" r="1.8"/><circle cx="38" cy="74" r="1.8"/><circle cx="82" cy="74" r="1.8"/><circle cx="60" cy="106" r="1.8"/></g>`,
+    };
+    return `<svg viewBox="0 0 120 126" aria-hidden="true">${draw[forma] || draw.base}</svg>`;
   }
 
   /* Intestazione di sezione, come "Le storie" dell'Archivio */
@@ -3237,6 +3467,7 @@ const Media = (() => {
   /* Riquadro come una "fase" dell'Archivio: sfondo sfocato, numero grande, binario che scorre */
   function group({ bg, big, num, name, years, text, items, label }) {
     const rail = h('ol', { class: 'rail mx-rail', 'aria-label': label }, ...items);
+    if (rail.querySelector('.ril')) rilievoRail(rail);
     items.forEach((li, k) => li.style.setProperty('--k', k));
     const arrows = h('div', { class: 'rail-arrows', 'aria-hidden': 'true' },
       h('button', { type: 'button', class: 'rail-btn', tabindex: '-1', html: ICON.prev, onclick: () => rail.scrollBy({ left: -rail.clientWidth * 0.8, behavior: 'smooth' }) }),
@@ -3271,11 +3502,13 @@ const Media = (() => {
   function armorCard(a, k, kind) {
     // fumetti: la vignetta sta su uno sfondo fatto di sé stessa, sfocata (variabile --art, vedi CSS)
     // solo i fumetti si ingrandiscono: lì guardare il disegno da vicino ha senso
-    const pic = () => h('img', { src: a.img, alt: '', loading: 'lazy', decoding: 'async' });
-    const art = a.img && kind === 'fumetti'
+    const pic = () => rilievoBox(a.img) || h('img', { src: a.img, alt: '', loading: 'lazy', decoding: 'async' });
+    const carta = kind !== 'film'; // tutte quelle dei fumetti hanno la stessa veste
+    const tinta = `--c1:${a.colori[0]};--c2:${a.colori[1]}`;
+    const art = a.img && carta
       ? h('button', { type: 'button', class: 'mx-arm-art', 'data-kind': kind, 'data-i': String(k), 'aria-label': `Ingrandisci: ${a.nome}`, style: `--art:url('${artUrl(a.img)}')` }, pic())
       : a.img ? h('span', { class: 'mx-arm-art', 'data-kind': kind, 'data-i': String(k) }, pic())
-      : h('span', { class: 'mx-arm-art', html: helmet(a.colori) });
+      : h('span', { class: 'mx-arm-art is-drawn', 'data-kind': kind, 'data-i': String(k), style: tinta, html: helmet(a.colori, a.forma) });
     // la scheda si gira: davanti l'armatura, dietro il «Lo sapevi?»
     const front = h('div', { class: 'mx-face mx-front' },
       art,
@@ -3291,8 +3524,10 @@ const Media = (() => {
     // il retro: stessa scheda scura del davanti, ma in un altro ordine.
     // in alto l'armatura in piccolo, poi la curiosità grande, in fondo nome e anno
     const back = a.aneddoto ? h('div', { class: 'mx-face mx-back', 'aria-hidden': 'true' },
-      h('span', { class: 'mx-back-art', 'aria-hidden': 'true', style: a.img ? `--art:url('${artUrl(a.img)}')` : '' },
-        a.img ? h('img', { src: a.img, alt: '', loading: 'lazy', decoding: 'async' }) : null),
+      a.img
+        ? h('span', { class: 'mx-back-art', 'aria-hidden': 'true', style: `--art:url('${artUrl(a.img)}')` },
+            pic())
+        : h('span', { class: 'mx-back-art is-drawn', 'aria-hidden': 'true', style: tinta, html: helmet(a.colori, a.forma) }),
       h('div', { class: 'mx-back-body' },
         h('span', { class: 'mx-back-kicker', text: 'Lo sapevi?' }),
         h('p', { class: 'mx-back-text', text: a.aneddoto }),
@@ -3301,7 +3536,7 @@ const Media = (() => {
         h('span', { text: "Torna all'armatura" }),
         h('span', { class: 'mx-flip-ic', 'aria-hidden': 'true', html: FLIP_IC }))
     ) : null;
-    return h('li', { class: `mx-arm is-${kind}` }, h('div', { class: 'mx-card' }, front, back));
+    return h('li', { class: `mx-arm is-${carta ? 'fumetti' : 'film'}` }, h('div', { class: 'mx-card' }, front, back));
   }
 
   /* --- Film --- */
@@ -3332,16 +3567,20 @@ const Media = (() => {
   }
 
   function render() {
-    const nArm = ARMATURE.fumetti.length + ARMATURE.film.length;
-
     // Armature: carta e cinema, ognuna nel suo riquadro
-    const fumetti = ARMATURE.fumetti, film = ARMATURE.film;
+    const { fumetti, missioni, speciali, film } = ARMATURE;
     $('#media-armature').replaceChildren(
       head('mx-h-arm', 'Armature', 'Dalla latta alla nanotecnologia'),
       group({ bg: fumetti.find((a) => a.img)?.img, big: '01', num: '', name: 'Nei fumetti', years: `${span(fumetti)} · ${fumetti.length} armature`,
         text: 'Ogni artista che ha preso in mano la serie ha ridisegnato l\'armatura: ecco le tappe che hanno fatto scuola.',
         label: 'Armature dei fumetti', items: fumetti.map((a, k) => armorCard(a, k, 'fumetti')) }),
-      group({ bg: 'assets/film/iron-man.webp', big: '02', num: '', name: 'Nei film', years: `${span(film)} · ${film.length} armature`,
+      group({ bg: missioni.find((a) => a.img)?.img, big: '02', num: '', name: 'Per ogni missione', years: `${span(missioni)} · ${missioni.length} armature`,
+        text: 'Quando l\'armatura di sempre non basta, Tony ne costruisce una su misura. Per lo spazio, per il gelo, o per un amico da fermare.',
+        label: 'Armature dei fumetti per missioni speciali', items: missioni.map((a, k) => armorCard(a, k, 'missioni')) }),
+      group({ bg: speciali.find((a) => a.img)?.img, big: '03', num: '', name: 'Speciali', years: `${span(speciali)} · ${speciali.length} armature`,
+        text: 'Quelle fatte per gli altri, quelle nate copiando le sue, e quella del suo lato peggiore.',
+        label: 'Armature speciali dei fumetti', items: speciali.map((a, k) => armorCard(a, k, 'speciali')) }),
+      group({ bg: 'assets/film/iron-man.webp', big: '04', num: '', name: 'Nei film', years: `${span(film)} · ${film.length} armature`,
         text: 'Nei film Tony ne costruisce più di ottanta. Queste sono le più importanti, dalla grotta allo schiocco finale.',
         label: 'Armature dei film', items: film.map((a, k) => armorCard(a, k, 'film')) })
     );
@@ -3427,8 +3666,9 @@ const Media = (() => {
   function show(i) {
     vi = (i + list.length) % list.length;
     const c = list[vi];
-    $('#viewer-img').src = c.img;
-    $('#viewer-img').alt = c.titolo;
+    // l'immagine grande, anche lei in rilievo: ondeggia piano e segue il mouse o il dito
+    const box = rilievoBox(c.img, { alt: c.titolo, loading: 'eager' });
+    $('#viewer-art').replaceChildren(box || h('img', { src: c.img, alt: c.titolo, decoding: 'async' }));
     $('#viewer-title').textContent = c.titolo;
     $('#viewer-meta').textContent = c.meta;
     const fig = $('#viewer-fig');
@@ -3727,6 +3967,7 @@ const Media = (() => {
       }
     });
 
+    livingObject($('#viewer-art'), viewer);
     $('#viewer-close').addEventListener('click', () => viewer.close());
     $('#viewer-prev').addEventListener('click', () => show(vi - 1));
     $('#viewer-next').addEventListener('click', () => show(vi + 1));

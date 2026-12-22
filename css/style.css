@@ -340,7 +340,10 @@ svg { display: block; }
   opacity: 0;
   pointer-events: none;
 }
-.intro.phase-title .intro-title { opacity: 1; }
+.intro.phase-title .intro-title { opacity: 1; animation: title-fade 0.2s linear; }
+/* la dissolvenza sta qui e non sulla lastra: animare l'opacità sull'elemento preserve-3d
+   ne appiattisce gli strati (Chrome) e il logo perde lo spessore */
+@keyframes title-fade { from { opacity: 0; } }
 .intro-logo-host {
   position: relative;
   display: block;
@@ -369,9 +372,8 @@ svg { display: block; }
 }
 /* Arriva di taglio da vicino (si vede tutto il fianco) e rallenta: lo spessore resta in vista */
 @keyframes logo-in {
-  0% { opacity: 0; transform: translate3d(12%, 9%, calc(var(--lh) * 2)) rotateY(-76deg) rotateX(16deg); }
-  8% { opacity: 1; }
-  100% { opacity: 1; transform: translate3d(0, 0, 0) rotateY(-16deg) rotateX(6deg); }
+  0% { transform: translate3d(0, 9%, calc(var(--lh) * 2)) rotateY(-76deg) rotateX(16deg); }
+  100% { transform: translate3d(0, 0, 0) rotateY(-16deg) rotateX(6deg); }
 }
 /* poi ruota lentissimo fino a mettersi di fronte e cresce appena, mentre diventa il logo rosso */
 @keyframes logo-drift {
@@ -4832,3 +4834,83 @@ span.mx-arm-art, span.mx-poster { cursor: default; }
   transition: transform 0.4s var(--ease, ease-out);
 }
 .intro.is-loading .intro-load { opacity: 1; }
+
+/* =====================================================================
+   ARMATURE SENZA IMMAGINE: elmetto disegnato su un fondo a retino, nei colori dell'armatura
+   ===================================================================== */
+.is-fumetti .mx-arm-art.is-drawn, .is-fumetti .mx-back-art.is-drawn {
+  background: #0b0c0f;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c1) 34%, #0b0c0f), color-mix(in srgb, var(--c2) 16%, #0b0c0f));
+}
+.is-fumetti .mx-arm-art.is-drawn::before, .is-fumetti .mx-back-art.is-drawn::before {
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.2) 1.3px, transparent 1.7px) 0 0 / 9px 9px;
+  filter: none;
+  -webkit-mask-image: linear-gradient(200deg, #000, transparent 62%);
+  mask-image: linear-gradient(200deg, #000, transparent 62%);
+}
+.is-fumetti .mx-arm-art.is-drawn::after, .is-fumetti .mx-back-art.is-drawn::after { content: none; }
+.mx-arm-art.is-drawn svg { width: auto; height: 168px; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.5)); }
+.mx-back-art.is-drawn svg { width: auto; height: 76px; }
+
+/* =====================================================================
+   RILIEVO · le tavole dei fumetti su due livelli: la figura esce dal riquadro (vedi RILIEVO in app.js)
+   --px, --py (-1…1): da che parte si guarda. Lo sfondo si inclina, la figura gli scorre davanti
+   ===================================================================== */
+.ril { position: relative; display: block; aspect-ratio: var(--ar); transform: perspective(700px) rotateX(calc(var(--py, 0) * -5deg)) rotateY(calc(var(--px, 0) * 9deg)); }
+.ril > img { display: block; width: 100%; height: 100%; }
+.ril-clip { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.ril-fig {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: translate(calc(var(--sx) + var(--px, 0) * var(--ax)), calc(var(--sy) + var(--py, 0) * var(--ay))) scale(var(--s));
+  filter: drop-shadow(0 5px 6px rgba(0, 0, 0, 0.55));
+}
+@media (hover: hover) { .ril, .ril-fig { transition: transform 0.25s ease-out; } }
+
+/* Media: le schede delle armature */
+.is-fumetti .mx-arm-art .ril { width: min(100%, calc(196px * var(--ar))); }
+.is-fumetti .mx-arm-art { padding: 0 16px; }
+.is-fumetti .mx-arm-art .ril > img { position: static; inset: auto; width: 100%; height: 100%; transform: none; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.5)); }
+.is-fumetti .mx-arm-art .ril .ril-fig {
+  position: static;
+  width: 100%;
+  height: 100%;
+  transform: translate(calc(var(--sx) + var(--px, 0) * var(--ax)), calc(var(--sy) + var(--py, 0) * var(--ay))) scale(var(--s));
+  transition: none;
+  filter: drop-shadow(0 5px 6px rgba(0, 0, 0, 0.6));
+}
+button.mx-arm-art:active .ril { transform: scale(0.97); }
+.mx-back-art .ril { width: calc(76px * var(--ar)); }
+.is-fumetti .mx-back-art .ril > img, .is-fumetti .mx-back-art .ril-fig { width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.is-fumetti .mx-back-art .ril-fig { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55)); }
+
+/* Archivio: le copertine della fila. Si muove il riquadro intero, carta e figura insieme */
+.cover-box { position: relative; display: block; transition: transform 0.4s var(--out); }
+.cover-box .ril-clip { z-index: 1; }
+.cover-box .cover-read { z-index: 3; }
+#story-list .cover-card:hover .cover, .cover-card:active .cover { transform: none; }
+.cover-card:active .cover-box { transform: scale(0.97); }
+/* da leggere: la carta è spenta, la figura resta quasi piena e risalta */
+#story-list li:not(.is-read) .ril-fig { filter: saturate(0.88) brightness(0.95) drop-shadow(0 4px 5px rgba(0, 0, 0, 0.55)); }
+#story-list li.is-next .ril-fig { filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.55)); }
+@media (hover: hover) {
+  #story-list .cover-card:hover .cover-box { transform: translateY(-5px) rotate(-0.6deg); }
+  #story-list li:not(.is-read) .cover-card:hover .ril-fig { filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.55)); }
+}
+
+/* L'albo in mano (dossier e primo piano) e il visore: si muovono con l'oggetto */
+.comic, .viewer-art { --px: calc(var(--rx, 0) * 1.6); --py: calc(var(--ry, 0) * 1.6); }
+.comic > .ril-clip { z-index: auto; transform: translateZ(calc(var(--t) + 1px)); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.comic .ril-fig, .viewer-art .ril-fig { transition: none; filter: drop-shadow(0 9px 10px rgba(0, 0, 0, 0.55)); }
+.viewer-art { display: grid; place-items: center; }
+.viewer-art .ril { width: min(80vw, 480px, calc((100dvh - 220px) * var(--ar))); transition: none; }
+.viewer.is-figure .viewer-art .ril > img { max-width: none; max-height: none; filter: drop-shadow(0 20px 36px rgba(0, 0, 0, 0.8)); }
+.viewer.is-figure .viewer-art .ril-fig { max-width: none; max-height: none; box-shadow: none; border-radius: 0; filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.6)); }
+.viewer-art .ril-clip { display: block; }
+@media (prefers-reduced-motion: reduce) { .ril, .ril-fig, .cover-box { transition: none; } }
+.viewer-art { margin-bottom: 16px; }
+.viewer-fig figcaption { position: relative; z-index: 1; }
