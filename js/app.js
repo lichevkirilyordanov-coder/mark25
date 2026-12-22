@@ -874,29 +874,58 @@ function reactorSvg(label = 'Reattore', segments = 12) {
   </svg>`;
 }
 
-/* Precarica le immagini dell'intro; risolve con quelle caricate (max ~1 s di attesa) */
-function preloadImages(list, timeout = 1000) {
-  if (!list.length) return Promise.resolve([]);
-  return new Promise((resolve) => {
-    const loaded = [];
-    let pending = list.length;
-    const done = () => resolve(loaded.slice());
-    const timer = setTimeout(done, timeout);
-    const settle = () => { if (--pending === 0) { clearTimeout(timer); done(); } };
-    for (const src of list) {
-      const img = new Image();
-      img.decoding = 'async';
-      img.alt = '';
-      img.onload = () => { loaded.push(img); settle(); };
-      img.onerror = settle;
-      img.src = src;
-    }
+/* Immagini dell'intro: prima le tavole (aprono il montaggio), poi le copertine, che servono qualche
+   secondo dopo. Con una rete lenta si aspetta il minimo per partire bene; le altre entrano strada facendo. */
+const introImages = (() => {
+  const first = Array.isArray(INTRO_IMAGES) ? INTRO_IMAGES : INTRO_TAVOLE;
+  const second = Array.isArray(INTRO_IMAGES) ? [] : STORIES.map((s) => s.img).filter(Boolean);
+  const need = Math.min(5, first.length) + Math.min(3, second.length);
+  const loaded = [];
+  const subs = new Set();
+  let started = false;
+  let pending = first.length + second.length;
+
+  const load = (src) => new Promise((resolve) => {
+    const img = new Image();
+    img.decoding = 'async';
+    img.alt = '';
+    const settle = (ok) => {
+      pending -= 1;
+      if (ok) loaded.push(img);
+      subs.forEach((f) => f(ok ? img : null));
+      resolve();
+    };
+    img.onload = () => settle(true);
+    img.onerror = () => settle(false);
+    img.src = src;
   });
-}
-/* Intro: tavole interne + copertine dei numeri; INTRO_IMAGES ha la precedenza se è un elenco */
-const introImagesReady = preloadImages(Array.isArray(INTRO_IMAGES)
-  ? INTRO_IMAGES
-  : [...INTRO_TAVOLE, ...STORIES.map((s) => s.img).filter(Boolean)]);
+
+  return {
+    /* risolve quando ce n'è abbastanza (o sono finite, o è passato troppo tempo) con quelle già arrivate */
+    ready(onProgress, timeout = 15000) {
+      if (!started) {
+        started = true;
+        Promise.all(first.map(load)).then(() => second.forEach(load));
+      }
+      return new Promise((resolve) => {
+        const done = () => { clearTimeout(timer); subs.delete(check); resolve(loaded.slice()); };
+        const check = () => {
+          onProgress(Math.min(1, loaded.length / need));
+          if (loaded.length >= need || pending <= 0) done();
+        };
+        const timer = setTimeout(done, timeout);
+        subs.add(check);
+        check();
+      });
+    },
+    /* chiama f per ogni immagine che arriva dopo; restituisce la funzione per smettere */
+    onLate(f) {
+      const g = (img) => { if (img) f(img); };
+      subs.add(g);
+      return () => subs.delete(g);
+    }
+  };
+})();
 
 /* =====================================================================
    NAVIGAZIONE TRA LE FASI
@@ -933,9 +962,11 @@ const Intro = (() => {
   let timers = [];
   let running = false;
   let onDone = null;
+  let runNo = 0;
 
   const rnd = (a, b) => a + Math.random() * (b - a);
   let reel = null;   // { panels: [el], heroes: [el] } inquadrature già pronte nel DOM
+  let stopLate = () => {};
   let rafId = 0;
   let t0 = 0;
   let lastCut = 0;
@@ -948,7 +979,8 @@ const Intro = (() => {
   /* Prepara una volta tutte le inquadrature: durante l'animazione si cambiano solo classi
      (niente elementi creati al volo = niente scatti) */
   function buildReel(images) {
-    const tavole = images.filter((i) => INTRO_TAVOLE.some((t) => i.src.endsWith(t)));
+    const isTavola = (i) => INTRO_TAVOLE.some((t) => i.src.endsWith(t));
+    const tavole = images.filter(isTavola);
     const cover = images.filter((i) => !tavole.includes(i));
     const make = (img) => {
       const el = h('div', { class: 'shot' }, img.cloneNode());
@@ -959,6 +991,13 @@ const Intro = (() => {
       panels: (tavole.length >= 3 ? tavole : images).map(make),
       heroes: (cover.length ? cover : images).map(make)
     };
+    // quelle arrivate a montaggio già partito si aggiungono in coda, quando sono pronte da mostrare
+    const mine = reel;
+    stopLate();
+    stopLate = introImages.onLate((img) => {
+      const add = () => { if (running && reel === mine) (isTavola(img) ? mine.panels : mine.heroes).push(make(img)); };
+      if (img.decode) img.decode().then(add, add); else add();
+    });
   }
 
   /* Uno stacco di montaggio: nuova inquadratura con un'inquadratura leggermente diversa ogni volta */
@@ -1117,10 +1156,15 @@ const Intro = (() => {
     logoHost.replaceChildren(...layers, face);
   }
 
-  function clearAll() {
+  function clearTimers() {
     timers.forEach(clearTimeout);
     timers = [];
+  }
+
+  function clearAll() {
+    clearTimers();
     cancelAnimationFrame(rafId);
+    stopLate();
     cancelHold();
     document.removeEventListener('keydown', onKey);
   }
@@ -1212,19 +1256,26 @@ const Intro = (() => {
       return;
     }
 
-    // Attende le immagini (al massimo ~1 s) e il font del titolo, poi parte la sequenza
+    // Attende le immagini e il font del titolo, poi parte la sequenza.
+    // Se ci vuole più di un attimo compare una riga sottile che si riempie
+    const bar = $('#intro-load');
+    bar.style.setProperty('--p', '0');
+    at(500, () => root.classList.add('is-loading'));
     const fontReady = document.fonts && document.fonts.load
       ? Promise.race([Promise.all([document.fonts.load('1em Anton'), document.fonts.load('1em "Bebas Neue"')]), new Promise((r) => setTimeout(r, 700))])
       : Promise.resolve();
-    Promise.all([introImagesReady, fontReady]).then(([images]) => {
-      if (!running) return; // saltata nel frattempo
+    const myRun = ++runNo;
+    Promise.all([introImages.ready((p) => bar.style.setProperty('--p', p.toFixed(3))), fontReady]).then(([images]) => {
+      if (!running || myRun !== runNo) return; // saltata o rilanciata nel frattempo
       buildLogo(); // di nuovo, ora che Anton è caricato: misure esatte
-      if (!images.length) { root.classList.add('is-running', 'phase-title'); at(INTRO_TIMING.reducedHold * 2, () => finish(false)); return; }
+      if (!images.length) { clearTimers(); root.classList.remove('is-loading'); root.classList.add('is-running', 'phase-title'); at(INTRO_TIMING.reducedHold * 2, () => finish(false)); return; }
       buildReel(images);
       // decodifica in anticipo tutte le inquadrature: il primo stacco non deve aspettare
       const decoding = [...stage.querySelectorAll('img')].map((i) => (i.decode ? i.decode().catch(() => {}) : null));
       Promise.race([Promise.all(decoding), new Promise((r) => setTimeout(r, 600))]).then(() => {
-        if (!running) return;
+        if (!running || myRun !== runNo) return;
+        clearTimers();
+        root.classList.remove('is-loading');
         root.classList.add('is-running');
         play();
         schedule();
