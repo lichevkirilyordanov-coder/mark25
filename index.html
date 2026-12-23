@@ -24,8 +24,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" href="assets/fonts/stark-bold.otf" as="font" type="font/otf" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bangers&family=Bebas+Neue&family=Patrick+Hand&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=2720">
-  <script src="js/app.js?v=2720" defer></script>
+  <link rel="stylesheet" href="css/style.css?v=2726">
+  <script src="js/app.js?v=2726" defer></script>
 </head>
 <body>
   <h1 class="sr-only">STARK OS — Archivio personale di Marco</h1>
@@ -194,6 +194,12 @@
         </button>
 
 
+        <!-- Sul telefono: compare nel browser, e nell'app mentre salva i file (js/app.js, Telefono) -->
+        <button type="button" class="tel-row" id="tel-row" hidden>
+          <img src="assets/icon-192.png" alt="" width="48" height="48" decoding="async">
+          <span class="tel-row-text"><b id="tel-row-title"></b><span id="tel-row-sub"></span></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
       </div>
 
       <!-- TAB 2 · ARCHIVIO -->
@@ -515,6 +521,19 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
         </button>
         <button type="button" class="hg-go" id="sala-go">Lo sapevi?</button>
+      </div>
+    </dialog>
+
+    <!-- Come mettere STARK OS sulla schermata Home -->
+    <dialog class="dossier tel-sheet" id="tel" aria-labelledby="tel-title">
+      <div class="tel-inner" id="tel-inner">
+        <span class="grabber" aria-hidden="true"></span>
+        <button type="button" class="icon-btn tel-close" id="tel-close" aria-label="Chiudi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        <span class="tel-app" aria-hidden="true"><img src="assets/icon-192.png" alt="" width="76" height="76" decoding="async"><span>STARK OS</span></span>
+        <h2 class="tel-title" id="tel-title">Sulla schermata Home</h2>
+        <p class="tel-lead" id="tel-lead"></p>
+        <ol class="tel-steps" id="tel-steps"></ol>
+        <button type="button" class="tel-go" id="tel-go" hidden>Installa</button>
       </div>
     </dialog>
 

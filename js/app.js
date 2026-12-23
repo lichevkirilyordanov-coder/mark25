@@ -2763,6 +2763,7 @@ const Dashboard = (() => {
     initTabs();
     initSwipeTabs();
     initHeader();
+    Telefono.init();
     window.addEventListener('resize', moveIndicator);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(moveIndicator);
     $('#replay-intro').addEventListener('click', () => {
@@ -5478,7 +5479,7 @@ const Lettera = (() => {
     }
     // la X si toglie di mezzo mentre si legge, torna appena si risale
     const d = scroller.scrollTop - read.prev;
-    if (Math.abs(d) > 6) { $('#gift').classList.toggle('is-reading', d > 0 && y > 40 && y + vh < page.offsetHeight - 30); read.prev = scroller.scrollTop; }
+    if (Math.abs(d) > 6) { $('#gift').classList.toggle('is-reading', d > 0 && y > 40); read.prev = scroller.scrollTop; }
     run();
   }
   read.prev = 0;
@@ -5861,6 +5862,113 @@ const Print = (() => {
     checkStl();
   }
 
+  return { init };
+})();
+
+/* =====================================================================
+   SUL TELEFONO · il sito come app
+   Nel browser resta in memoria solo quello che si guarda. Aperto dalla schermata Home, si salva tutto
+   una volta sola (sw.js), e da lì in poi si scarica soltanto quello che cambia.
+   ===================================================================== */
+const Telefono = (() => {
+  const UA = navigator.userAgent;
+  const iOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+  const android = /Android/.test(UA);
+  const app = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const dove = iOS || android ? 'telefono' : 'computer';
+  const ICONE = {
+    condividi: 'M12 15V3.5M8 7l4-4 4 4M7.5 10.5H6a1.5 1.5 0 0 0-1.5 1.5v7.5A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5h-1.5',
+    aggiungi: 'M7 3.5h10A3.5 3.5 0 0 1 20.5 7v10a3.5 3.5 0 0 1-3.5 3.5H7A3.5 3.5 0 0 1 3.5 17V7A3.5 3.5 0 0 1 7 3.5zM12 8v8M8 12h8',
+    menu: 'M12 5v1M12 11.5v1M12 18v1',
+    fatto: 'M5 12.5l4.5 4.5L19 7.5',
+    safari: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z'
+  };
+  const PASSI = {
+    ios: [['condividi', 'Tocca *Condividi*', 'Se non lo vedi, è dentro i tre puntini'], ['aggiungi', 'Scegli *Aggiungi alla schermata Home*', 'È un po\' più in basso nell\'elenco'], ['fatto', 'Conferma con *Aggiungi*', 'Poi aprilo dalla nuova icona']],
+    dentro: [['safari', 'Apri questa pagina in *Safari*', 'Da qui dentro non si può aggiungere']],
+    android: [['menu', 'Apri il menu del browser', 'I tre puntini in alto'], ['aggiungi', 'Scegli *Aggiungi a schermata Home*', 'O *Installa app*, se c\'è'], ['fatto', 'Conferma', 'Poi aprilo dalla nuova icona']]
+  };
+  let invito = null; // Chrome: la finestra di installazione vera, da aprire col nostro tasto
+  const row = $('#tel-row'), dlg = $('#tel');
+  let guardia = 0;
+
+  const mega = (n) => `${Math.round(n / 1e6)} MB`;
+  function scrivi(titolo, sotto) { $('#tel-row-title').textContent = titolo; $('#tel-row-sub').textContent = sotto; }
+  function mostra() {
+    row.hidden = app || !(iOS || android || invito);
+    scrivi(`Tieni STARK OS sul ${dove}`, 'Come un\'app, anche senza rete');
+  }
+
+  function apri() {
+    if (row.classList.contains('is-salva')) return;
+    const passi = invito ? [] : iOS ? (/Safari\//.test(UA) ? PASSI.ios : PASSI.dentro) : PASSI.android;
+    $('#tel-title').textContent = invito ? `Sul tuo ${dove}` : 'Sulla schermata Home';
+    $('#tel-lead').textContent = iOS || android ? 'Si apre a tutto schermo. La prima volta si salva da solo sul telefono, poi non lo riscarica più.' : 'Si apre in una finestra sua. La prima volta si salva da solo sul computer, poi non lo riscarica più.';
+    $('#tel-steps').replaceChildren(...passi.map(([ic, t, d]) => h('li', {},
+      h('span', { class: 'tel-ic', 'aria-hidden': 'true', html: `<svg viewBox="0 0 24 24"><path d="${ICONE[ic]}"/></svg>` }),
+      h('span', {}, h('span', { class: 'tel-do' }, ...evidenzia(t)), h('span', { class: 'tel-more' }, ...evidenzia(d))))));
+    $('#tel-go').hidden = !invito;
+    dlg.showModal();
+    document.documentElement.classList.add('no-scroll');
+  }
+  function chiudi() {
+    if (!dlg.open || dlg.classList.contains('is-closing')) return;
+    if (prefersReducedMotion()) { dlg.close(); return; }
+    dlg.classList.add('is-closing');
+    setTimeout(() => { dlg.close(); dlg.classList.remove('is-closing'); }, 230);
+  }
+
+  /* Aperto come app: salva tutto. La riga si vede solo se c'è davvero qualcosa da scaricare */
+  async function salva() {
+    const reg = await navigator.serviceWorker.ready;
+    try { await navigator.storage?.persist?.(); } catch (e) { /* decide il telefono */ }
+    const canale = new MessageChannel();
+    // se il telefono ferma il lavoro a metà (app in secondo piano), dopo un po' si riprende da dov'era
+    const attesa = () => { clearTimeout(guardia); guardia = setTimeout(salva, 20000); };
+    attesa();
+    canale.port1.onmessage = ({ data }) => {
+      if (data.fine) clearTimeout(guardia); else attesa();
+      if (data.daFare < 1e6) return; // per un ritocco non serve dirlo
+      row.hidden = false;
+      row.classList.add('is-salva');
+      row.style.setProperty('--fatto', data.fatti / data.totale);
+      if (!data.fine) scrivi(`Sto salvando tutto sul ${dove}`, `${mega(data.fatti)} di ${mega(data.totale)}`);
+      else if (data.persi) scrivi('Manca ancora qualcosa', 'Riprendo da qui la prossima volta che apri');
+      else {
+        scrivi(`Salvato sul ${dove}`, 'Da adesso si apre anche senza rete');
+        row.classList.add('is-fatto');
+      }
+    };
+    reg.active.postMessage('salva', [canale.port2]);
+  }
+
+  function init() {
+    row.addEventListener('click', apri);
+    $('#tel-close').addEventListener('click', chiudi);
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) chiudi(); });
+    dlg.addEventListener('cancel', (e) => { e.preventDefault(); chiudi(); });
+    dlg.addEventListener('close', () => { document.documentElement.classList.remove('no-scroll'); row.focus({ preventScroll: true }); });
+    swipeSheet(dlg, $('#tel-inner'), () => {});
+    $('#tel-go').addEventListener('click', async () => {
+      const chiesto = invito; invito = null;
+      chiudi();
+      await chiesto?.prompt();
+      mostra();
+    });
+    mostra();
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); invito = e; mostra(); });
+  window.addEventListener('appinstalled', () => { invito = null; row.hidden = true; });
+  // dopo la pagina, così all'apertura non le ruba la rete
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => setTimeout(() => {
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
+      if (!app) return;
+      salva();
+      navigator.serviceWorker.addEventListener('controllerchange', salva); // è arrivata una versione nuova: prende i file cambiati
+    }, 1500));
+  }
   return { init };
 })();
 

@@ -74,6 +74,8 @@ Per i test: nel footer della dashboard trovi "Rivedi intro" e "Blocca di nuovo".
 
 ## Sul telefono
 
+- **Copia sul telefono** (`sw.js`): nel browser restano in memoria le cose già viste; aperto dall'icona sulla schermata Home, il sito si salva tutto (circa 13 MB) una volta sola e si apre anche senza rete. Quando esce una versione nuova si scaricano solo i file cambiati.
+- **Prima di pubblicare** lancia sempre `python3 prepara.py`: aggiorna in `sw.js` l'elenco dei file e alza da solo il numero di versione `?v=`.
 - Da Safari/Chrome: **Condividi → Aggiungi a Home**. Il sito si apre a tutto schermo come un'app, con l'icona del reattore azzurro di J.A.R.V.I.S. (`assets/apple-touch-icon.png` per iPhone, `assets/icon-192.png` e `icon-512.png` per Android, `assets/favicon-32.png` per la scheda del browser).
 - La chat di J.A.R.V.I.S. segue l'altezza reale dello schermo: con la tastiera aperta il campo di risposta resta visibile.
 - Nell'Archivio la scheda si chiude trascinandola in basso; scorrendo l'immagine a destra/sinistra si passa alla tavola successiva.
