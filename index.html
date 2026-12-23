@@ -23,8 +23,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" href="assets/fonts/stark-bold.otf" as="font" type="font/otf" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bangers&family=Bebas+Neue&family=Patrick+Hand&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=2706">
-  <script src="js/app.js?v=2706" defer></script>
+  <link rel="stylesheet" href="css/style.css?v=2708">
+  <script src="js/app.js?v=2708" defer></script>
 </head>
 <body>
   <h1 class="sr-only">STARK OS — Archivio personale di Marco</h1>
@@ -488,6 +488,26 @@
     </dialog>
 
     <!-- Visore delle copertine (Media) -->
+    <!-- La sala: un'armatura dei film in 3D a schermo intero -->
+    <dialog class="sala" id="sala" aria-label="Armatura da vicino">
+      <span class="sala-floor" aria-hidden="true"></span>
+      <div class="sala-box" id="sala-box" data-pieno data-manuale data-comando="esterno"><img alt="" draggable="false"></div>
+      <button type="button" class="viewer-close" id="sala-close" aria-label="Chiudi">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <p class="sala-hint" id="sala-hint"></p>
+      <div class="sala-foot">
+        <button type="button" class="viewer-nav" id="sala-prev" aria-label="Armatura precedente">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+        </button>
+        <p class="sala-cap" aria-live="polite"><span class="hg-meta" id="sala-meta"></span><b class="hg-name" id="sala-name"></b></p>
+        <button type="button" class="viewer-nav" id="sala-next" aria-label="Armatura successiva">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+        <button type="button" class="hg-go" id="sala-go">Lo sapevi?</button>
+      </div>
+    </dialog>
+
     <dialog class="viewer" id="viewer" aria-label="Visore immagini">
       <button type="button" class="viewer-close" id="viewer-close" aria-label="Chiudi">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>

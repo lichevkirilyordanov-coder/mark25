@@ -3692,6 +3692,341 @@ const Media = (() => {
      Gira da solo piano; si trascina col dito o col mouse; un tocco su uno laterale lo porta al centro,
      uno su quello centrale fa o.open. Serve per armature, locandine e dischi */
   const lerp = (a, b, t) => a + (b - a) * t;
+
+  /* --- Armature in 3D sul palco ---
+     Il motore sta nella cartella effetti/ e si carica solo quando il palco si vede. Disegna una sola
+     armatura per volta, quella al centro; le altre restano immagini. Se manca qualcosa (motore, file,
+     scheda grafica) resta l'immagine normale.
+     GIRO: quanto può ruotare ognuna verso sinistra e verso destra (0.35 = circa 18 gradi, 0.56 = circa 30).
+     È diverso per ognuna: dal lato in cui il viso si stringe o si vedono i bordi si ferma prima.
+     Il terzo numero è la proporzione dell'immagine (larghezza / altezza) */
+  const GIRO = {
+    'mark-01': [0.2, 0.33, 0.5683], 'mark-03': [0.54, 0.56, 0.408], 'mark-05': [0.42, 0.56, 0.48], 'mark-07': [0.36, 0.56, 0.4012],
+    'mark-42': [0.36, 0.52, 0.4558], hulkbuster: [0.34, 0.36, 0.9362], 'mark-50': [0.56, 0.46, 0.3922], 'mark-85': [0.38, 0.56, 0.4418],
+  };
+  const slug3d = (src) => src.split('/').pop().replace('.webp', '');
+  let motore3d = null;
+  const caricaMotore = () => (motore3d ??= ['dati', 'scene', 'rilievo', 'effetti'].reduce((prima, f) => prima.then(() => new Promise((ok, no) => {
+    const v = (document.querySelector('script[src*="js/app.js"]')?.src.split('?')[1]) || '';
+    document.head.append(h('script', { src: `effetti/${f}.js?${v}`, onload: ok, onerror: no }));
+  })), Promise.resolve()).then(() => window.Effetti).catch(() => null));
+
+  // se la rete perde l'immagine: prima quella di riserva, poi un altro tentativo; finché non c'è, niente riquadri vuoti
+  function img3d(img, nome, riserva) {
+    let prove = 0;
+    img.classList.remove('is-ok');
+    img.onload = () => img.classList.add('is-ok');
+    img.onerror = () => {
+      prove += 1;
+      if (prove === 1) img.src = riserva;
+      else if (prove < 5) setTimeout(() => { if (!img.classList.contains('is-ok')) img.src = prove % 2 ? riserva : `effetti/img/armature/${nome}.webp`; }, 700 * prove);
+    };
+  }
+  // la figura del palco: l'immagine nitida del kit, con quella di prima come riserva
+  function statueFig(a) {
+    const n = slug3d(a.img);
+    const img = h('img', { alt: '', decoding: 'async', draggable: 'false' });
+    img3d(img, n, a.img);
+    return h('button', { type: 'button', 'aria-label': a.nome },
+      h('span', { class: `hg-3d${n === 'hulkbuster' ? ' is-wide' : ''}`, 'data-nome': n, style: `aspect-ratio:${GIRO[n]?.[2] || 0.45}` }, img));
+  }
+
+  function statue(stage, figs, visible) {
+    const els = figs.map((f) => f.querySelector('.hg-3d'));
+    let live = -1;                  // quale armatura è in 3D adesso
+    let g = 0, to = 0, k = 9;       // angolo attuale, angolo da raggiungere, prontezza
+    let raf = 0, last = 0, show0 = 0, later = 0, off = 0, off2 = 0, turn = 0, held = false, away = false;
+    const GIROLENTO = 1.05;         // da sola si gira piano, di continuo, a destra e a sinistra
+    const lim = (s) => { const [l, r] = GIRO[els[live]?.dataset.nome] || [0.3, 0.3]; return s < 0 ? s * l : s * r; };
+    const load = (i) => { const el = els[i], im = el.firstElementChild; if (!im.getAttribute('src')) im.src = `effetti/img/armature/${el.dataset.nome}.webp`; };
+    const step = (now) => {
+      raf = 0;
+      if (live < 0) return;
+      const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
+      last = now;
+      if (show0) {
+        const t = (now - show0) / 1000;
+        if (!visible()) { show0 = 0; to = 0; } else { k = 5; to = lim(Math.sin(t * GIROLENTO) * Math.min(1, t * 1.5)); }
+      }
+      g += (to - g) * (1 - Math.exp(-dt * k));
+      if (!show0 && Math.abs(to - g) < 0.0015) g = to;
+      // la luce va incontro al giro, così i riflessi scorrono sul metallo
+      window.Effetti.muovi(els[live], g, { metallo: 1, nitido: 0.2, lx: -g * 1.1, rx: 0 });
+      if (show0 || g !== to) raf = requestAnimationFrame(step); else last = 0; // ferma = nessun consumo
+    };
+    const run = () => { if (!raf && live >= 0) raf = requestAnimationFrame(step); };
+    // riparte da sola poco dopo che la lasci
+    const again = (ms) => { clearTimeout(off2); if (!prefersReducedMotion()) off2 = setTimeout(() => { if (live >= 0 && visible() && !held) { show0 = performance.now(); run(); } }, ms); };
+    const aim = (s, quick) => { show0 = 0; to = lim(Math.max(-1, Math.min(1, s))); k = quick; run(); again(1600); };
+    const flat = () => { els.forEach((el) => el.classList.remove('is-live')); live = -1; g = to = 0; show0 = 0; };
+    async function wake(i) {
+      clearTimeout(off);
+      [i, i - 1, i + 1].forEach((x) => load((x + els.length) % els.length));
+      if (away) return;
+      if (live === i || !visible()) { if (live === i) again(0); return; }
+      const my = ++turn;
+      const E = await caricaMotore();
+      if (!E) els.forEach((_, x) => load(x)); // senza motore restano le immagini, tutte
+      if (!E || my !== turn || !visible()) return;
+      const el = els[i];
+      try { await el.firstElementChild.decode(); } catch (e) { return; }
+      if (my !== turn || !visible()) return;
+      flat();
+      el.dataset.effetto = `armature/${el.dataset.nome}`;
+      el.dataset.comando = 'esterno';
+      el.dataset.manuale = '';
+      await E.attiva(el);
+      if (my !== turn || !E.stato().pronto || E.stato().attivo !== el.dataset.effetto) return;
+      const tela = el.querySelector('canvas');
+      if (!tela.sorvegliata) {
+        // se il telefono toglie la memoria grafica torna l'immagine, poi il 3D riparte
+        tela.sorvegliata = true;
+        tela.addEventListener('webglcontextlost', flat);
+        tela.addEventListener('webglcontextrestored', () => setTimeout(() => wake(cur), 700));
+      }
+      live = i;
+      els.forEach((_, x) => load(x)); // le altre arrivano dopo, senza far aspettare la prima
+      // il 3D compare sopra l'immagine identica; solo dopo l'immagine sotto si nasconde
+      setTimeout(() => {
+        if (my !== turn || live !== i) return;
+        el.classList.add('is-live');
+        run();
+        again(0);
+      }, 270);
+    }
+    let cur = 0;
+    // mouse: senza premere, l'armatura guarda verso il puntatore
+    stage.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' || e.buttons) return;
+      const r = stage.getBoundingClientRect();
+      aim((e.clientX - r.left - r.width / 2) / Math.min(r.width / 2, 320), 6);
+    });
+    stage.addEventListener('pointerleave', () => aim(0, 6));
+    stage.addEventListener('pointerdown', () => { held = true; });
+    ['pointerup', 'pointercancel'].forEach((t) => window.addEventListener(t, () => { held = false; }));
+    document.addEventListener('visibilitychange', () => { if (visible()) wake(cur); });
+    const ZONA = 0.45; // fin qui il dito ruota l'armatura; oltre, il palco scorre
+    return {
+      // d = quanto si è mosso il dito, in "passi" del palco. Restituisce di quanto scorre il palco
+      drag(d) {
+        const a = Math.abs(d), s = Math.sign(d);
+        aim(s * Math.sin(Math.min(1, a / ZONA) * Math.PI / 2), 24);
+        return s * (a <= ZONA ? a * 0.12 : ZONA * 0.12 + a - ZONA);
+      },
+      steps: (d) => (Math.abs(d) < 0.8 ? 0 : Math.sign(d) * Math.max(1, Math.round(Math.abs(d) - ZONA / 2))),
+      go(i, wait) { cur = i; if (i !== live) turn++; aim(0, 10); clearTimeout(later); later = setTimeout(() => wake(cur), wait); },
+      // la sala usa lo stesso motore: il palco glielo lascia e poi se lo riprende
+      leave() { away = true; turn++; clearTimeout(later); flat(); },
+      enter() { away = false; wake(cur); },
+      rect: () => els[cur].getBoundingClientRect(),
+      see(on) {
+        clearTimeout(off);
+        if (on) wake(cur);
+        else off = setTimeout(() => { if (away) return; turn++; flat(); window.Effetti?.spegni(); }, 8000); // fuori vista: libera la memoria
+      },
+    };
+  }
+
+  /* --- La sala: l'armatura a schermo intero ---
+     Un dito la gira, due dita (o la rotella, o due tocchi) la avvicinano; da vicino il dito ci passeggia sopra
+     e lei gira un po', così il rilievo si vede sempre. Entra partendo dal palco e ci ritorna quando si chiude */
+  const sala = (() => {
+    const MAX = 3.4;
+    let dlg, box, img, name, meta, hint, items = [], i = 0, back = null;
+    let open = false, closing = false, live = false, turn = 0, raf = 0, last = 0, idle = 0, sway = 0;
+    const cur = { g: 0, rx: 0, z: 1, x: 0, y: 0, lx: 0, ly: 0 }, to = { ...cur };
+    let W = 0, H = 0, w = 0, cy = 0, ratio = 0.45, k = 12;
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const lim = (s) => { const [l, r] = GIRO[box.dataset.nome] || [0.3, 0.3]; return clamp(s, -l, r); };
+    const measure = () => {
+      W = box.clientWidth; H = box.clientHeight;
+      const top = 58, bottom = H < 620 ? 150 : 190; // spazio per i tasti sopra e il nome sotto
+      const hh = Math.min(H - top - bottom, (W * 0.9) / ratio);
+      w = hh * ratio;
+      cy = top + (H - top - bottom) / 2 - H / 2; // centro dell'armatura rispetto al centro dello schermo
+      Object.assign(img.style, { width: `${w}px`, height: `${hh}px`, left: `${(W - w) / 2}px`, top: `${(H - hh) / 2}px` });
+    };
+    // non si può portare fuori dallo schermo
+    const keep = () => {
+      const mx = Math.max(0, (w * to.z - W * 0.55) / 2), my = Math.max(0, ((w / ratio) * to.z - H * 0.5) / 2);
+      to.x = clamp(to.x, -mx, mx); to.y = clamp(to.y, -my, my);
+    };
+    const step = (now) => {
+      raf = 0;
+      if (!open) return;
+      const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
+      last = now;
+      // lasciata ferma, riprende a girarsi piano da sola
+      if (!prefersReducedMotion() && !closing && !fingers.size && to.z < 1.05 && now > idle) {
+        sway += dt;
+        const s = Math.sin(sway * 0.95);
+        const [l, r] = GIRO[box.dataset.nome] || [0.3, 0.3];
+        to.g = (s < 0 ? l : r) * s * 0.92; to.rx = Math.sin(sway * 0.6) * 0.05; to.lx = -s * 0.5; to.ly = 0;
+      }
+      let moving = false;
+      const f = 1 - Math.exp(-dt * k), slow = 1 - Math.exp(-dt * 5);
+      for (const key of Object.keys(cur)) {
+        const d = to[key] - cur[key];
+        cur[key] += d * (now > idle && key !== 'z' && key !== 'x' && key !== 'y' ? slow : f);
+        if (Math.abs(d) > (key === 'x' || key === 'y' ? 0.2 : 0.0008)) moving = true;
+      }
+      const y = cur.y + cy * (closing || cur.z < 1 ? 1 : 1 / cur.z);
+      if (live) window.Effetti.muovi(box, cur.g, { rx: cur.rx, zoom: cur.z, x: cur.x, y, w, metallo: 1, nitido: clamp(0.25 + (cur.z - 1) * 0.2, 0.25, 0.6), lx: cur.lx, ly: cur.ly });
+      else img.style.transform = `translate(${cur.x}px, ${y}px) scale(${cur.z})`;
+      dlg.style.setProperty('--near', clamp((cur.z - 1) / 0.8, 0, 1).toFixed(3));
+      if (moving || fingers.size || (!prefersReducedMotion() && to.z < 1.05) || now < idle) raf = requestAnimationFrame(step); else last = 0;
+    };
+    const run = () => { if (!raf && open) raf = requestAnimationFrame(step); };
+    const touch = (ms = 3500) => { idle = performance.now() + ms; sway = 0; run(); };
+    // avvicina tenendo fermo il punto sotto il dito o il mouse
+    const zoomAt = (z, px, py) => {
+      const nz = clamp(z, 1, MAX), q = nz / to.z;
+      const ox = px - W / 2, oy = py - H / 2 - cy;
+      to.x = ox - (ox - to.x) * q; to.y = oy - (oy - to.y) * q; to.z = nz;
+      if (nz === 1) { to.x = 0; to.y = 0; }
+      keep(); touch();
+    };
+    const said = () => { hint.classList.add('is-gone'); try { sessionStorage.setItem('sala_vista', '1'); } catch (e) { /* pazienza */ } };
+
+    async function put(n, from) {
+      i = (n + items.length) % items.length;
+      const a = items[i], nome = slug3d(a.img), my = ++turn;
+      live = false;
+      box.classList.remove('is-live');
+      box.dataset.nome = nome; box.dataset.effetto = `armature/${nome}`;
+      ratio = GIRO[nome]?.[2] || 0.45;
+      img3d(img, nome, a.img);
+      img.src = `effetti/img/armature/${nome}.webp`;
+      name.textContent = a.nome; meta.textContent = `${a.dove} · ${a.anno}`;
+      dlg.setAttribute('aria-label', `${a.nome}, vista da vicino`);
+      measure();
+      Object.assign(to, { g: 0, rx: 0, z: 1, x: 0, y: 0, lx: 0, ly: 0 });
+      Object.assign(cur, to, from || {});
+      k = 7; last = 0; idle = performance.now() + 700; sway = 0;
+      img.style.transform = `translate(${cur.x}px, ${cur.y + cy}px) scale(${cur.z})`;
+      run();
+      const E = await caricaMotore();
+      if (!E || my !== turn || !open) return;
+      try { await img.decode(); } catch (e) { return; }
+      if (my !== turn || !open) return;
+      await E.attiva(box);
+      if (my !== turn || !open || !E.stato().pronto || E.stato().attivo !== box.dataset.effetto) return;
+      const tela = box.querySelector('canvas');
+      if (!tela.inSala) { tela.inSala = true; tela.addEventListener('webglcontextlost', () => { live = false; box.classList.remove('is-live'); }); }
+      live = true;
+      last = 0; run();
+      requestAnimationFrame(() => requestAnimationFrame(() => { if (my === turn && live) box.classList.add('is-live'); }));
+    }
+    // da dove parte: la posizione dell'armatura sul palco
+    const origin = () => {
+      const r = back?.rect();
+      if (!r || !r.width) return { z: 0.7 };
+      return { z: r.width / w, x: r.left + r.width / 2 - W / 2, y: r.top + r.height / 2 - H / 2 - cy };
+    };
+    function show(list, n, stage) {
+      items = list; back = stage; closing = false; open = true;
+      stage?.leave();
+      if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+      document.documentElement.classList.add('no-scroll');
+      hint.classList.toggle('is-gone', (() => { try { return sessionStorage.getItem('sala_vista') === '1'; } catch (e) { return false; } })());
+      ratio = GIRO[slug3d(items[n].img)]?.[2] || 0.45;
+      measure();
+      put(n, prefersReducedMotion() ? null : origin());
+    }
+    function hide(then) {
+      if (!open || closing) return;
+      closing = true;
+      back?.go(i); // il palco si mette sulla stessa armatura, dietro, prima che si riveda
+      const done = () => { open = false; closing = false; turn++; live = false; box.classList.remove('is-live'); dlg.classList.remove('is-closing'); dlg.close(); then?.(); };
+      if (prefersReducedMotion()) { done(); return; }
+      dlg.classList.add('is-closing');
+      Object.assign(to, { g: 0, rx: 0, lx: 0, ly: 0 }, origin());
+      k = 13; idle = performance.now() + 2000; run();
+      setTimeout(done, 380);
+    }
+
+    const fingers = new Map();
+    function init() {
+      dlg = $('#sala'); box = $('#sala-box'); img = box.querySelector('img');
+      name = $('#sala-name'); meta = $('#sala-meta'); hint = $('#sala-hint');
+      const mouse = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      hint.textContent = mouse ? 'Trascina per girarla, usa la rotella per avvicinarti' : 'Trascina per girarla, allarga due dita per avvicinarti';
+      $('#sala-close').addEventListener('click', () => hide());
+      $('#sala-prev').addEventListener('click', () => put(i - 1));
+      $('#sala-next').addEventListener('click', () => put(i + 1));
+      $('#sala-go').addEventListener('click', () => { const a = items[i]; hide(() => spotArmor(a)); });
+      dlg.addEventListener('cancel', (e) => { e.preventDefault(); hide(); });
+      dlg.addEventListener('close', () => { document.documentElement.classList.remove('no-scroll'); back?.enter(); });
+      dlg.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') put(i - 1);
+        if (e.key === 'ArrowRight') put(i + 1);
+        if (e.key === '+' || e.key === '=') zoomAt(to.z * 1.4, W / 2, H / 2 + cy);
+        if (e.key === '-') zoomAt(to.z / 1.4, W / 2, H / 2 + cy);
+      });
+      let moved = 0, tapT = 0, tapX = 0, tapY = 0, pinch = 0, pz = 1;
+      const mid = () => { const p = [...fingers.values()]; return [(p[0].x + p[1].x) / 2, (p[0].y + p[1].y) / 2, Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y)]; };
+      box.addEventListener('pointerdown', (e) => {
+        if (e.button > 0 || closing) return;
+        try { box.setPointerCapture(e.pointerId); } catch (err) { /* già rilasciato */ }
+        fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (fingers.size === 1) moved = 0;
+        if (fingers.size === 2) { [, , pinch] = mid(); pz = to.z; moved = 99; }
+        k = 20; touch();
+      });
+      box.addEventListener('pointermove', (e) => {
+        const f = fingers.get(e.pointerId);
+        if (!f) {
+          // mouse senza premere: la luce lo segue
+          if (e.pointerType === 'mouse' && !closing) { to.lx = (e.clientX / W - 0.5) * 1.6; to.ly = (0.5 - e.clientY / H) * 1.2; run(); }
+          return;
+        }
+        const dx = e.clientX - f.x, dy = e.clientY - f.y;
+        if (fingers.size >= 2) {
+          const [ax, ay] = mid();
+          f.x = e.clientX; f.y = e.clientY;
+          const [bx, by, d] = mid();
+          zoomAt(pz * (d / Math.max(20, pinch)), bx, by);
+          to.x += bx - ax; to.y += by - ay; keep();
+        } else {
+          f.x = e.clientX; f.y = e.clientY;
+          moved += Math.abs(dx) + Math.abs(dy);
+          const near = clamp((to.z - 1) / 0.6, 0, 1);
+          to.g = lim(to.g + (dx / Math.min(W, 520)) * lerp(1.7, 0.7, near));
+          to.rx = clamp(to.rx + (dy / H) * lerp(0.7, 0.25, near), -0.16, 0.16);
+          to.lx = clamp(to.lx - (dx / W) * 1.6, -0.9, 0.9);
+          if (near > 0) { to.x += dx * near; to.y += dy * near; keep(); }
+        }
+        if (moved > 12) said();
+        touch();
+      });
+      const now = () => performance.now();
+      const up = (e) => {
+        if (!fingers.delete(e.pointerId)) return;
+        if (fingers.size === 1) moved = 99;
+        if (!fingers.size && e.type === 'pointerup' && moved < 10) {
+          // due tocchi vicini: avvicina in quel punto, o torna intera
+          if (now() - tapT < 330 && Math.hypot(e.clientX - tapX, e.clientY - tapY) < 40) { k = 9; zoomAt(to.z > 1.2 ? 1 : 2.3, e.clientX, e.clientY); tapT = 0; said(); }
+          else { tapT = now(); tapX = e.clientX; tapY = e.clientY; }
+        }
+        touch();
+      };
+      box.addEventListener('pointerup', up);
+      box.addEventListener('pointercancel', up);
+      box.addEventListener('dragstart', (e) => e.preventDefault());
+      dlg.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        if (closing) return;
+        k = 12; said();
+        zoomAt(to.z * Math.exp(-e.deltaY * (e.ctrlKey ? 0.012 : 0.0022) * (e.deltaMode ? 20 : 1)), e.clientX, e.clientY);
+      }, { passive: false });
+      // Safari: niente ingrandimento della pagina mentre si allargano le dita
+      dlg.addEventListener('gesturestart', (e) => e.preventDefault());
+      window.addEventListener('resize', () => { if (open) { measure(); keep(); run(); } });
+      document.addEventListener('visibilitychange', () => { if (open && !document.hidden) { last = 0; run(); } });
+    }
+    return { init, show };
+  })();
+
   function carousel(kind, items, o) {
     const n = items.length;
     const box = h('div', { class: `mx-stagebox is-${kind}`, 'data-for': o.section, hidden: true });
@@ -3762,6 +4097,7 @@ const Media = (() => {
     };
     // giro automatico: lento, si ferma quando lo tocchi e riparte dopo un po'; fermo se non si vede
     let auto = 0, pausedUntil = 0, seen = false;
+    const spin = o.statue ? statue(stage, figs, () => seen && !box.hidden && !document.hidden) : null;
     const AUTO_MS = 6000;
     const tick = () => {
       clearTimeout(auto);
@@ -3775,7 +4111,7 @@ const Media = (() => {
       }, AUTO_MS);
     };
     const hold = () => { pausedUntil = performance.now() + 15000; tick(); };
-    new IntersectionObserver(([en]) => { seen = en.isIntersecting; tick(); }).observe(stage);
+    new IntersectionObserver(([en]) => { seen = en.isIntersecting; tick(); spin?.see(seen); }).observe(stage);
     document.addEventListener('visibilitychange', tick);
     const go = (i, fromAuto = false) => {
       if (!fromAuto) hold();
@@ -3786,6 +4122,7 @@ const Media = (() => {
       place();
       caption();
       tick();
+      spin?.go(cur, fromAuto ? 1150 : 580); // il 3D passa alla nuova quando è arrivata al centro
     };
 
     // trascinamento (dito e mouse): il palco segue, al rilascio si ferma sul più vicino
@@ -3800,7 +4137,7 @@ const Media = (() => {
       const dx = e.clientX - x0;
       if (!moved && Math.abs(dx) < 6) return;
       if (!moved) { moved = true; try { stage.setPointerCapture(pid); } catch (err) { /* già rilasciato */ } track.classList.add('is-dragging'); }
-      drag = -dx / gaps()[0];
+      drag = -(spin ? spin.drag(dx / gaps()[0]) : dx / gaps()[0]);
       place();
     });
     const end = (e) => {
@@ -3808,8 +4145,8 @@ const Media = (() => {
       dragging = false;
       if (!moved) return;
       const v = (e ? e.clientX - x0 : 0) / Math.max(1, performance.now() - t0); // px/ms
-      let st = Math.round(drag);
-      if (st === 0 && Math.abs(v) > 0.35) st = v < 0 ? 1 : -1;
+      let st = spin ? spin.steps(-(e ? e.clientX - x0 : 0) / gaps()[0]) : Math.round(drag);
+      if (st === 0 && Math.abs(v) > (spin ? 0.5 : 0.35)) st = v < 0 ? 1 : -1;
       go(cur + st);
     };
     stage.addEventListener('pointerup', end);
@@ -3832,7 +4169,7 @@ const Media = (() => {
     const show = () => { place(); fitName(); tick(); };
     document.addEventListener('dashboard:tab', (e) => { if (e.detail === 'media') show(); });
     go(cur, true);
-    return { box, show, cur: () => cur };
+    return { box, show, cur: () => cur, spin: spin && { ...spin, go: (i) => { if (i !== cur) go(i, false); } } };
   }
 
   const stages = {};
@@ -3865,16 +4202,16 @@ const Media = (() => {
     const hero = $('#mx-hero');
     const arm = ARMATURE.film.filter((a) => a.img);
     stages.armature = carousel('armor', arm, {
-      section: 'armature', label: 'Sala delle armature: frecce per sfogliare, Invio per la sua curiosità',
+      section: 'armature', label: 'Sala delle armature: frecce per sfogliare, Invio per vederla da vicino',
       start: arm.length - 1, g1: 0.33, max1: 170, g2: 0.56, max2: 290,
-      fig: (a) => h('button', { type: 'button', 'aria-label': a.nome }, h('img', { src: a.img, alt: '', decoding: 'async', draggable: 'false' })),
+      statue: true, fig: statueFig,
       name: (a) => a.nome, meta: (a) => `${a.dove} · ${a.anno}`,
       // dal palco alla sua scheda qui sotto, già girata sul «Lo sapevi?»
       action: (a) => (a.aneddoto
         ? h('button', { type: 'button', class: 'hg-go', onclick: () => spotArmor(a),
             html: `Lo sapevi? ${ICON.down}` })
         : null),
-      open: (i) => spotArmor(arm[i]),
+      open: (i) => sala.show(arm, i, stages.armature.spin), // un tocco: a schermo intero
     });
     const films = FILM.filter((f) => f.poster);
     stages.film = carousel('poster', films, {
@@ -3967,6 +4304,7 @@ const Media = (() => {
       }
     });
 
+    sala.init();
     livingObject($('#viewer-art'), viewer);
     $('#viewer-close').addEventListener('click', () => viewer.close());
     $('#viewer-prev').addEventListener('click', () => show(vi - 1));
