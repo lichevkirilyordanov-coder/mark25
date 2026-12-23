@@ -1998,6 +1998,7 @@ const Terminal = (() => {
       setTimeout(() => n.remove(), 260);
     });
     el.log.scrollTop = 0;
+    if (!keep) el.root.classList.remove('is-dense', 'is-min', 'is-solo');
   }
   const HOLD = '.msg-question, .msg-hint'; // la domanda e gli indizi restano finché non si passa oltre
 
@@ -2320,13 +2321,11 @@ const Terminal = (() => {
     focusInput();
   }
 
-  /* Sul touch il focus automatico apre e chiude la tastiera a ogni domanda: lo diamo solo
-     se l'utente sta già scrivendo (tastiera aperta) o se c'è un mouse */
-  function focusInput() {
-    const touch = window.matchMedia('(hover: none)').matches;
-    if (!touch || document.activeElement === el.input || el.input.dataset.used === '1') {
-      el.input.focus({ preventScroll: true });
-    }
+  /* Col mouse il campo è sempre pronto. Col dito la tastiera si apre da sola solo dentro un tocco (`tocco`)
+     e se Marco ha già scritto: se l'ha chiusa lui, resta chiusa */
+  function focusInput(tocco = false) {
+    if (!window.matchMedia('(hover: none)').matches) el.input.focus({ preventScroll: true });
+    else if (tocco && el.input.dataset.used === '1') keyboard.open();
   }
 
   function shake() {
@@ -2414,7 +2413,7 @@ const Terminal = (() => {
 
   function next() {
     setQuick();
-    if (index + 1 < QUESTIONS.length) focusInput(); // dentro il tocco, o l'iPhone non riapre la tastiera
+    if (index + 1 < QUESTIONS.length) focusInput(true); // dentro il tocco, o l'iPhone non riapre la tastiera
     setInputEnabled(false);
     if (index + 1 < QUESTIONS.length) askQuestion(index + 1);
     else finale();
@@ -2521,24 +2520,140 @@ const Terminal = (() => {
     return c ? (typeof c.dice === 'function' ? c.dice(mode === 'question' ? index : -1) : c.dice) : '';
   }
 
-  /* Tastiera su mobile: la chat usa l'altezza davvero visibile (visualViewport),
-     così intestazione e campo di risposta restano sempre a schermo */
-  function trackViewport() {
-    const vv = window.visualViewport;
-    if (!vv) return;
-    const update = () => {
-      document.documentElement.style.setProperty('--vvh', `${Math.round(vv.height)}px`);
-      el.root.classList.toggle('is-tight', vv.height < 470); // tastiera aperta: il nucleo si fa piccolo e lascia posto alle parole
-      if (!views.terminal.hidden) {
-        window.scrollTo(0, 0); // iOS sposta la pagina quando apre la tastiera: la riportiamo su
-        el.log.scrollTop = el.log.scrollHeight;
+  /* Tutto ciò che si sposta quando cambia lo spazio ci arriva scivolando: si misura prima e dopo,
+     e la differenza la fa solo il transform (niente testo che si rimpagina a metà strada) */
+  const GLIDE = 'cubic-bezier(0.32, 0.72, 0.18, 1)'; // la curva della tastiera di iOS
+  function glide(change, ms) {
+    const core = el.core;
+    const name = $('.jv-head h2', el.root);
+    const parts = [core, ...[...el.log.children].filter((n) => !n.classList.contains('is-leaving')), el.quick, el.form];
+    const before = parts.map((n) => n.getBoundingClientRect());
+    const nameAt = name.getBoundingClientRect();
+    change();
+    const nameNow = name.getBoundingClientRect();
+    parts.forEach((n, k) => {
+      const a = before[k], b = n.getBoundingClientRect();
+      if (!a.width && !b.width) return;
+      if (!a.width) { n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: ms * 0.4, fill: 'backwards' }); return; }
+      if (!b.width) { // con la tastiera non serve: sfuma dov'era
+        if (!n.classList.contains('msg')) return;
+        const g = n.cloneNode(true), box = el.log.getBoundingClientRect();
+        g.classList.add('is-leaving');
+        g.style.cssText = `top:${a.top - box.top + el.log.scrollTop}px;left:${a.left - box.left}px;width:${a.width}px`;
+        el.log.append(g);
+        setTimeout(() => g.remove(), 260);
+        return;
       }
-    };
-    vv.addEventListener('resize', update);
-    vv.addEventListener('scroll', update);
-    update();
+      const dy = n === core ? (a.top + a.height / 2) - (b.top + b.height / 2) : a.top - b.top;
+      const from = `translateY(${dy.toFixed(1)}px)${n === core ? ` scale(${(a.width / b.width).toFixed(4)})` : ''}`;
+      if (Math.abs(dy) < 0.5 && (n !== core || Math.abs(a.width - b.width) < 0.5)) return;
+      n.animate([{ transform: from }, { transform: 'none' }], { duration: ms, easing: GLIDE });
+    });
+    // il nome sotto il nucleo sfuma, non sparisce di scatto
+    if (nameAt.width && !nameNow.width) {
+      const box = el.jv.getBoundingClientRect();
+      const ghost = h('span', { class: 'jv-ghost', 'aria-hidden': 'true', text: name.textContent, style: `top:${nameAt.top - box.top}px` });
+      el.jv.append(ghost);
+      ghost.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(-26px)' }], { duration: 170, easing: 'ease-out', fill: 'forwards' }).onfinish = () => ghost.remove();
+    } else if (!nameAt.width && nameNow.width) {
+      name.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: ms * 0.45, fill: 'backwards' });
+    }
+    // chi parte da fuori riquadro non va tagliato mentre arriva
+    if (el.log.scrollHeight <= el.log.clientHeight + 1) {
+      el.log.classList.add('is-gliding');
+      clearTimeout(glide.t);
+      glide.t = setTimeout(() => el.log.classList.remove('is-gliding'), ms);
+    }
   }
-  trackViewport();
+
+  /* La tastiera del telefono.
+     Da solo, iOS farebbe scorrere tutta la pagina per portare il campo sopra la tastiera, e lo direbbe solo
+     a cose fatte. Qui la scena è ferma (position: fixed) e la barra sale da sola insieme alla tastiera:
+     quanto è alta lo si sa dalla volta prima, o la prima volta lo si stima; poi si corregge con la misura vera */
+  const keyboard = (() => {
+    const vv = window.visualViewport;
+    const height = () => Math.round(vv ? vv.height * vv.scale : window.innerHeight);
+    let full = height();   // lo schermo senza tastiera
+    let shown = 0;         // l'altezza a cui è disposta la scena adesso
+    let kb = null;         // altezza della tastiera: null = mai vista, 0 = non c'è (tastiera vera collegata)
+    const page = () => document.documentElement.clientHeight; // non cambia con la tastiera: se cambia è girato il telefono, o è la finestra del PC
+    let wide = window.innerWidth, tall = page();
+    let until = 0, timer = 0;
+    const writing = () => document.activeElement === el.input;
+
+    function fit(to, ms = 420) {
+      if (to === shown) return;
+      const change = () => {
+        shown = to;
+        const head = $('.jv-head', el.root);
+        head.style.transition = 'none';
+        document.documentElement.style.setProperty('--vvh', `${to}px`);
+        const open = full - to > 120;
+        el.root.classList.toggle('is-kb', open);
+        el.root.classList.toggle('is-tight', to < (open ? 600 : 470)); // poco spazio: il nucleo si fa piccolo e lascia posto alle parole
+        el.root.classList.remove('is-dense', 'is-min', 'is-solo');
+        center();
+        void head.offsetWidth;
+        head.style.transition = '';
+        el.log.scrollTop = el.log.scrollHeight;
+      };
+      if (!shown || views.terminal.hidden || prefersReducedMotion()) change(); else glide(change, ms);
+    }
+    // la misura vera, a movimento finito
+    function settle() {
+      clearTimeout(timer);
+      until = 0;
+      const now = height();
+      if (window.innerWidth !== wide || Math.abs(page() - tall) > 120) {
+        wide = window.innerWidth; tall = page(); kb = null;
+        full = Math.max(now, tall);
+      }
+      if (full - now > 120) kb = full - now;
+      else { full = now; if (writing()) kb = 0; }
+      fit(now, 220);
+      if (!views.terminal.hidden && (window.scrollY || (vv && vv.offsetTop > 1))) window.scrollTo(0, 0);
+    }
+    function wait(ms) { until = performance.now() + ms; clearTimeout(timer); timer = setTimeout(settle, ms); }
+    function update() {
+      if (performance.now() < until) { clearTimeout(timer); timer = setTimeout(settle, 100); } else settle();
+    }
+    // si apre col dito: la scena si prepara subito, senza aspettare che iOS racconti com'è andata
+    function open() {
+      if (writing()) return;
+      if (kb !== 0) { fit(Math.round(full - (kb || full * 0.43))); wait(1000); }
+      const input = el.input;
+      // per un fotogramma il campo sta «in cima»: così iOS non trova motivo di spostare la pagina
+      input.style.transform = 'translateY(-2000px)';
+      input.focus({ preventScroll: true });
+      requestAnimationFrame(() => { input.style.transform = ''; });
+    }
+    el.input.addEventListener('blur', () => setTimeout(() => {
+      if (writing() || shown === full) return;
+      fit(full, 380);
+      wait(1200);
+    }));
+    if (vv) { vv.addEventListener('resize', update); vv.addEventListener('scroll', update); }
+    else window.addEventListener('resize', update);
+
+    /* Il dito: un tocco sulla barra apre la tastiera, uno strappo verso il basso la chiude, e la pagina non si trascina mai */
+    let x0 = 0, y0 = 0;
+    el.root.addEventListener('touchstart', (e) => { const t = e.touches && e.touches[0]; if (t) { x0 = t.clientX; y0 = t.clientY; } }, { passive: true });
+    el.root.addEventListener('touchmove', (e) => {
+      const t = e.touches && e.touches[0];
+      if (!t || e.touches.length > 1) return;
+      if (el.quick.contains(e.target) && el.quick.scrollWidth > el.quick.clientWidth) return; // i pulsanti in fila
+      if (el.log.contains(e.target) && el.log.scrollHeight > el.log.clientHeight + 1) return; // qui si scorre per leggere
+      if (e.cancelable) e.preventDefault();
+      if (writing() && !el.field.contains(e.target) && t.clientY - y0 > 50) el.input.blur();
+    }, { passive: false });
+    el.field.addEventListener('touchend', (e) => {
+      const t = e.changedTouches && e.changedTouches[0];
+      if (writing() || e.target.closest('.jv-send') || (t && Math.hypot(t.clientX - x0, t.clientY - y0) > 12)) return;
+      if (e.cancelable) e.preventDefault();
+      open();
+    });
+    return { open, writing, start: settle };
+  })();
 
   /* Sta al centro della scena, con le sue parole sotto; se quello che c'è da leggere è tanto, sale e lascia il posto */
   function center() {
@@ -2548,7 +2663,13 @@ const Terminal = (() => {
     const room = el.log.clientHeight + parseFloat(getComputedStyle(head).marginTop || 0);
     const last = [...el.log.children].filter((n) => !n.classList.contains('is-leaving')).pop();
     const need = last ? last.offsetTop + last.offsetHeight + 22 : 0;
-    const lift = el.root.classList.contains('is-tight') ? 0 : Math.max(0, Math.min(vvh * 0.17, room - need));
+    const tight = el.root.classList.contains('is-tight');
+    // con la tastiera aperta e tanto da leggere, le parole si stringono un po' (prima che lui cominci a dirle)
+    // se non basta ancora, resta solo quello che serve per rispondere
+    if (tight && need > room + 22) {
+      for (const c of ['is-dense', 'is-min', 'is-solo']) if (!el.root.classList.contains(c)) { el.root.classList.add(c); center(); return; }
+    }
+    const lift = Math.max(0, tight ? (room - need) * 0.42 : Math.min(vvh * 0.17, room - need));
     head.style.setProperty('--lift', `${Math.round(lift)}px`);
   }
   const recenter = () => requestAnimationFrame(center);
@@ -2557,6 +2678,7 @@ const Terminal = (() => {
   new MutationObserver(recenter).observe(el.root, { attributes: true, attributeFilter: ['hidden', 'class'] });
   window.addEventListener('resize', recenter);
   el.log.addEventListener('load', recenter, true); // un'immagine arrivata allunga la scheda
+  keyboard.start();
 
   el.form.addEventListener('submit', onSubmit);
   // ascolta: lo sguardo segue il testo che si allunga, ogni tasto è un battito
@@ -2570,6 +2692,7 @@ const Terminal = (() => {
   el.input.addEventListener('blur', () => { if (!busy && !typing) nucleus.mood('idle'); });
   // il tasto invia non ruba il focus (la tastiera resta aperta); tutta la barra porta al campo
   el.submit.addEventListener('mousedown', (e) => e.preventDefault());
+  el.quick.addEventListener('mousedown', (e) => { if (keyboard.writing()) e.preventDefault(); });
   el.field.addEventListener('click', (e) => { if (e.target === el.field) el.input.focus(); });
   el.field.addEventListener('animationend', () => el.field.classList.remove('is-error'));
   // Tocco sulla chat = completa la scrittura in corso
