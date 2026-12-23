@@ -507,7 +507,17 @@ const JARVIS_HOME = {
   ritorno: ['Rieccomi. Ripartiamo con più calma.', 'Riavvio completato. Non ho dimenticato niente.'],
   pace: ['Molto meglio. Dicevamo.', 'La ringrazio. Dove eravamo?', 'Scuse accettate.'],
   solletico: ['Così mi fa il solletico.', 'Può anche lasciarmi, non scappo.'],
-  attesa: ['È ancora lì, signore?', 'Faccia con calma. Io sono molto veloce, posso aspettare.']
+  attesa: ['È ancora lì, signore?', 'Faccia con calma. Io sono molto veloce, posso aspettare.'],
+  // se lo si fa girare come una manopola
+  trottola: ['Mi gira la testa.', 'Piano, non sono una trottola.', 'Un momento, ritrovo il nord.'],
+  // dopo un po' di domande di fila (il numero è quante ne ha già viste)
+  serie: { 5: 'Vedo che si è appassionato.', 11: 'Ne sa già più di Happy.', 20: 'Potrebbe sostituirmi.' },
+  // toccando il suo nome in alto, nelle altre sezioni ({storia} = la prossima da leggere)
+  archivio: ['La prossima è «{storia}».', 'Le tengo il segno io.'],
+  finito: ['Li ha letti tutti. Notevole.', 'Può sempre rileggere il suo preferito.'],
+  armature: ['Su molte di queste volavo anch\'io.', 'Le ho lucidate per lei.'],
+  canzoni: ['Il volume lo decideva sempre il signor Stark.', 'Consiglio di alzare.'],
+  film: ['Nei primi tre la voce è la mia.', 'Niente spoiler, promesso.']
 };
 
 /* Curiosità della Home: una scheda alla volta, toccando il nucleo di J.A.R.V.I.S. o scorrendo.
@@ -901,6 +911,48 @@ function railPos(rail, items, onChange) {
 /* Un oggetto da tenere in mano (il volume, un fumetto): fluttua piano, si inclina sotto il dito
    o verso il mouse e la luce gli scorre sopra (--rx, --ry). flip() lo gira con una molla;
    grab/turn/release servono a girarlo trascinando: al rilascio si ferma sul lato più vicino */
+/* NUCLEO VIVO · ciò che hanno in comune i nuclei di J.A.R.V.I.S. (benvenuto, chat, Home)
+   --v   la voce: ogni parola è un colpo che gonfia il cuore, allarga le tacche e fa salire l'onda
+   --rz  la rotazione data col dito: ogni anello la segue a modo suo, come ingranaggi
+   e ogni tanto l'occhio sbatte */
+function nucleoVivo(core) {
+  const still = prefersReducedMotion();
+  const heart = core.querySelector('.core-heart');
+  let v = 0, rz = 0, vz = 0, rate = 1, blinkAt = 0, held = false;
+  let words = []; // quando cadono le prossime parole
+  const blink = () => { if (heart.animate) heart.animate([{ scale: '1 1' }, { scale: '1.06 0.07' }, { scale: '1 1' }], { duration: 190, easing: 'ease-in-out' }); };
+  core.classList.add('has-voice');
+  return {
+    blink() { if (!still) blink(); },
+    parola(n = 0.5) { if (!still) v = Math.min(1, v + n); },
+    parole(n, pace) { const t = performance.now(); words = Array.from({ length: n }, (_, i) => t + i * pace + 90); },
+    zitto() { words = []; },
+    // gli anelli cambiano passo senza scatti
+    passo(r) {
+      if (r === rate || still || !core.getAnimations) return;
+      rate = r;
+      core.getAnimations({ subtree: true }).forEach((a) => { if (a.animationName === 'core-spin') a.updatePlaybackRate(r); });
+    },
+    prendi() { held = true; vz = 0; },
+    gira(deg) { rz += deg; },
+    lascia(speed) { held = false; vz = speed; },
+    get giro() { return Math.abs(vz); },
+    frame(now, dt, canBlink = true) {
+      while (words.length && words[0] <= now) { if (now - words.shift() < 200) v = Math.min(1, v + 0.4 + Math.random() * 0.35); }
+      v *= Math.exp(-dt * 6);
+      if (v < 0.004) v = 0;
+      if (!held && vz) { rz += vz * dt; vz *= Math.exp(-dt * 1.3); if (Math.abs(vz) < 4) vz = 0; }
+      core.style.setProperty('--v', v.toFixed(3));
+      core.style.setProperty('--rz', `${rz.toFixed(1)}deg`);
+      if (!blinkAt) blinkAt = now + 2500;
+      if (now > blinkAt) {
+        if (canBlink) { blink(); if (Math.random() < 0.25) setTimeout(blink, 260); }
+        blinkAt = now + 2800 + Math.random() * 4200;
+      }
+    }
+  };
+}
+
 function livingObject(obj, stage) {
   let back = false;
   const side = (on) => { back = on; obj.classList.toggle('is-back', on); obj.dispatchEvent(new CustomEvent('side', { detail: on })); };
@@ -1404,10 +1456,10 @@ const Intro = (() => {
   }
 
   /* Scritte da tavola che passano in trasparenza (come le didascalie nell'intro Marvel) */
-  function caption(word, top) {
+  function caption(word, top, tilt, x = 0) {
     if (!word) return;
     const el = h('span', { class: 'intro-caption', text: word });
-    el.style.cssText = `top:${top}%;--cx:${rnd(-6, 6).toFixed(0)}%`;
+    el.style.cssText = `top:${top}%;--cx:${x}%;--tilt:${tilt}deg`;
     fx.append(el);
     at(1800, () => el.remove());
   }
@@ -1416,14 +1468,14 @@ const Intro = (() => {
     const T = INTRO_TIMING;
     root.classList.add('look-ink');
     rafId = requestAnimationFrame(loop);
-    at(400, () => caption(INTRO_FLASH_WORDS[0], 30));
+    at(400, () => caption(INTRO_FLASH_WORDS[0], 27, -9, -20));
     at(T.sepiaAt, () => {
       root.classList.replace('look-ink', 'look-sepia');
-      caption(INTRO_FLASH_WORDS[1], 62);
+      caption(INTRO_FLASH_WORDS[1], 66, -6);
     });
     at(T.colorAt, () => {
       root.classList.replace('look-sepia', 'look-color');
-      caption(INTRO_FLASH_WORDS[2], 38);
+      caption(INTRO_FLASH_WORDS[2], 33, -8, 3);
     });
   }
 
@@ -1638,7 +1690,7 @@ const Intro = (() => {
     bar.style.setProperty('--p', '0');
     at(500, () => root.classList.add('is-loading'));
     const fontReady = document.fonts && document.fonts.load
-      ? Promise.race([Promise.all([document.fonts.load('1em Anton'), document.fonts.load('1em "Bebas Neue"')]), new Promise((r) => setTimeout(r, 700))])
+      ? Promise.race([Promise.all([document.fonts.load('1em Anton'), document.fonts.load('1em "Bebas Neue"'), document.fonts.load('1em Bangers')]), new Promise((r) => setTimeout(r, 700))])
       : Promise.resolve();
     const myRun = ++runNo;
     Promise.all([introImages.ready((p) => bar.style.setProperty('--p', p.toFixed(3))), fontReady]).then(([images]) => {
@@ -1790,10 +1842,11 @@ const Terminal = (() => {
     };
     const still = prefersReducedMotion();
     const st = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, s: 1, vs: 0 };
+    const vivo = nucleoVivo(el.core);
     let col = CALM.map((c) => [...c]);
     let goal = COLORS.calm;
     let mood = 'idle';
-    let raf = 0, last = 0, glance = 0, colorTimer = 0, rate = 1;
+    let raf = 0, last = 0, glance = 0, colorTimer = 0;
     const paint = () => ['--cc', '--ch', '--cw'].forEach((k, i) => el.core.style.setProperty(k, col[i].map(Math.round).join(' ')));
     const frame = (now) => {
       raf = 0;
@@ -1815,6 +1868,7 @@ const Terminal = (() => {
       el.core.style.setProperty('--tx', st.x.toFixed(3));
       el.core.style.setProperty('--ty', st.y.toFixed(3));
       el.core.style.setProperty('--cs', st.s.toFixed(3));
+      vivo.frame(now, dt, mood !== 'think');
       let moving = false;
       col.forEach((v, i) => v.forEach((n, j) => {
         const d = goal[i][j] - n;
@@ -1825,20 +1879,15 @@ const Terminal = (() => {
     };
     const run = () => { if (!raf && !still && !document.hidden && !views.terminal.hidden) raf = requestAnimationFrame(frame); };
     document.addEventListener('visibilitychange', () => { last = 0; run(); });
-    // gli anelli cambiano passo senza scatti
-    const spin = (r) => {
-      if (r === rate || still || !el.core.getAnimations) return;
-      rate = r;
-      el.core.getAnimations({ subtree: true }).forEach((a) => { if (a.animationName === 'core-spin') a.updatePlaybackRate(r); });
-    };
     return {
       run,
       kick(v) { if (!still) st.vs += v; },
+      voice(n) { vivo.parola(n); },
       look(x, y) { st.tx = x; st.ty = y; },
       mood(m) {
         mood = m;
         el.core.classList.toggle('is-speaking', m === 'speak');
-        spin(m === 'think' ? 5 : 1);
+        vivo.passo(m === 'think' ? 5 : m === 'speak' ? 1.8 : 1);
         if (m === 'speak') { st.tx = 0; st.ty = -0.1; }
         if (m === 'idle') glance = performance.now() + 900;
         run();
@@ -1895,7 +1944,7 @@ const Terminal = (() => {
         i += 2;
         said.data = text.slice(0, i);
         rest.textContent = text.slice(i);
-        if (i % 6 === 0) nucleus.kick(0.25 + Math.random() * 0.45);
+        if (i % 6 === 0) { nucleus.kick(0.2 + Math.random() * 0.35); nucleus.voice(0.35 + Math.random() * 0.4); }
         if (i >= text.length) typing.complete();
       }, speed);
       typing = {
@@ -2407,6 +2456,24 @@ const Terminal = (() => {
   }
   trackViewport();
 
+  /* Sta al centro della scena, con le sue parole sotto; se quello che c'è da leggere è tanto, sale e lascia il posto */
+  function center() {
+    if (views.terminal.hidden) return;
+    const head = $('.jv-head', el.root);
+    const vvh = el.jv.clientHeight;
+    const room = el.log.clientHeight + parseFloat(getComputedStyle(head).marginTop || 0);
+    const last = [...el.log.children].filter((n) => !n.classList.contains('is-leaving')).pop();
+    const need = last ? last.offsetTop + last.offsetHeight + 22 : 0;
+    const lift = el.root.classList.contains('is-tight') ? 0 : Math.max(0, Math.min(vvh * 0.17, room - need));
+    head.style.setProperty('--lift', `${Math.round(lift)}px`);
+  }
+  const recenter = () => requestAnimationFrame(center);
+  new MutationObserver(recenter).observe(el.log, { childList: true, subtree: true });
+  new MutationObserver(recenter).observe(el.quick, { childList: true, attributes: true });
+  new MutationObserver(recenter).observe(el.root, { attributes: true, attributeFilter: ['hidden', 'class'] });
+  window.addEventListener('resize', recenter);
+  el.log.addEventListener('load', recenter, true); // un'immagine arrivata allunga la scheda
+
   el.form.addEventListener('submit', onSubmit);
   // ascolta: lo sguardo segue il testo che si allunga, ogni tasto è un battito
   const listen = () => {
@@ -2532,6 +2599,8 @@ const Dashboard = (() => {
     window.scrollTo(0, scrollMemory[name] || 0);
     moveIndicator();
     updateHeadTitle();
+    $('#dash-head').dataset.tab = name;
+    hushBrand();
     document.dispatchEvent(new CustomEvent('dashboard:tab', { detail: name }));
   }
 
@@ -2599,12 +2668,43 @@ const Dashboard = (() => {
     head.classList.toggle('is-over', hidden || (window.scrollY > 24 && (activeTab === 'messaggio' || window.innerWidth >= 1024)));
   }
 
+  /* Il suo nome in alto è lui: nella Home riporta su, nelle altre sezioni dice qualcosa su ciò che si sta guardando.
+     Anche qui, se lo si tormenta, si secca */
+  let brandAt = 0, brandTimer = 0, brandTaps = 0, brandLast = 0, brandTurn = 0;
+  function hushBrand() { clearTimeout(brandTimer); $('#brand').classList.remove('is-cross'); $('#brand-say').classList.remove('is-on'); }
+  function initBrand() {
+    const btn = $('#brand'), out = $('#brand-say');
+    btn.addEventListener('click', () => {
+      if (activeTab === 'messaggio') { window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' }); return; }
+      const now = performance.now();
+      brandTaps = now - brandLast < 1100 ? brandTaps + 1 : 1;
+      brandLast = now;
+      brandAt = window.scrollY;
+      const cross = brandTaps >= 3;
+      const st = Reading.stats();
+      const seen = $('#media-seg [aria-selected="true"]');
+      const list = cross ? JARVIS_HOME.rabbia[Math.min(brandTaps - 3, 2)]
+        : activeTab === 'lettura' ? (st.next === -1 ? JARVIS_HOME.finito : JARVIS_HOME.archivio)
+        : JARVIS_HOME[seen.dataset.media];
+      const text = list[brandTurn++ % list.length].replace('{storia}', st.next > -1 ? STORIES[st.next].storia : '');
+      btn.classList.toggle('is-cross', cross);
+      out.replaceChildren();
+      text.split(' ').forEach((w, i) => { if (i) out.append(' '); out.append(h('span', { class: 'vw', style: `--d:${120 + i * 60}ms`, text: w })); });
+      out.classList.add('is-on');
+      btn.classList.remove('is-tapped'); void btn.offsetWidth; btn.classList.add('is-tapped');
+      clearTimeout(brandTimer);
+      brandTimer = setTimeout(hushBrand, 2600 + text.length * 45);
+    });
+  }
+
   function initHeader() {
+    initBrand();
     let ticking = false;
     window.addEventListener('scroll', () => {
       if (ticking || views.dashboard.hidden) return;
       ticking = true;
       requestAnimationFrame(() => { updateHeadTitle(); ticking = false; });
+      if (Math.abs(window.scrollY - brandAt) > 40) hushBrand(); // si riprende a leggere: si fa da parte
     }, { passive: true });
   }
 
@@ -3342,6 +3442,7 @@ const Home = (() => {
   let answered = false;
   let started = false; // parla solo quando la Home si vede davvero
   let asked = 0;
+  let vivo = null; // la parte viva del nucleo (voce, anelli, occhio)
   const pick = (() => {
     const last = new Map(); // mai due volte di fila la stessa frase
     return (list) => {
@@ -3363,7 +3464,8 @@ const Home = (() => {
     const ms = words.length * pace + 380;
     core.classList.remove('is-thinking');
     core.classList.add('is-speaking');
-    talkTimer = setTimeout(() => core.classList.remove('is-speaking'), ms);
+    if (vivo) { vivo.parole(words.length, pace); vivo.passo(1.8); }
+    talkTimer = setTimeout(() => { core.classList.remove('is-speaking'); if (vivo) vivo.passo(1); }, ms);
     return ms;
   }
 
@@ -3387,6 +3489,7 @@ const Home = (() => {
       askTimer = setTimeout(() => v.classList.remove('is-asking'), speak(line, f.domanda) - 200);
     };
     $('#core').classList.add('is-thinking');
+    if (vivo) vivo.passo(5);
     askTimer = setTimeout(() => {
       if (!lead) { ask(); return; }
       line.classList.add('is-lead');
@@ -3436,7 +3539,7 @@ const Home = (() => {
     if (dir === 1 && pos === 0) shuffle(); // finito il mazzo: si rimescola
     const v = $('#voice');
     clearTimeout(swapTimer);
-    const lead = ++asked % 4 === 0 ? pick(JARVIS_HOME.prima) : ''; // ogni tanto la introduce
+    const lead = JARVIS_HOME.serie[++asked] || (asked % 4 === 0 ? pick(JARVIS_HOME.prima) : ''); // ogni tanto la introduce
     if (prefersReducedMotion()) { paintFact(); return; }
     v.classList.add('is-swapping');
     swapTimer = setTimeout(() => { paintFact(lead); v.classList.remove('is-swapping'); }, answered ? 260 : 140);
@@ -3475,12 +3578,13 @@ const Home = (() => {
     const core = $('#core');
     const btn = $('#core-btn');
     const still = prefersReducedMotion();
+    vivo = nucleoVivo(core);
     const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(' ');
 
     // stato fisico: posizione, velocità, bersaglio (x/y tra -1 e 1), scala
     const st = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, s: 1, vs: 0, ts: 1 };
     let mode = 'wander'; // wander | mouse | touch
-    let nextGlance = 0, lastMouse = 0, anger = 0, lastTap = 0, taps = 0, lastT = 0, raf = 0, visible = true;
+    let nextGlance = 0, lastMouse = 0, anger = 0, lastTap = 0, taps = 0, lastT = 0, raf = 0, visible = true, dizzy = 0;
 
     const glance = (now) => {
       // a volte torna a guardare Marco (il centro), a volte guarda altrove; pause irregolari
@@ -3518,7 +3622,8 @@ const Home = (() => {
       const dt = Math.min(0.05, (now - (lastT || now)) / 1000);
       lastT = now;
       if (mode === 'mouse' && now - lastMouse > 3500) mode = 'wander';
-      if (mode === 'wander' && now > nextGlance) glance(now);
+      if (dizzy > now) { st.tx = Math.cos(now / 95) * 0.8; st.ty = Math.sin(now / 95) * 0.8; } // stordito: l'occhio gira
+      else if (mode === 'wander' && now > nextGlance) glance(now);
 
       // molla poco smorzata: arriva al bersaglio con un piccolo rimbalzo, come un muscolo
       const k = 70, c = 2 * Math.sqrt(k) * 0.62;
@@ -3540,6 +3645,7 @@ const Home = (() => {
       core.style.setProperty('--tx', (st.x + (Math.random() - 0.5) * shake).toFixed(3));
       core.style.setProperty('--ty', (st.y + (Math.random() - 0.5) * shake).toFixed(3));
       core.style.setProperty('--cs', st.s.toFixed(3));
+      vivo.frame(now, dt, mood === 'calm');
       if (anger > 0 || core.classList.contains('is-angry')) paintColor();
       run();
     };
@@ -3563,10 +3669,57 @@ const Home = (() => {
     }, { passive: true });
     document.addEventListener('mouseleave', () => { if (mode === 'mouse') { mode = 'wander'; nextGlance = 0; } });
 
-    // tocco: guarda il dito, si schiaccia e rincula
+    // sul telefono segue il dito ovunque tocchi la pagina
+    const follow = (e) => {
+      const t = e.touches[0];
+      if (!visible || mode === 'touch' || !t) return;
+      aim(t.clientX, t.clientY, 420);
+      nextGlance = performance.now() + 1200;
+    };
+    window.addEventListener('touchstart', follow, { passive: true });
+    window.addEventListener('touchmove', follow, { passive: true });
+
+    // tocco: guarda il dito, si schiaccia e rincula. Trascinando in tondo si girano gli anelli, come una manopola
     let holdT = 0, held = false, hitX = 0, hitY = 0;
+    let dial = null;
+    const angle = (e) => {
+      const r = btn.getBoundingClientRect();
+      return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) * 180 / Math.PI;
+    };
+    btn.addEventListener('pointermove', (e) => {
+      if (!dial || still || mood !== 'calm') return;
+      const a = angle(e), now = performance.now();
+      const d = ((a - dial.a + 540) % 360) - 180;
+      dial.a = a;
+      dial.sum += Math.abs(d);
+      if (!dial.on) {
+        if (Math.hypot(e.clientX - dial.x, e.clientY - dial.y) < 14) return;
+        dial.on = true; held = true; // è un giro, non un tocco
+        clearTimeout(holdT);
+        st.ts = 1;
+        vivo.prendi();
+      }
+      const dt = Math.max(8, now - dial.t);
+      dial.t = now;
+      dial.v = dial.v * 0.7 + (d / dt) * 1000 * 0.3;
+      vivo.gira(d);
+      aim(e.clientX, e.clientY, btn.offsetWidth / 2);
+    });
+    const endDial = () => {
+      if (dial && dial.on) {
+        const speed = performance.now() - dial.t > 90 ? 0 : Math.max(-1600, Math.min(1600, dial.v));
+        vivo.lascia(speed);
+        if (dial.sum > 540 || Math.abs(speed) > 900) {
+          dizzy = performance.now() + 1500;
+          if (started) aside(pick(JARVIS_HOME.trottola));
+        }
+      }
+      dial = null;
+    };
     btn.addEventListener('pointerdown', (e) => {
       lastUse = performance.now();
+      try { btn.setPointerCapture(e.pointerId); } catch (_) { /* puntatore già rilasciato */ }
+      dial = { a: angle(e), x: e.clientX, y: e.clientY, t: performance.now(), v: 0, sum: 0, on: false };
       const r = btn.getBoundingClientRect();
       hitX = e.clientX - r.left; hitY = e.clientY - r.top;
       held = false;
@@ -3580,6 +3733,7 @@ const Home = (() => {
     });
     const release = () => {
       clearTimeout(holdT);
+      endDial();
       st.ts = 1;
       if (mode === 'touch') { mode = 'wander'; nextGlance = performance.now() + 700; st.tx = 0; st.ty = 0; }
     };
@@ -3610,6 +3764,7 @@ const Home = (() => {
     const shutDown = () => {
       mood = 'off';
       cooling = true;
+      vivo.zitto();
       core.classList.add('is-off');
       st.tx = 0; st.ty = 0;
       hush();
@@ -3832,6 +3987,17 @@ const Welcome = (() => {
     out.replaceChildren(on, off);
     out.setAttribute('aria-label', PENSIERINO);
     const paint = (k) => { on.textContent = PENSIERINO.slice(0, k); off.textContent = PENSIERINO.slice(k); };
+    const core = $('.wn-core', box), vivo = nucleoVivo(core);
+    let last = 0;
+    const live = (now) => {
+      if (box.hidden) return;
+      vivo.frame(now, Math.min(0.05, (now - (last || now)) / 1000));
+      last = now;
+      core.style.setProperty('--tx', (Math.sin(now / 1700) * 0.4).toFixed(3));
+      core.style.setProperty('--ty', (Math.cos(now / 2300) * 0.3).toFixed(3));
+      requestAnimationFrame(live);
+    };
+    if (!prefersReducedMotion()) requestAnimationFrame(live);
     if (prefersReducedMotion()) {
       paint(PENSIERINO.length);
       later(finish, 5000);
@@ -3842,6 +4008,7 @@ const Welcome = (() => {
     const type = () => {
       if (done) return;
       paint(++k);
+      if (PENSIERINO[k - 1] === ' ' || k === 1) vivo.parola(0.45 + Math.random() * 0.35);
       if (k < PENSIERINO.length) {
         const ch = PENSIERINO[k - 1];
         later(type, /[.,!?]/.test(ch) ? 380 : 38);
