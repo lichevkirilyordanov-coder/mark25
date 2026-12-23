@@ -208,30 +208,33 @@ const FUMETTO = {
 };
 
 /* La lettera: i frammenti sono separati da una riga con soli trattini (---).
-   Gli a capo dentro un frammento vengono mantenuti. */
+   Gli a capo dentro un frammento vengono mantenuti.
+   Dopo i trattini si può scrivere il momento: cambia la luce intorno e il disegnino sul foglio.
+   Ci sono strada, fumetti, monitor, notte, pioggia, natale (senza niente resta la luce della lampada). */
 const LETTERA = {
   mittente: 'Kiril',
   testo: `Caro Marco,
-questa lettera non lettera voglio scriverla a spezzoni, perché voglio scrivertela solo nei momenti in cui sono contento, non voglio forzarmi nello scriverla quando ci sono paranoie e insicurezze che mi rattristano.
+questa è una lettera non lettera, l'ho scritta a spezzoni, un po' alla volta, quando avevo qualcosa da dirti.
+--- strada
+Sto camminando e penso a ieri sera. Eravamo sdraiati, faccia a faccia. Tu mi sorridevi e invece di parlare facevi versi e suoni, cercando di farmi capire cosa volessi dirmi. Ho sentito un'intimità che mi mancava da tanto tempo. È stato molto bello, molto sincero.
+--- monitor
+Siamo in camera tua. Stai giocando, sembri rilassato. Il monitor ti illumina i capelli, le guance, gli occhi e le labbra. Il tuo viso è bello. Tu sei bello.
+--- notte
+Stanotte non riuscivo a prendere sonno e ti ho guardato dormire. Mi piace farlo ogni tanto, perché sei tranquillo, sicuramente non stai pensando a niente.
+Dormire con te è scomodo, anzi, è scomodissimo. Ma aprire gli occhi e ritrovarti accanto a me supera qualsiasi scomodità esistente.
 ---
-Sono in giro, sto scrivendo queste parole mentre cammino. Ho apprezzato un sacco la serata di ieri, c'eri tu che mi sorridevi e non mi parlavi apertamente, eravamo nel letto sdraiati faccia a faccia, ti esprimevi tramite versi e suoni cercando di farmi capire cosa volessi dirmi, ho percepito per la prima volta dopo tanto tempo una sorta di intimità che mi mancava, è stato bello.
----
-Mi hai regalato due fumetti, perché? Non lo capisco, ma sei stato carino, non sono riuscito ad esprimertelo, ero a disagio davanti agli altri, però l'ho apprezzato, vorrei potertelo dire ma mi vergogno e sarebbe fuori contesto così buttato a caso, mi dispiace solo non avertelo fatto capire subito.
----
-Siamo in camera tua, io sto giocando, o lo stavo facendo fino ad adesso, sei seduto sulla tua sedia, stai giocando, sembri rilassato, il monitor ti illumina i capelli, le guance, gli occhi e le labbra, il tuo viso è bello, tu sei bello.
----
-Sono passati un paio di giorni, non sono stati giorni felici, continuamente penso che qualcosa possa rompersi, però vorrei non pensarci più, non mi piace pensarci.
-Mi piace invece guardarti dormire, come ho fatto diverse volte stanotte mentre eravamo insieme. Non riuscivo a prendere sonno, per nulla, e forse volerti vicino non ha aiutato molto il tuo riposo. Se ti ho vicino nel letto mi piace abbracciarti, perché mi piace sentire il tuo calore e la tua pelle nuda sulla mia. Dicevo, mi piace guardarti perché sei tranquillo, non stai pensando a niente e sei sereno.
-Dormire con te è scomodissimo, ma aprire gli occhi e ritrovarti accanto a me supera qualsiasi scomodità esistente.
----
-Non è stato un giorno felice… ti scrivo lo stesso, perché forse dimenticarsi delle cose che ci fanno star male è sbagliato, in fondo non le dimentichiamo mai.
-Ho pianto davanti a te come uno scemo, non mi piace piangere davanti alle persone, mi fa sentire vulnerabile, in pericolo.
-Però tu eri davanti a me e hai reagito in una maniera che mi ha fatto pensare tanto, mi hai abbracciato in silenzio, mi hai dato conforto e affetto senza dire nulla, senza che te lo chiedessi, è bastata la tua presenza, la tua vicinanza, il mio respiro si è calmato e il mio battito ha rallentato.
+Ogni tanto ci sono dei giorni un po' tristi, non so esattamente come descriverli. A volte mi basta un pensiero che mi turba, e mi sento triste. Non te lo scrivo per darti una colpa, te lo scrivo perché voglio che tu sappia anche questo di me.
+Però ci sono anche i giorni in cui sono felice, quelli in cui mi dai tutto ciò di cui ho bisogno, o tutto ciò di cui credo di aver bisogno.
+--- pioggia
+Oggi non è stato un giorno felice, ma ti scrivo lo stesso.
+Ho pianto davanti a te, tantissimo. Mi sono spezzato. Non mi piace piangere davanti alle persone, mi fa sentire vulnerabile. Tu mi hai abbracciato, senza che ti chiedessi nulla, e mi sono calmato.
 Mi hai tranquillizzato.
 Mi hai aiutato.
 ---
-Rileggendo tutto non so se possa essere una vera letterina di Natale, però qualcosa mi dice di lasciarla così, non posso sempre cancellare ciò che voglio dire, o che volevo dire. E anche se alcune frasi sono un po' vecchiotte, ti raccontano quello che vedo!
-Spero che tu possa passare una giornata felice, per ogni cosa bella e buona che fai e pensi!
+Non so mai se dirti le cose, perché ogni tanto ho paura di non riuscire a spiegarmi. Scriverti questa lettera mi fa sentire un po' più tranquillo, perché sono sicuro che la leggerai. Spero che ti faccia piacere, e che ti faccia capire che voglio essere il più aperto possibile con te.
+--- natale
+Rileggendo tutto non so se sia una vera letterina di Natale. Vorrei cambiarla anche adesso, mentre finisco di scriverla, però qualcosa mi dice di lasciarla così. Alcune frasi sono un po' vecchiotte, ma raccontano quello che vedo quando ti guardo, e quello che provo.
+Spero che da qui al prossimo Natale tu possa passare tanti giorni felici, e spero di passarne tanti anch'io.
 Buon Natale <3`,
   firma: 'Kiril'
 };
@@ -5390,6 +5393,183 @@ const Media = (() => {
 /* =====================================================================
    IL REGALO · lettera e buono a tutta pagina, in stile fumetto
    ===================================================================== */
+/* La lettera: foglietti strappati, ognuno scritto in un momento diverso.
+   Intorno c'è la luce di quel momento, e l'inchiostro arriva mentre si scorre: il ritmo lo decide chi legge */
+const Lettera = (() => {
+  const page = $('#page-letter');
+  const scroller = $('#gift-pages');
+  const sky = $('#lt-luci');
+  const canvas = $('#lt-aria');
+  const still = prefersReducedMotion();
+
+  /* I disegnini, a penna: ogni tratto si disegna quando il foglio arriva */
+  const DISEGNI = {
+    strada: ['M24 84C23 62 25 40 25 26C25 9 45 5 53 15', 'M44 19C48 14 60 13 65 18L62 23C57 21 51 22 47 24Z', 'M48 31L42 45', 'M56 30L57 47', 'M64 28L71 41', 'M8 85C28 82 60 87 95 83', 'M46 75C50 72 56 73 56 76C55 79 47 79 46 75Z', 'M68 70C72 67 78 68 78 71C77 74 69 74 68 70Z', 'M83 78C87 75 93 76 93 79C92 81 84 82 83 78Z'],
+    fumetti: ['M12 24L48 14L63 68L26 79Z', 'M50 21L86 23L82 81L45 78', 'M18 32L46 24', 'M20 38L36 34', 'M35 44L38 52L46 50L42 57L48 63L39 62L37 69L33 62L25 63L31 57L26 50L33 52Z', 'M58 32L78 33', 'M61 40L77 41', 'M66 72C72 66 77 58 77 50'],
+    monitor: ['M14 13C38 11 62 12 86 12C87 27 87 42 86 56C62 57 38 58 15 56C13 42 13 28 14 13Z', 'M50 57C50 62 49 67 48 72', 'M32 75C42 71 58 71 68 74', 'M50 44C38 36 36 26 43 25C47 25 49 28 50 31C51 28 54 24 58 25C64 27 61 37 50 44Z', 'M22 20L30 20', 'M70 49L78 49'],
+    notte: ['M58 12C36 10 21 26 23 46C25 66 43 79 62 74C48 68 40 56 41 41C42 28 48 18 58 12Z', 'M74 18L74 28M69 23L79 23', 'M88 42L88 48M85 45L91 45', 'M62 38L72 37L62 50L73 49', 'M78 58L85 57L78 66L86 65'],
+    pioggia: ['M26 50C12 49 10 32 24 30C25 14 48 10 54 24C64 16 80 24 76 36C90 38 88 52 76 51C60 52 42 51 26 50Z', 'M28 60L24 70', 'M46 60L42 72', 'M78 60L74 70', 'M62 76C55 71 54 65 58 64C60 64 62 66 62 68C63 66 65 63 67 64C71 66 69 71 62 76Z', 'M32 78L29 85', 'M50 80L47 87'],
+    natale: ['M50 8L53 15L60 15L54 20L57 27L50 22L43 27L46 20L40 15L47 15Z', 'M49 24C44 33 38 39 31 44C36 45 39 44 42 43C36 53 29 59 21 64C27 65 32 64 36 63C31 70 25 74 17 78C39 81 62 81 84 78C75 73 69 69 65 62C69 64 74 65 79 64C71 58 64 52 59 43C62 44 65 45 69 44C62 39 56 33 51 24', 'M46 80L46 88L55 88L55 80', 'M42 53C45 50 48 52 47 55C45 58 41 57 42 53Z', 'M57 66C60 63 63 65 62 68C60 71 56 70 57 66Z', 'M36 71C39 68 42 70 41 73C39 76 35 75 36 71Z']
+  };
+  const CUORE = 'M12 21C3 14 2 6 7 5C10 5 12 8 12 10C13 7 15 3 19 5C23 8 20 15 12 21Z';
+  const svg = (box, tratti) => `<svg viewBox="${box}" aria-hidden="true">${tratti.map((d, i) => `<path pathLength="1" style="--i:${i}" d="${d}"/>`).join('')}</svg>`;
+
+  // un bordo strappato: sempre lo stesso per lo stesso foglio
+  function strappo(seed, giu) {
+    let n = seed * 7919 + 13;
+    const rnd = () => { n = (n * 16807) % 2147483647; return n / 2147483647; };
+    const riga = (y) => Array.from({ length: 33 }, (_, i) => [i === 0 || i === 32 ? i / 0.32 : i / 0.32 + (rnd() - 0.5) * 1.6, y(rnd() * 5 + (rnd() > 0.86 ? 3 : 0) + giu)]);
+    const su = riga((v) => `${v.toFixed(1)}px`), sotto = riga((v) => `calc(100% - ${v.toFixed(1)}px)`).reverse();
+    return `polygon(${[...su, ...sotto].map(([x, y]) => `${x.toFixed(2)}% ${y}`).join(',')})`;
+  }
+
+  let words = [], tops = [], sheets = [];
+  function build() {
+    // [testo, momento, testo, momento, testo…]
+    const parti = LETTERA.testo.trim().split(/\n\s*-{3,}[ \t]*([a-zà-ù]*)[ \t]*\n/i);
+    const fogli = [];
+    for (let i = 0; i < parti.length; i += 2) fogli.push({ luce: (i && parti[i - 1].toLowerCase()) || 'lampada', testo: parti[i].trim() });
+    words = [];
+    const parola = (w) => {
+      const el = w === '<3' ? h('span', { class: 'lt-w lt-cuore', role: 'img', 'aria-label': 'cuore', html: svg('0 0 24 24', [CUORE]) }) : h('span', { class: 'lt-w', text: w });
+      words.push(el);
+      return el;
+    };
+    sheets = fogli.map((f, k) => {
+      const disegno = DISEGNI[f.luce];
+      const ultimo = k === fogli.length - 1;
+      const righe = f.testo.split('\n').map((r, n) => h('p', { class: k === 0 && n === 0 ? 'lt-caro' : null }, ...r.trim().split(/\s+/).flatMap((w) => [parola(w), ' '])));
+      return h('section', { class: 'lt-foglio', 'data-luce': f.luce, style: `--k:${k}` },
+        h('span', { class: 'lt-ombra', 'aria-hidden': 'true' },
+          h('span', { class: 'lt-fibra', style: `clip-path:${strappo(k + 31, 0)}` }),
+          h('span', { class: 'lt-carta', style: `clip-path:${strappo(k + 1, 2.5)}` })),
+        h('div', { class: 'lt-testo' }, disegno ? h('span', { class: 'lt-disegno', 'aria-hidden': 'true', html: svg('0 0 100 92', disegno) }) : null, ...righe,
+          ultimo ? h('p', { class: 'lt-firma', id: 'cl-sign' }, h('span', { text: LETTERA.firma })) : null));
+    });
+    $('#cl-body').replaceChildren(...sheets);
+    const luci = [...new Set(['lampada', ...fogli.map((f) => f.luce)])];
+    sky.querySelectorAll('i').forEach((n) => n.remove());
+    sky.prepend(...luci.map((l) => h('i', { 'data-luce': l })));
+  }
+
+  /* --- L'inchiostro --- */
+  let inked = 0, target = 0, on = false, raf = 0, last = 0, luce = '';
+  function measure() {
+    const base = page.getBoundingClientRect().top;
+    tops = words.map((w) => w.getBoundingClientRect().top - base);
+  }
+  function read() {
+    if (!on) return;
+    const vh = scroller.clientHeight;
+    const y = scroller.scrollTop - page.offsetTop;
+    const riga = y + vh * 0.8;
+    while (target < words.length && tops[target] < riga) target += 1;
+    if (y + vh > page.offsetHeight - 60) target = words.length;
+    let now = 'lampada';
+    for (const s of sheets) {
+      const top = s.offsetTop + s.offsetParent.offsetTop;
+      if (top < y + vh * 0.86) s.classList.add('is-in');
+      if (top < y + vh * 0.4) now = s.dataset.luce;
+    }
+    if (now !== luce) {
+      luce = now;
+      sky.querySelectorAll('i').forEach((n) => n.classList.toggle('is-on', n.dataset.luce === now));
+      aria.set(now);
+    }
+    // la X si toglie di mezzo mentre si legge, torna appena si risale
+    const d = scroller.scrollTop - read.prev;
+    if (Math.abs(d) > 6) { $('#gift').classList.toggle('is-reading', d > 0 && y > 40 && y + vh < page.offsetHeight - 30); read.prev = scroller.scrollTop; }
+    run();
+  }
+  read.prev = 0;
+
+  /* --- L'aria della stanza: polvere, luci della strada, stelle, pioggia, neve --- */
+  const aria = (() => {
+    const ctx = canvas.getContext('2d');
+    const R = Math.random;
+    const TIPI = {
+      lampada: () => ({ n: 16, r: [0.6, 1.6], v: [3, -5], a: 0.34, c: ['255,214,150'] }),
+      fumetti: () => ({ n: 14, r: [0.6, 1.5], v: [-3, -4], a: 0.3, c: ['255,200,170'] }),
+      strada: () => ({ n: 13, r: [16, 46], v: [-16, 0], a: 0.17, c: ['255,176,84', '255,214,150', '255,96,70', '180,208,255'], alto: 0.62 }),
+      monitor: () => ({ n: 14, r: [0.6, 1.5], v: [4, -3], a: 0.36, c: ['150,214,255'] }),
+      notte: () => ({ n: 46, r: [0.5, 1.5], v: [-0.6, 0], a: 0.75, c: ['222,228,255'], brilla: true }),
+      pioggia: () => ({ n: 44, r: [0.8, 1.1], v: [-30, 520], a: 0.2, c: ['190,208,226'], riga: true }),
+      natale: () => ({ n: 46, r: [1, 3], v: [6, 30], a: 0.7, c: ['255,250,240'], ondeggia: true })
+    };
+    let sets = [], W = 0, H = 0;
+    function size() {
+      const d = Math.min(2, window.devicePixelRatio || 1);
+      W = sky.clientWidth; H = sky.clientHeight;
+      canvas.width = W * d; canvas.height = H * d;
+      ctx.setTransform(d, 0, 0, d, 0, 0);
+    }
+    function set(name) {
+      sets.forEach((s) => { s.on = false; });
+      const t = (TIPI[name] || TIPI.lampada)();
+      const k = Math.min(2, Math.max(1, W / 500));
+      t.on = true; t.o = 0;
+      t.p = Array.from({ length: Math.round(t.n * k) }, () => {
+        const f = R();
+        return { x: R() * W, y: R() * H * (t.alto || 1), r: t.r[0] + f * (t.r[1] - t.r[0]), k: 0.5 + f * 0.7, c: t.c[Math.floor(R() * t.c.length)], h: R() * 6.28, a: 0.45 + R() * 0.55 };
+      });
+      sets.push(t);
+    }
+    function draw(dt, now) {
+      ctx.clearRect(0, 0, W, H);
+      sets = sets.filter((s) => s.on || s.o > 0.01);
+      for (const s of sets) {
+        s.o += ((s.on ? 1 : 0) - s.o) * Math.min(1, dt * 1.8);
+        for (const p of s.p) {
+          p.x += (s.v[0] * p.k + (s.ondeggia ? Math.sin(now / 1400 + p.h) * 12 : 0)) * dt;
+          p.y += s.v[1] * p.k * dt;
+          const m = p.r + 30;
+          if (p.x < -m) p.x = W + m; if (p.x > W + m) p.x = -m;
+          if (p.y < -m) p.y = H + m; if (p.y > H + m) p.y = -m;
+          const a = s.a * s.o * p.a * (s.brilla ? 0.55 + 0.45 * Math.sin(now / 900 + p.h) : 1);
+          if (s.riga) { ctx.strokeStyle = `rgba(${p.c},${a})`; ctx.lineWidth = p.r; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + 1.2 * p.k, p.y - 21 * p.k); ctx.stroke(); }
+          else { ctx.fillStyle = `rgba(${p.c},${a})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill(); }
+        }
+      }
+    }
+    return { size, set, draw };
+  })();
+
+  function frame(now) {
+    raf = 0;
+    const dt = Math.min(0.05, (now - (last || now)) / 1000);
+    last = now;
+    if (inked < target) { // come una penna: parola dopo parola, più svelta se chi legge è già avanti
+      frame.acc = (frame.acc || 0) + dt * Math.max(24, (target - inked) * 2.4);
+      for (; frame.acc >= 1 && inked < target; frame.acc -= 1) words[inked++].classList.add('is-ink');
+      if (inked === words.length) sheets.at(-1).classList.add('is-firmata');
+    }
+    aria.draw(dt, now);
+    run();
+  }
+  function run() { if (on && !raf && !still && !document.hidden) raf = requestAnimationFrame(frame); }
+
+  function show(yes) {
+    if (yes === on) return;
+    on = yes;
+    if (!on) { $('#gift').classList.remove('is-reading'); return; }
+    last = 0;
+    aria.size();
+    measure();
+    if (still) { words.forEach((w) => w.classList.add('is-ink')); inked = words.length; sheets.forEach((s) => s.classList.add('is-in', 'is-firmata')); }
+    read.prev = scroller.scrollTop;
+    read();
+  }
+  function reset() {
+    on = false; inked = 0; target = 0; luce = '';
+    words.forEach((w) => w.classList.remove('is-ink'));
+    sheets.forEach((s) => s.classList.remove('is-in', 'is-firmata'));
+  }
+  scroller.addEventListener('scroll', read, { passive: true });
+  window.addEventListener('resize', () => { if (on) { aria.size(); measure(); read(); } });
+  document.addEventListener('visibilitychange', () => { last = 0; run(); });
+  return { build, show, reset };
+})();
+
 const Gift = (() => {
   const dlg = $('#gift');
   const pages = $('#gift-pages');
@@ -5470,15 +5650,7 @@ const Gift = (() => {
     FUMETTO.vignette.forEach((t, k) => balloon($(`#cm-b${k + 1}`), t));
     balloon($('#vc-intro-text'), FUMETTO.sorpresa);
 
-    // lettera: frammenti separati da ---, con un piccolo segno a mano tra l'uno e l'altro
-    const frags = LETTERA.testo.trim().split(/\n\s*-{3,}\s*\n/);
-    const body = $('#cl-body');
-    body.replaceChildren();
-    frags.forEach((f, i) => {
-      if (i) body.append(h('span', { class: 'cl-sep', 'aria-hidden': 'true', text: '✦' }));
-      body.append(h('div', { class: 'cl-frag' }, ...f.trim().split('\n').map((line) => h('p', { text: line }))));
-    });
-    $('#cl-sign').textContent = LETTERA.firma;
+    Lettera.build();
 
     // buoni
     const withV = hasVouchers();
@@ -5580,6 +5752,7 @@ const Gift = (() => {
     if (dlg.dataset.page !== String(i)) {
       dlg.dataset.page = String(i);
       if (i === 2) $('#page-voucher').classList.add('is-in');
+      Lettera.show(i === 1);
     }
   }
 
@@ -5588,6 +5761,7 @@ const Gift = (() => {
     else dlg.setAttribute('open', '');
     pages.scrollTop = 0; // dopo l'apertura: a dialog chiuso lo scroll non si può azzerare
     $('#page-voucher').classList.remove('is-in');
+    Lettera.reset();
     dlg.dataset.page = '';
     syncDots();
     document.documentElement.classList.add('no-scroll');
@@ -5636,6 +5810,7 @@ const Gift = (() => {
     dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
     dlg.addEventListener('close', () => {
       clearTimers();
+      Lettera.show(false);
       document.documentElement.classList.remove('no-scroll');
       $('#open-gift').focus({ preventScroll: true });
     });

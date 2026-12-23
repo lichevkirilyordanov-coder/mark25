@@ -24,8 +24,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" href="assets/fonts/stark-bold.otf" as="font" type="font/otf" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bangers&family=Bebas+Neue&family=Patrick+Hand&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=2719">
-  <script src="js/app.js?v=2719" defer></script>
+  <link rel="stylesheet" href="css/style.css?v=2720">
+  <script src="js/app.js?v=2720" defer></script>
 </head>
 <body>
   <h1 class="sr-only">STARK OS — Archivio personale di Marco</h1>
@@ -473,11 +473,9 @@
         </section>
 
         <!-- Pagina 2: la lettera, a frammenti -->
-        <section class="gift-page page-letter" aria-label="La lettera">
-          <article class="comic-letter">
-            <div class="cl-body" id="cl-body"></div>
-            <p class="cl-sign" id="cl-sign"></p>
-          </article>
+        <section class="gift-page page-letter" id="page-letter" aria-label="La lettera">
+          <div class="lt-cielo" aria-hidden="true"><div class="lt-luci" id="lt-luci"><canvas id="lt-aria"></canvas></div></div>
+          <article class="lt" id="cl-body"></article>
           <button type="button" class="gift-more" id="gift-more" hidden>
             Non è finita qui
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>

@@ -1495,6 +1495,7 @@ svg { display: block; }
 .gift-dots i.is-on { background: #ffe14d; transform: scale(1.25); }
 .gift-pages {
   height: 100%;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   scroll-snap-type: y proximity;
@@ -2660,38 +2661,72 @@ svg { display: block; }
 .page-comic .gift-more:not([hidden]) { animation: sfx-pop 0.45s cubic-bezier(.2, .9, .3, 1.5) both, nudge 1.8s 0.5s ease-in-out infinite; }
 
 /* =====================================================================
-   IL REGALO · pagina 2: la lettera a frammenti
+   IL REGALO · pagina 2: la lettera. Foglietti strappati, ognuno nella luce del suo momento
    ===================================================================== */
-.page-letter {
-  align-content: start;
-  scroll-snap-stop: normal;
-  padding-top: calc(var(--safe-t) + 76px);
-  padding-bottom: calc(var(--safe-b) + 48px);
-  background:
-    radial-gradient(circle, rgba(0, 0, 0, 0.22) 1.4px, transparent 1.8px) 0 0 / 10px 10px,
-    linear-gradient(180deg, #d62b2b, #9c1313);
+.page-letter { --riga: 31px; align-content: start; scroll-snap-stop: normal; gap: 34px; padding: calc(var(--safe-t) + 64px) calc(var(--safe-r) + 14px) calc(var(--safe-b) + 48px) calc(var(--safe-l) + 14px); background: #0d0a0a; }
+.lt-cielo { position: absolute; inset: 0; }
+.lt-luci { position: sticky; top: 0; height: 100dvh; overflow: hidden; }
+.lt-luci i { position: absolute; inset: 0; opacity: 0; transition: opacity 1.6s ease; }
+.lt-luci i.is-on { opacity: 1; }
+.lt-luci canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lt-luci [data-luce="lampada"] { background: radial-gradient(90% 60% at 72% 0, #7a4a22, transparent 72%), linear-gradient(#2a170d, #140b08); }
+.lt-luci [data-luce="strada"] { background: radial-gradient(110% 42% at 50% 104%, rgba(222, 116, 46, 0.55), transparent 75%), linear-gradient(#141a33, #2b2238 55%, #4a2a2c); }
+.lt-luci [data-luce="fumetti"] { background: radial-gradient(circle, rgba(0, 0, 0, 0.3) 1.5px, transparent 2px) 0 0 / 10px 10px, radial-gradient(90% 60% at 30% 20%, #a02424, #3d0c0e 85%); }
+.lt-luci [data-luce="monitor"] { background: radial-gradient(85% 60% at 0 42%, #2f7fa8, transparent 72%), linear-gradient(#0a1420, #070b12); }
+.lt-luci [data-luce="monitor"].is-on { animation: lt-schermo 5s ease-in-out infinite; }
+@keyframes lt-schermo { 12% { filter: brightness(1.12); } 20% { filter: brightness(0.9); } 46% { filter: brightness(1.06); } 58% { filter: brightness(0.94); } 82% { filter: brightness(1.14); } }
+.lt-luci [data-luce="notte"] { background: radial-gradient(70% 46% at 78% 4%, rgba(126, 140, 214, 0.42), transparent 75%), linear-gradient(#10132e, #090a18); }
+.lt-luci [data-luce="pioggia"] { background: radial-gradient(90% 50% at 50% 0, #4c5a68, transparent 80%), linear-gradient(#222a32, #12161b); }
+.lt-luci [data-luce="natale"] { background: radial-gradient(90% 46% at 50% 104%, rgba(226, 150, 62, 0.5), transparent 78%), linear-gradient(#0e2019, #132a20 50%, #1c2416); }
+
+.lt { position: relative; display: grid; gap: 38px; width: min(100%, 580px); }
+.lt-foglio { position: relative; rotate: var(--giro, -0.7deg); opacity: 0; transform: translateY(70px) rotate(5deg); transition: opacity 0.5s, transform 0.95s cubic-bezier(0.2, 0.9, 0.25, 1); }
+.lt-foglio:nth-child(even) { --giro: 0.6deg; transform: translateY(70px) rotate(-5deg); }
+.lt-foglio:nth-child(3n) { --giro: -0.3deg; }
+.lt-foglio.is-in { opacity: 1; transform: none; }
+.lt-ombra { position: absolute; inset: 0; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35)) drop-shadow(0 16px 20px rgba(0, 0, 0, 0.42)); }
+.lt-fibra, .lt-carta { position: absolute; inset: 0; }
+.lt-fibra { background: #fffdf7; }
+/* le righe del quaderno cadono sotto le parole: tutto il foglio è a multipli di --riga */
+.lt-carta { background: linear-gradient(transparent calc(100% - 1px), rgba(64, 98, 160, 0.2) 0) 0 24px / 100% var(--riga), linear-gradient(105deg, rgba(255, 255, 255, 0.5), transparent 45%, rgba(120, 90, 50, 0.1)), var(--carta, #f8f0dd); }
+.lt-carta::after { content: ""; position: absolute; inset: 0; background: url("../assets/carta.png?2") 0 0 / 130px; opacity: 0.26; }
+[data-luce="strada"] { --carta: #f7e9d3; }
+[data-luce="monitor"] { --carta: #e6eff3; }
+[data-luce="notte"] { --carta: #e4e5ef; }
+[data-luce="pioggia"] { --carta: #e8ebec; }
+.lt-testo { position: relative; padding: calc(var(--riga) + 1px) 20px calc(var(--riga) + 4px) 22px; font-family: "Patrick Hand", "Comic Sans MS", cursive; font-size: 21px; line-height: var(--riga); color: #1d2c66; }
+.lt-testo::after { content: ""; display: block; clear: both; }
+.lt-testo p + p { text-indent: 1.3em; }
+.lt-testo .lt-caro { font-size: 36px; margin-bottom: var(--riga); }
+.lt-testo .lt-caro + p { text-indent: 0; }
+.lt-w { opacity: 0.13; transition: opacity 0.45s ease-out; }
+.lt-w.is-ink { opacity: 1; }
+.lt-testo svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.lt-testo path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.lt-disegno { float: right; width: 92px; height: calc(var(--riga) * 3); margin: -4px -4px 4px 12px; rotate: 3deg; }
+.lt-disegno svg { padding-bottom: 8px; }
+.is-in .lt-disegno path { stroke-dashoffset: 0; transition: stroke-dashoffset 0.55s calc(0.5s + var(--i) * 0.17s) ease-in-out; }
+.lt-cuore { display: inline-block; width: 24px; height: 24px; margin-left: 2px; vertical-align: -4px; color: #c41e1e; }
+.lt-cuore.is-ink path { stroke-dashoffset: 0; fill: rgba(196, 30, 30, 0.85); transition: stroke-dashoffset 0.7s ease-in-out, fill 0.4s 0.6s; }
+.lt-testo .lt-firma { margin: var(--riga) 6px 0 0; text-align: right; text-indent: 0; font-size: 46px; line-height: calc(var(--riga) * 2); }
+.lt-firma span { display: inline-block; padding: 0 6px; rotate: -5deg; clip-path: inset(-10% 100% -10% 0); }
+.is-firmata .lt-firma span { clip-path: inset(-10% -4% -10% 0); transition: clip-path 1.1s 0.5s cubic-bezier(0.5, 0.1, 0.4, 1); }
+.page-letter .gift-more { position: relative; }
+/* qui il chiasso del fumetto si spegne: niente pallini, e la X è discreta */
+.gift-close, .gift-dots { transition: opacity 0.3s, background-color 0.3s, transform 0.3s; }
+.gift[data-page="1"] .gift-dots { opacity: 0; }
+.gift[data-page="1"] .gift-close { border: 0; background: rgba(14, 11, 11, 0.82); color: #fff; box-shadow: none; }
+.gift.is-reading .gift-close:not(:focus-visible) { opacity: 0; pointer-events: none; transform: translateY(-14px); }
+@media (min-width: 768px) {
+  .page-letter { --riga: 35px; gap: 48px; padding-top: 96px; }
+  .lt { gap: 56px; }
+  .lt-testo { padding-inline: 44px 40px; font-size: 24px; }
+  .lt-disegno { width: 118px; margin: 0 -8px 6px 20px; }
+  .lt-foglio:nth-child(odd) { left: -34px; }
+  .lt-foglio:nth-child(even) { left: 34px; }
 }
-.comic-letter {
-  position: relative;
-  width: min(100%, 560px);
-  padding: 30px 22px 28px;
-  border: 3px solid #111;
-  background: #fffaf0;
-  box-shadow: 7px 7px 0 #000; /* dritta: è così lunga che, ruotata, usciva dal bordo */
-}
-.cl-body { display: grid; gap: var(--s4); }
-.cl-frag { display: grid; gap: 10px; }
-.cl-frag p, .cl-sign {
-  font-family: "Patrick Hand", "Comic Sans MS", cursive;
-  font-size: 20px;
-  line-height: 1.4;
-  color: #1a1a1a;
-}
-.cl-frag:first-child p:first-child { font-size: 26px; color: #c41e1e; }
-.cl-sep { justify-self: center; font-size: 16px; letter-spacing: 1.2em; padding-left: 1.2em; color: #c41e1e; }
-.cl-sep::before, .cl-sep::after { content: "✦"; }
-.cl-sign { margin-top: var(--s5); text-align: right; font-size: 30px; color: #c41e1e; transform: rotate(-4deg); }
-.cl-sign::before { content: "— "; }
+@media (max-width: 340px) { .lt-testo { padding-inline: 16px 14px; font-size: 20px; } .lt-disegno { width: 76px; } }
+@media (prefers-reduced-motion: reduce) { .lt-foglio, .lt-w, .lt-testo path, .lt-firma span { transition: none !important; } .lt-luci i { animation: none !important; } }
 
 /* =====================================================================
    IL REGALO · pagina 3: Buoni Felicità, tre biglietti di carta che si tengono in mano
@@ -3202,8 +3237,8 @@ button.mx-arm-art:active img { transform: scale(0.97); }
 @media (max-width: 360px) { .mx-switch-btn { padding: 0 13px; } .mx-stage { height: 220px; } }
 #panel-media { overflow-x: hidden; overflow-x: clip; } /* hidden: ripiego per iOS più vecchi di 16 */
 @media (max-width: 360px) { .tab { gap: 6px; padding: 0 13px; } }
-/* la lettera lascia spazio ai pallini delle pagine, come il fumetto */
-@media (max-width: 640px) { .page-letter, .page-voucher { padding-right: calc(var(--safe-r) + 36px); } }
+/* i buoni lasciano spazio ai pallini delle pagine, come il fumetto */
+@media (max-width: 640px) { .page-voucher { padding-right: calc(var(--safe-r) + 36px); } }
 /* Home su schermi larghi: busta e "Continua a leggere" stanno nella stessa colonna delle curiosità */
 #panel-messaggio .envelope,
 #panel-messaggio .home-label,

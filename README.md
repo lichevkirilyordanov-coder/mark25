@@ -41,7 +41,7 @@ Tutto si trova nel blocco **CONFIGURAZIONE** in cima a `js/app.js`:
 | Costante | Cosa contiene |
 |---|---|
 | `FUMETTO` | la tavola a fumetti che si apre per prima dalla busta: didascalia, le tre battute di Iron Man (una per vignetta, compaiono una alla volta) e la battuta sopra i buoni. Una parola tra \*asterischi\* è scritta con forza. Il personaggio è `assets/ironman-vignetta.webp` |
-| `LETTERA` | mittente, testo e firma. Nel testo una riga con soli trattini (`---`) separa i frammenti; gli a capo vengono mantenuti |
+| `LETTERA` | mittente, testo e firma. Nel testo una riga con soli trattini (`---`) separa i foglietti; dopo i trattini si può scrivere il momento (`--- notte`), che cambia la luce e il disegnino: `strada`, `fumetti`, `monitor`, `notte`, `pioggia`, `natale`; `<3` diventa un cuore disegnato; gli a capo vengono mantenuti |
 | `BUONI` | ultima pagina del regalo: "Stark Industries presenta", titolo, lista dei buoni (titolo + testo) e firma. `attivo: false` la toglie |
 | `PENSIERINO` | il messaggio che J.A.R.V.I.S. scrive la prima volta che si entra dopo il quiz (si vede una volta sola; per rivederlo cancella `pensierino_visto` dal localStorage) |
 | `JARVIS_HOME` | Home. Le frasi di J.A.R.V.I.S. sotto il nucleo: come introduce una domanda (`prima`), cosa dice a ogni colpo di fila (`rabbia`, un gruppo per colpo, nell'ultimo si spegne), quando lo si tocca da spento, quando torna, quando fa pace, quando lo si tiene premuto, quando nessuno lo tocca. Se ne aggiungono quante se ne vuole; i gruppi di `rabbia` devono restare sei.. Anche `trottola` (se lo si fa girare), `serie` (dopo un po' di domande) e le frasi del nome in alto: `archivio`, `finito`, `armature`, `canzoni`, `film` |
