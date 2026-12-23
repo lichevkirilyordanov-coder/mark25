@@ -61,7 +61,7 @@ Tutto si trova nel blocco **CONFIGURAZIONE** in cima a `js/app.js`:
 | `INTRO_IMAGES` | `null` = l'intro usa le tavole di `INTRO_TAVOLE` e le copertine dei numeri (`img` in STORIES); oppure un elenco di file |
 | `TAB_STAMPA_ATTIVA` | `false` = solo Messaggio e Archivio; `true` = torna la tab "Stampa 3D" |
 | `LIBRO` | titolo e dettagli del volume nel Reading Companion |
-| `STORIES` | i 15 numeri del volume con il loro dossier: `img` (`assets/storie/NN.webp`, `null` = copertina disegnata), `trama`, `curiosita`, `film`. Non cambiare gli `id` dopo la consegna: sono le chiavi dei progressi salvati |
+| `STORIES` | i 15 numeri del volume con il loro dossier: `img` (`assets/storie/NN.webp`, `null` = copertina disegnata), `trama` (ogni ` |` comincia una vignetta nuova), `quadri` (cosa inquadra ogni vignetta della copertina: x, y, ingrandimento), `tinta` (colore del foglio), `curiosita` (tra *asterischi* le parole in evidenza), `film`. Per le armature le inquadrature sono in `QUADRI`. Non cambiare gli `id` dopo la consegna: sono le chiavi dei progressi salvati |
 | `INTRO_TAVOLE` | tavole interne per i primi piani a inchiostro e in seppia all'inizio dell'intro |
 | `INTRO_TITLE`, `INTRO_SUBTITLE` | titolo dell'intro ("MARKVEL", lettere bucate) e sotto, su due righe: `prima` ("IO SONO") e `da` ("MARK"), che glitcha e diventa `a` ("IRON MAN"); tempo in `INTRO_TIMING.glitchAt` |
 | `INTRO_FLASH_WORDS` | le tre scritte che passano in trasparenza sul montaggio, una per fase |

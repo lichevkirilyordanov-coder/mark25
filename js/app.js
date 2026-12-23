@@ -565,18 +565,22 @@ const LIBRO = {
 /* LE 15 STORIE DEL VOLUME: un "dossier" per numero.
    img:  copertina o tavola del numero. Le immagini nuove vanno in assets/storie/ con il numero
          della lista: 01.webp, 02.webp, … (null = copertina disegnata in automatico).
-   trama, curiosita (fatti reali verificati), film (collegamento ai film Marvel, se c'è). */
+   trama: ogni | comincia una vignetta nuova. quadri: cosa inquadra ogni vignetta della copertina
+          [x, y, ingrandimento], con x e y da 0 a 1. tinta: il colore del foglio.
+   curiosita (fatti reali verificati): tra *asterischi* le parole in evidenza.
+   film (collegamento ai film Marvel, se c'è). */
 const STORIES = [
   {
     id: 's01', testata: 'Tales of Suspense', numero: '#39', titolo: 'Tales of Suspense #39',
     storia: 'Iron Man is Born!', anno: '1963', data: 'Marzo 1963',
     autori: 'Stan Lee, Larry Lieber, Don Heck, Jack Kirby',
     img: 'assets/storie/01.webp',
-    trama: "Tony Stark, inventore geniale e fornitore di armi, viene ferito da una trappola esplosiva e catturato in Vietnam dal signore della guerra Wong-Chu. Con una scheggia vicina al cuore, costruisce in segreto un'armatura insieme al fisico prigioniero Yinsen, che si sacrifica per dargli il tempo di attivarla.",
+    quadri: [[0.42,0.28,1.5], [0.5,0.42,1.9]], tinta: '#a86a5c',
+    trama: "Tony Stark, inventore geniale e fornitore di armi, viene ferito da una trappola esplosiva e catturato in Vietnam dal signore della guerra Wong-Chu. |Con una scheggia vicina al cuore, costruisce in segreto un'armatura insieme al fisico prigioniero Yinsen, che si sacrifica per dargli il tempo di attivarla.",
     curiosita: [
-      "Stan Lee si ispirò a Howard Hughes, aviatore miliardario e playboy, per l'aspetto e il carattere di Tony.",
-      "Lee raccontava di aver voluto una sfida: rendere simpatico ai lettori degli anni '60 proprio un industriale delle armi.",
-      "La prima armatura è grigia e massiccia: già nel numero successivo diventa dorata, per sembrare meno minacciosa. Il rosso e oro arriva solo con Tales of Suspense #48, disegnato da Steve Ditko."
+      "Stan Lee si ispirò a *Howard Hughes*, aviatore miliardario e playboy, per l'aspetto e il carattere di Tony.",
+      "Lee raccontava di aver voluto una sfida: rendere simpatico ai lettori degli anni '60 proprio *un industriale delle armi*.",
+      "La prima armatura è *grigia e massiccia*: già nel numero successivo diventa dorata, per sembrare meno minacciosa. Il rosso e oro arriva solo con Tales of Suspense #48, disegnato da Steve Ditko."
     ],
     film: "Iron Man (2008) sposta la prigionia dal Vietnam all'Afghanistan ma tiene Yinsen, interpretato da Shaun Toub. È il film che ha aperto il Marvel Cinematic Universe."
   },
@@ -585,11 +589,12 @@ const STORIES = [
     storia: 'The Uncanny Challenge of the Crusher!', anno: '1967', data: 'Luglio 1967',
     autori: 'Stan Lee, Gene Colan',
     img: 'assets/storie/02.webp',
+    quadri: [[0.5,0.42,1.15]], tinta: '#c3865e',
     trama: "Iron Man affronta un avversario nuovo di zecca: il Crusher, alias El Profesor, di cui questo numero racconta debutto e origine.",
     curiosita: [
-      "Tales of Suspense era un albo «diviso a metà»: dal 1964 ogni numero conteneva una storia di Iron Man e una di Capitan America.",
-      "Nel 1968 la testata si sdoppiò: Iron Man ebbe la sua serie con un nuovo #1, mentre Capitan America ereditò la numerazione partendo dal #100.",
-      "Gene Colan, arrivato in Marvel nel 1965, firmava «Adam Austin»: lavorava ancora anche per la DC e temeva di essere licenziato."
+      "Tales of Suspense era un albo *«diviso a metà»*: dal 1964 ogni numero conteneva una storia di Iron Man e una di Capitan America.",
+      "Nel 1968 la testata si sdoppiò: Iron Man ebbe la sua serie con *un nuovo #1*, mentre Capitan America ereditò la numerazione partendo dal #100.",
+      "Gene Colan, arrivato in Marvel nel 1965, firmava *«Adam Austin»*: lavorava ancora anche per la DC e temeva di essere licenziato."
     ],
     film: "Iron Man e Capitan America nello stesso albo: una convivenza (e una rivalità) che al cinema esploderà in Avengers e in Captain America: Civil War."
   },
@@ -598,11 +603,12 @@ const STORIES = [
     storia: 'Sub-Mariner: Target for Death!', anno: '1973', data: 'Gennaio 1973',
     autori: 'Mike Friedrich, Bill Everett, George Tuska',
     img: 'assets/storie/03.webp',
-    trama: "Uno scontro spettacolare tra Iron Man e Namor il Sub-Mariner, e il debutto di una donna misteriosa che si fa chiamare Madame MacEvil.",
+    quadri: [[0.45,0.42,1.1], [0.6,0.68,1.25]], tinta: '#c32314',
+    trama: "Uno scontro spettacolare tra Iron Man e Namor il Sub-Mariner, |e il debutto di una donna misteriosa che si fa chiamare Madame MacEvil.",
     curiosita: [
-      "Madame MacEvil è il primo travestimento di Moondragon, una delle telepati più potenti dell'universo Marvel.",
-      "Bill Everett, co-autore del numero, era il creatore di Namor, nato nel 1939.",
-      "Il numero successivo, Iron Man #55, fa debuttare un certo Thanos, creato da Jim Starlin."
+      "Madame MacEvil è il primo travestimento di *Moondragon*, una delle telepati più potenti dell'universo Marvel.",
+      "Bill Everett, co-autore del numero, era *il creatore di Namor*, nato nel 1939.",
+      "Il numero successivo, Iron Man #55, fa debuttare *un certo Thanos*, creato da Jim Starlin."
     ],
     film: "Thanos, apparso per la prima volta proprio nel numero dopo questo, è il Titano che i film Marvel hanno portato fino ad Avengers: Infinity War ed Endgame."
   },
@@ -611,11 +617,12 @@ const STORIES = [
     storia: 'Demon in a Bottle', anno: '1979', data: 'Novembre 1979',
     autori: 'David Michelinie, Bob Layton, John Romita Jr.',
     img: 'assets/storie/04.webp',
-    trama: "Il capitolo finale della saga «Demon in a Bottle» (#120–128): Tony tocca il fondo con l'alcol, rischia di perdere azienda, amici e armatura, e trova la forza di smettere anche grazie a Bethany Cabe.",
+    quadri: [[0.5,0.45,1.15], [0.76,0.82,1.3]], tinta: '#c51b23',
+    trama: "Il capitolo finale della saga «Demon in a Bottle» (#120–128): Tony tocca il fondo con l'alcol, rischia di perdere azienda, amici e armatura, |e trova la forza di smettere anche grazie a Bethany Cabe.",
     curiosita: [
-      "Per molti critici è la storia di Iron Man per eccellenza.",
-      "Fu tra le prime storie di supereroi a raccontare apertamente la dipendenza dall'alcol del protagonista.",
-      "Il nome della saga viene proprio dal titolo di questo numero."
+      "Per molti critici è *la storia di Iron Man per eccellenza*.",
+      "Fu tra le prime storie di supereroi a raccontare apertamente *la dipendenza dall'alcol* del protagonista.",
+      "Il nome della saga viene proprio dal *titolo di questo numero*."
     ],
     film: "In Iron Man 2 (2010) la festa di compleanno con Tony ubriaco dentro l'armatura è un omaggio a questa saga, che però non è mai stata adattata davvero."
   },
@@ -624,11 +631,12 @@ const STORIES = [
     storia: 'The Shattered Sky', anno: '1987', data: 'Febbraio 1987',
     autori: 'David Michelinie, Mark D. Bright, Bob Layton',
     img: 'assets/storie/05.webp',
-    trama: "L'A.I.M. vuole vendetta: una squadra suicida dirotta lo shuttle di Tony e Rhodey e sabota la nuova stazione spaziale della Stark.",
+    quadri: [[0.55,0.6,1.1], [0.66,0.4,1.4]], tinta: '#9f4137',
+    trama: "L'A.I.M. vuole vendetta: una squadra suicida dirotta lo shuttle di Tony e Rhodey |e sabota la nuova stazione spaziale della Stark.",
     curiosita: [
-      "Segna il ritorno di Michelinie e Layton sulla serie dopo cinque anni passati su altre testate.",
-      "Da qui parte la seconda gestione di Michelinie e Layton (#215–250), quella che porterà ad Armor Wars.",
-      "Tony indossa ancora l'armatura argentata «Silver Centurion», debuttata in Iron Man #200 (1985)."
+      "Segna *il ritorno di Michelinie e Layton* sulla serie dopo cinque anni passati su altre testate.",
+      "Da qui parte la seconda gestione di Michelinie e Layton (#215–250), quella che *porterà ad Armor Wars*.",
+      "Tony indossa ancora l'armatura argentata *«Silver Centurion»*, debuttata in Iron Man #200 (1985)."
     ],
     film: "Tony e Rhodey insieme in armatura: al cinema diventano Iron Man e War Machine, con Terrence Howard e poi Don Cheadle nei panni di Rhodey."
   },
@@ -637,11 +645,12 @@ const STORIES = [
     storia: 'Requiescat… and Revenge!', anno: '1987', data: 'Marzo 1987',
     autori: 'David Michelinie, Mark D. Bright, Bob Layton',
     img: 'assets/storie/06.webp',
-    trama: "La battaglia finale contro l'A.I.M. Dietro il tradimento c'è Clytemnestra «Cly» Erwin, vecchia amica di Tony: lo incolpa della morte del fratello Morley, ucciso in un'esplosione. Per qualcuno, questa storia finirà con la morte.",
+    quadri: [[0.55,0.48,1.05], [0.7,0.4,1.5], [0.6,0.72,1.5]], tinta: '#c0562a',
+    trama: "La battaglia finale contro l'A.I.M. |Dietro il tradimento c'è Clytemnestra «Cly» Erwin, vecchia amica di Tony: lo incolpa della morte del fratello Morley, ucciso in un'esplosione. |Per qualcuno, questa storia finirà con la morte.",
     curiosita: [
-      "Cly Erwin muore proprio in questo numero, dopo aver ucciso con un colpo alle spalle lo scienziato dell'A.I.M. Yorgon Tykkio.",
-      "Il fratello Morley era morto in Iron Man #198 per una bomba piazzata da Obadiah Stane, ma Cly ha sempre dato la colpa a Tony.",
-      "È il secondo e ultimo capitolo della storia con l'A.I.M. iniziata nel numero precedente."
+      "*Cly Erwin muore* proprio in questo numero, dopo aver ucciso con un colpo alle spalle lo scienziato dell'A.I.M. Yorgon Tykkio.",
+      "Il fratello Morley era morto in Iron Man #198 per una bomba piazzata da *Obadiah Stane*, ma Cly ha sempre dato la colpa a Tony.",
+      "È il *secondo e ultimo capitolo* della storia con l'A.I.M. iniziata nel numero precedente."
     ],
     film: "L'A.I.M. (Advanced Idea Mechanics) arriva al cinema in Iron Man 3 (2013), come l'azienda di Aldrich Killian."
   },
@@ -650,11 +659,12 @@ const STORIES = [
     storia: 'Intimate Enemies', anno: '1988', data: 'Luglio 1988',
     autori: 'David Michelinie, Barry Windsor-Smith, Bob Layton',
     img: 'assets/storie/07.webp',
-    trama: "Epilogo di Armor Wars. Tony ha messo fuori uso tutte le armature costruite con la sua tecnologia rubata, ma ora è tormentato dagli incubi: la sua tecnologia scatena guerra e distruzione, e Rhodey gli mostra le vittime.",
+    quadri: [[0.52,0.3,1.35], [0.66,0.74,1.3]], tinta: '#6a1f86',
+    trama: "Epilogo di Armor Wars. Tony ha messo fuori uso tutte le armature costruite con la sua tecnologia rubata, |ma ora è tormentato dagli incubi: la sua tecnologia scatena guerra e distruzione, e Rhodey gli mostra le vittime.",
     curiosita: [
-      "In Armor Wars (#225–232) Tony scopre che Spymaster ha rubato i suoi progetti e li ha venduti a Justin Hammer.",
-      "Barry Windsor-Smith, leggenda del Conan Marvel anni '70 (e più tardi di Weapon X), scrive la storia con Michelinie e ne cura disegni e colori.",
-      "È uno dei numeri più visionari e «d'autore» della serie classica."
+      "In Armor Wars (#225–232) Tony scopre che *Spymaster* ha rubato i suoi progetti e li ha venduti a Justin Hammer.",
+      "*Barry Windsor-Smith*, leggenda del Conan Marvel anni '70 (e più tardi di Weapon X), scrive la storia con Michelinie e ne cura disegni e colori.",
+      "È uno dei numeri *più visionari e «d'autore»* della serie classica."
     ],
     film: "Justin Hammer è il rivale di Tony in Iron Man 2 (Sam Rockwell). Marvel Studios ha annunciato un Armor Wars con Don Cheadle, prima come serie e poi come film."
   },
@@ -663,11 +673,12 @@ const STORIES = [
     storia: 'Armor Wars II, parte 5: The Enemy Within', anno: '1990', data: 'Novembre 1990',
     autori: 'John Byrne',
     img: 'assets/storie/08.webp',
-    trama: "Quinto dei nove capitoli di Armor Wars II (#258–266): la tecnologia di Tony gli si ritorce contro di nuovo, stavolta dall'interno. Sullo sfondo si muovono il Mandarino e il drago Fin Fang Foom.",
+    quadri: [[0.47,0.46,1.3], [0.13,0.45,1.6]], tinta: '#c79a2e',
+    trama: "Quinto dei nove capitoli di Armor Wars II (#258–266): la tecnologia di Tony gli si ritorce contro di nuovo, stavolta dall'interno. |Sullo sfondo si muovono il Mandarino e il drago Fin Fang Foom.",
     curiosita: [
-      "John Byrne arrivò su Iron Man dopo aver rilanciato Superman per la DC nel 1986.",
-      "Le trame del Mandarino e di Fin Fang Foom esplodono più avanti nella «Dragon Seed Saga» (#272–275).",
-      "Fin Fang Foom è un drago alieno nato nel 1961, in Strange Tales #89, disegnato da Jack Kirby."
+      "*John Byrne* arrivò su Iron Man dopo aver rilanciato Superman per la DC nel 1986.",
+      "Le trame del Mandarino e di Fin Fang Foom esplodono più avanti nella *«Dragon Seed Saga»* (#272–275).",
+      "Fin Fang Foom è un *drago alieno* nato nel 1961, in Strange Tales #89, disegnato da Jack Kirby."
     ],
     film: "Il Mandarino arriva al cinema due volte: quello «finto» di Ben Kingsley in Iron Man 3 e quello vero di Tony Leung in Shang-Chi (2021)."
   },
@@ -676,11 +687,12 @@ const STORIES = [
     storia: 'Heart of the Matter!', anno: '1996', data: 'Novembre 1996',
     autori: 'Scott Lobdell, Jim Lee, Whilce Portacio',
     img: 'assets/storie/09.webp',
-    trama: "Heroes Reborn: dopo la battaglia contro Onslaught, Iron Man rinasce in un universo parallelo con un'origine riscritta per gli anni '90. Ospite d'onore: Hulk.",
+    quadri: [[0.6,0.2,1.35], [0.6,0.52,1.3]], tinta: '#a33c31',
+    trama: "Heroes Reborn: dopo la battaglia contro Onslaught, Iron Man rinasce in un universo parallelo con un'origine riscritta per gli anni '90. |Ospite d'onore: Hulk.",
     curiosita: [
-      "Marvel affidò Iron Man, Avengers, Fantastici Quattro e Capitan America a Jim Lee e Rob Liefeld, due fondatori di Image Comics che l'avevano lasciata nel 1992.",
-      "Il progetto si chiuse dopo circa un anno (13 numeri): gli eroi tornarono a casa con «Heroes Return».",
-      "La prima serie si era chiusa al #332, nel settembre 1996: è la prima volta che Iron Man riparte da un nuovo #1."
+      "Marvel affidò Iron Man, Avengers, Fantastici Quattro e Capitan America a *Jim Lee e Rob Liefeld*, due fondatori di Image Comics che l'avevano lasciata nel 1992.",
+      "Il progetto si chiuse *dopo circa un anno* (13 numeri): gli eroi tornarono a casa con «Heroes Return».",
+      "La prima serie si era chiusa al #332, nel settembre 1996: è la prima volta che Iron Man riparte da *un nuovo #1*."
     ],
     film: null
   },
@@ -689,11 +701,12 @@ const STORIES = [
     storia: 'Il passato di un mercante d\u2019armi', anno: '2002', data: 'Marzo 2002',
     autori: 'Mike Grell (testi), Ryan e Parsons (disegni) · copertina di Greg Horn',
     img: 'assets/storie/10.webp',
-    trama: "Tony fa i conti con il suo passato di costruttore e venditore di armi. Come Iron Man, può davvero rimediare a ciò che ha creato?",
+    quadri: [[0.56,0.36,1.3], [0.86,0.84,1.5]], tinta: '#a71c2b',
+    trama: "Tony fa i conti con il suo passato di costruttore e venditore di armi. |Come Iron Man, può davvero rimediare a ciò che ha creato?",
     curiosita: [
-      "È il numero 50 del volume 3, la serie ripartita nel 1998 con il ritorno degli eroi da Heroes Reborn.",
-      "Il passato da mercante d'armi è un tema che la serie affronta a ondate fin dagli anni '70.",
-      "Mike Grell è famoso soprattutto per Green Arrow: The Longbow Hunters (1987)."
+      "È il *numero 50 del volume 3*, la serie ripartita nel 1998 con il ritorno degli eroi da Heroes Reborn.",
+      "Il passato da *mercante d'armi* è un tema che la serie affronta a ondate fin dagli anni '70.",
+      "*Mike Grell* è famoso soprattutto per Green Arrow: The Longbow Hunters (1987)."
     ],
     film: "In Iron Man (2008) Tony annuncia in conferenza stampa che la Stark Industries smetterà di produrre armi: la stessa crisi di coscienza di questo numero."
   },
@@ -702,11 +715,12 @@ const STORIES = [
     storia: 'The Confession', anno: '2007', data: 'Maggio 2007',
     autori: 'Brian Michael Bendis, Alex Maleev',
     img: 'assets/storie/11.webp',
-    trama: "Dopo la guerra civile tra supereroi, Tony parla con Capitan America due volte: prima nella sua cella, poi davanti al suo corpo. È una confessione: ne è valsa la pena?",
+    quadri: [[0.5,0.52,1.1], [0.42,0.84,1.5]], tinta: '#8a2630',
+    trama: "Dopo la guerra civile tra supereroi, Tony parla con Capitan America due volte: prima nella sua cella, poi davanti al suo corpo. |È una confessione: ne è valsa la pena?",
     curiosita: [
-      "Si colloca tra la resa di Cap in Civil War #7 e la sua morte apparente in Captain America #25.",
-      "È fatto quasi solo di dialoghi, eppure nel mese di uscita entrò tra i dieci fumetti più venduti, con circa 112.000 copie.",
-      "Bendis e Maleev erano già una coppia celebre per il loro lungo ciclo su Daredevil."
+      "Si colloca tra *la resa di Cap* in Civil War #7 e la sua morte apparente in Captain America #25.",
+      "È fatto quasi solo di dialoghi, eppure nel mese di uscita entrò *tra i dieci fumetti più venduti*, con circa 112.000 copie.",
+      "*Bendis e Maleev* erano già una coppia celebre per il loro lungo ciclo su Daredevil."
     ],
     film: "Captain America: Civil War (2016) porta al cinema lo scontro tra Tony e Steve, anche se con motivi e finale diversi."
   },
@@ -715,11 +729,12 @@ const STORIES = [
     storia: 'Una riunione degli Alcolisti Anonimi', anno: '2011', data: '2011',
     autori: 'Matt Fraction, Salvador Larroca',
     img: 'assets/storie/12.webp',
-    trama: "Tony partecipa a una riunione degli Alcolisti Anonimi e racconta tutta la sua vita, senza mai dire di essere Iron Man.",
+    quadri: [[0.6,0.24,1.2], [0.72,0.85,1.4]], tinta: '#a88f5c',
+    trama: "Tony partecipa a una riunione degli Alcolisti Anonimi e racconta tutta la sua vita, |senza mai dire di essere Iron Man.",
     curiosita: [
-      "È il primo dei numeri «.1» di Marvel, pensati come porta d'ingresso per chi non ha mai letto la serie.",
-      "È quasi un monologo: alla riunione parla solo Tony, e i suoi ricordi diventano le vignette del numero.",
-      "Il ciclo di Fraction e Larroca, partito nel 2008, vinse nel 2009 l'Eisner Award come migliore nuova serie."
+      "È il primo dei *numeri «.1»* di Marvel, pensati come porta d'ingresso per chi non ha mai letto la serie.",
+      "È *quasi un monologo*: alla riunione parla solo Tony, e i suoi ricordi diventano le vignette del numero.",
+      "Il ciclo di Fraction e Larroca, partito nel 2008, vinse nel 2009 *l'Eisner Award* come migliore nuova serie."
     ],
     film: "La serie Invincible Iron Man di Fraction e Larroca debuttò nel 2008, lo stesso anno del primo film con Robert Downey Jr."
   },
@@ -728,11 +743,12 @@ const STORIES = [
     storia: 'Nuova armatura, vecchi nemici', anno: '2015', data: 'Ottobre 2015',
     autori: 'Brian Michael Bendis, David Marquez',
     img: 'assets/storie/13.webp',
-    trama: "Dopo Secret Wars Tony riparte da zero: un'armatura nuova, la Model Prime, che sta in un bracciale, un appuntamento con la biofisica Amara Perera e poi la Latveria, dove il castello del Dottor Destino è in rovina.",
+    quadri: [[0.3,0.58,1.1], [0.55,0.77,1.4]], tinta: '#b52429',
+    trama: "Dopo Secret Wars Tony riparte da zero: un'armatura nuova, la Model Prime, che sta in un bracciale, |un appuntamento con la biofisica Amara Perera e poi la Latveria, dove il castello del Dottor Destino è in rovina.",
     curiosita: [
-      "La Model Prime si adatta a ogni situazione e si ripone in un bracciale al polso di Tony.",
-      "FRIDAY, la nuova IA di Tony, gli ricorda che l'armatura va ricaricata e che ha un appuntamento tra un'ora.",
-      "In questo ciclo Victor von Doom ricompare con il volto guarito: è l'inizio della strada che lo porterà a indossare l'armatura di Iron Man."
+      "La Model Prime si adatta a ogni situazione e si ripone *in un bracciale* al polso di Tony.",
+      "*FRIDAY*, la nuova IA di Tony, gli ricorda che l'armatura va ricaricata e che ha un appuntamento tra un'ora.",
+      "In questo ciclo *Victor von Doom* ricompare con il volto guarito: è l'inizio della strada che lo porterà a indossare l'armatura di Iron Man."
     ],
     film: "FRIDAY è anche nei film, da Avengers: Age of Ultron. E Robert Downey Jr. torna nell'MCU proprio come Dottor Destino in Avengers: Doomsday (2026)."
   },
@@ -741,11 +757,12 @@ const STORIES = [
     storia: 'The Search for Tony Stark, parte 1', anno: '2017', data: 'Ottobre 2017',
     autori: 'Brian Michael Bendis, Stefano Caselli',
     img: 'assets/storie/14.webp',
-    trama: "Tony Stark è scomparso. Amici, nemici e figure dal suo passato e dal suo futuro si mettono sulle sue tracce per ritrovarlo.",
+    quadri: [[0.47,0.34,1.35], [0.54,0.8,1.3]], tinta: '#2e84a1',
+    trama: "Tony Stark è scomparso. |Amici, nemici e figure dal suo passato e dal suo futuro si mettono sulle sue tracce per ritrovarlo.",
     curiosita: [
-      "Con l'iniziativa Marvel Legacy la serie recupera la numerazione storica: ecco perché si passa a #593.",
-      "La copertina è di Adi Granov, che fece da concept designer per le armature del film Iron Man (2008).",
-      "A IGN, che gli chiedeva se Tony sarebbe tornato, Bendis rispose di sì, ma senza dire come: «In che forma? Di che taglia? Con quale armatura?»."
+      "Con l'iniziativa Marvel Legacy la serie recupera la *numerazione storica*: ecco perché si passa a #593.",
+      "La copertina è di *Adi Granov*, che fece da concept designer per le armature del film Iron Man (2008).",
+      "A IGN, che gli chiedeva se Tony sarebbe tornato, Bendis rispose di sì, ma senza dire come: *«In che forma? Di che taglia? Con quale armatura?»*."
     ],
     film: "Riri Williams, che in questo periodo porta l'eredità di Tony, è la protagonista della serie Ironheart (2025) su Disney+."
   },
@@ -754,11 +771,12 @@ const STORIES = [
     storia: 'Self-Made Man, parte 1', anno: '2018', data: 'Giugno 2018',
     autori: 'Dan Slott, Valerio Schiti',
     img: 'assets/storie/15.webp',
-    trama: "Tony torna al centro della scena: rilancia l'azienda, si circonda di Jocasta e Machine Man e lavora a eScape, un mondo in realtà virtuale.",
+    quadri: [[0.42,0.68,1.2], [0.75,0.36,1.25]], tinta: '#2b6480',
+    trama: "Tony torna al centro della scena: rilancia l'azienda, si circonda di Jocasta e Machine Man |e lavora a eScape, un mondo in realtà virtuale.",
     curiosita: [
-      "Dan Slott arrivava da circa dieci anni passati a scrivere Amazing Spider-Man.",
-      "Valerio Schiti, il disegnatore, è italiano.",
-      "eScape avrà conseguenze pesanti: Jocasta lo usa per immaginarsi umana, e la storia porterà fino a Iron Man 2020."
+      "*Dan Slott* arrivava da circa dieci anni passati a scrivere Amazing Spider-Man.",
+      "*Valerio Schiti*, il disegnatore, è italiano.",
+      "eScape avrà conseguenze pesanti: Jocasta lo usa per immaginarsi umana, e la storia porterà fino a *Iron Man 2020*."
     ],
     film: null
   }
@@ -1107,6 +1125,72 @@ function rilievoBox(src, opts) {
 }
 /* Scorrendo la fila (o passandoci col mouse) lo sfondo e la figura si spostano in modo diverso: è questo che dà la profondità.
    --px, --py vanno da -1 a 1 */
+/* VIGNETTE · una storia raccontata come una tavola: ogni pezzo di testo è una didascalia sopra un dettaglio
+   della copertina (dietro la tavola, davanti la figura, che entra un po' in ritardo) */
+function vignetta(src, [cx, cy, z], { testo = '', basso = false, loading = 'eager' } = {}) {
+  const r = rilievoOf(src);
+  const file = (k) => (r ? `assets/rilievo/${r.key}-${k}.webp` : src);
+  const img = (cls, k) => h('img', { class: cls, src: file(k), alt: '', loading, decoding: 'async', draggable: 'false' });
+  const ar = r ? r.data[0] / r.data[1] : 0.66;
+  return h('div', { class: `vg${basso ? ' is-low' : ''}`, style: `--ar:${ar.toFixed(3)};--z:${z};--cx:${cx};--cy:${cy}` },
+    h('span', { class: 'vg-in', 'aria-hidden': 'true', style: src.includes('/armature/') ? `background-image:url('${src.replace('assets/', 'assets/sfondi/')}')` : null }, h('span', { class: 'vg-art' }, img('vg-back', 'dietro'), r ? img('vg-fig', 'davanti') : null)),
+    testo ? h('p', { class: 'vg-text', text: testo }) : null);
+}
+const vgSeen = 'IntersectionObserver' in window ? new IntersectionObserver((all) => {
+  for (const e of all) if (e.isIntersecting) { e.target.classList.add('is-in'); vgSeen.unobserve(e.target); }
+}, { threshold: 0.35 }) : null;
+function tavola(src, pezzi, quadri) {
+  const testaInAlto = quadri[0][1] <= 0.2; // il casco è in cima al disegno: le didascalie vanno tutte sotto
+  return pezzi.map((t, k) => {
+    // una frase spezzata a metà si porta dietro i puntini, come nelle didascalie dei fumetti
+    const prima = k && /^[a-zàèéìòù]/.test(t) ? `…${t}` : t;
+    const testo = k < pezzi.length - 1 && !/[.!?»]$/.test(prima) ? `${prima.replace(/,$/, '')}…` : prima;
+    const v = vignetta(src, quadri[k % quadri.length], { testo, basso: testaInAlto || k % 2 === 1 });
+    v.classList.toggle('is-dx', k % 2 === 1);
+    if (vgSeen) vgSeen.observe(v); else v.classList.add('is-in');
+    return v;
+  });
+}
+/* Le storie delle armature si dividono da sole: due vignette, tagliate al punto più vicino a metà */
+function inDue(t) {
+  const punti = [...t.matchAll(/[a-zàèéìòù»]{2}[.!?] (?=[A-ZÈ])/g)].map((m) => m.index + m[0].length);
+  if (!punti.length) return [t];
+  const q = punti.sort((a, b) => Math.abs(a - t.length / 2) - Math.abs(b - t.length / 2))[0];
+  return [t.slice(0, q).trim(), t.slice(q)];
+}
+/* Cosa inquadrano le due vignette di ogni armatura: [x, y, ingrandimento] */
+const QUADRI = {
+  'arctic': [[0.5, 0.15, 2], [0.2, 0.4, 2.1]],
+  'bleeding-edge': [[0.5, 0.32, 1.3], [0.55, 0.6, 1.5]],
+  'dorata': [[0.5, 0.12, 1.5], [0.5, 0.45, 1.5]],
+  'extremis': [[0.5, 0.2, 1.4], [0.75, 0.55, 1.5]],
+  'grigia': [[0.4, 0.15, 1.4], [0.3, 0.42, 1.7]],
+  'hulkbuster-fumetto': [[0.5, 0.2, 1.3], [0.7, 0.42, 1.6]],
+  'infamous': [[0.5, 0.45, 1.3], [0.5, 0.74, 1.4]],
+  'iron-man-2020': [[0.5, 0.2, 1.5], [0.5, 0.62, 1.5]],
+  'iron-monger': [[0.5, 0.22, 1.4], [0.2, 0.42, 1.5]],
+  'iron-spider': [[0.42, 0.52, 1.3], [0.7, 0.7, 1.5]],
+  'ironheart': [[0.4, 0.25, 1.6], [0.45, 0.65, 1.4]],
+  'modular': [[0.42, 0.38, 1.5], [0.55, 0.8, 1.4]],
+  'rescue': [[0.58, 0.18, 1.7], [0.27, 0.36, 1.7]],
+  'rosso-oro': [[0.2, 0.3, 1.9], [0.68, 0.45, 1.5]],
+  'silver-centurion': [[0.5, 0.15, 1.4], [0.42, 0.45, 1.6]],
+  'space': [[0.4, 0.45, 1.4], [0.7, 0.72, 1.5]],
+  'stealth': [[0.55, 0.4, 1.4], [0.62, 0.72, 1.4]],
+  'superior': [[0.5, 0.4, 1.5], [0.2, 0.8, 1.6]],
+  'telepresence': [[0.5, 0.5, 1.5], [0.55, 0.78, 1.4]],
+  'thorbuster': [[0.35, 0.42, 1.4], [0.65, 0.7, 1.4]],
+  'uru': [[0.45, 0.14, 1.4], [0.6, 0.36, 1.4]],
+  'war-machine': [[0.5, 0.13, 1.4], [0.5, 0.45, 1.4]]
+};
+/* La barra in cima a un foglio: si vela scorrendo, e quando il titolo è uscito ne ripete il nome */
+function sheetHead(dlg, scroll) {
+  dlg.classList.toggle('is-scrolled', scroll.scrollTop > 24);
+  dlg.classList.toggle('is-past', $('.dh-title', scroll).getBoundingClientRect().bottom < scroll.getBoundingClientRect().top + 60);
+}
+/* Tra *asterischi* le parole in evidenza */
+const evidenzia = (t) => t.split('*').map((p, i) => (i % 2 ? h('b', { text: p }) : document.createTextNode(p)));
+
 function rilievoRail(rail) {
   if (prefersReducedMotion()) return;
   let raf = 0;
@@ -3017,13 +3101,17 @@ const Reading = (() => {
     $('#dos-series').textContent = `${story.testata} ${story.numero}`; // l'anno è già in «Uscita»
     $('#dos-date').textContent = story.data;
     $('#dos-authors').textContent = story.autori || 'Da confermare';
-    $('#dos-plot').textContent = story.trama;
-    $('#dos-intel').replaceChildren(...story.curiosita.map((c) => h('li', { text: c })));
+    $('#dos-plot').replaceChildren(...tavola(story.img, story.trama.split('|').map((t) => t.trim()), story.quadri));
+    $('#dos-name').textContent = story.storia;
+    dossier.style.setProperty('--tinta', story.tinta);
+    $('#dos-intel').replaceChildren(...story.curiosita.map((c) => h('li', {}, ...evidenzia(c))));
     $('#dos-film-wrap').hidden = !story.film;
     $('#dos-film').textContent = story.film || '';
     // la locandina del film di cui parla il testo, quando ce n'è una
     const movie = filmOf(story);
     $('#dos-poster').hidden = !movie;
+    // dietro, la stessa locandina sfocata: come nei film di Media
+    $('.film-row', dossier).style.setProperty('--art', movie ? `url('${new URL(movie.poster.replace('assets/', 'assets/sfondi/'), document.baseURI).href}')` : 'none');
     if (movie) { $('#dos-poster').src = movie.poster; $('#dos-poster').alt = `Locandina di ${movie.titolo}`; }
 
     // in fondo: il numero dopo (dall'ultimo si ricomincia dal primo)
@@ -3042,7 +3130,7 @@ const Reading = (() => {
     $('#dos-stars').setAttribute('aria-label', `Voto per ${story.titolo}`);
     renderStars();
     $('#dos-scroll').scrollTop = 0;
-    dossier.classList.remove('is-scrolled');
+    dossier.classList.remove('is-scrolled', 'is-past');
   }
 
   function open(i) {
@@ -3222,7 +3310,7 @@ const Reading = (() => {
 
     $('#dos-close').addEventListener('click', close);
     // la barra in alto è trasparente sopra la copertina e si vela solo quando il testo ci passa sotto
-    $('#dos-scroll').addEventListener('scroll', (e) => dossier.classList.toggle('is-scrolled', e.currentTarget.scrollTop > 24), { passive: true });
+    $('#dos-scroll').addEventListener('scroll', (e) => sheetHead(dossier, e.currentTarget), { passive: true });
     $('#dos-prev').addEventListener('click', () => fill(current - 1, -1));
     $('#dos-next').addEventListener('click', () => fill(current + 1, 1));
     $('#dos-upnext').addEventListener('click', () => fill(current + 1, 1));
@@ -4145,8 +4233,8 @@ const Media = (() => {
     requestAnimationFrame(upd);
     return [text ? h('p', { class: 'phase-text', text }) : null, h('div', { class: 'rail-wrap' }, rail, arrows), railPos(rail, items, onItem)];
   }
-  function group({ bg, name, years, ...rest }, ...inner) {
-    return h('section', { class: 'phase mx-group' },
+  function group({ bg, name, years, open, ...rest }, ...inner) {
+    return h('section', { class: `phase mx-group${open ? ' is-bare' : ''}` }, // is-bare: niente riquadro intorno
       bg ? h('span', { class: 'phase-bg', 'aria-hidden': 'true', style: `background-image:url('${bg}')` }) : null,
       h('div', { class: 'phase-head mx-group-head' },
         h('span', { class: 'phase-name', text: name }),
@@ -4156,25 +4244,24 @@ const Media = (() => {
     );
   }
 
-  /* Tutte le armature dei fumetti in un riquadro solo, divise in tre gruppi: si vede un gruppo per volta */
+  /* Tutte le armature dei fumetti, divise in tre gruppi. Si sceglie da una striscia di tre vignette: quella scelta si allarga.
+     vista = [immagine, x, y, ingrandimento] */
   const GRUPPI = [
-    { kind: 'fumetti', nome: 'Le classiche', testo: 'Quelle di tutti i giorni. Ogni autore che ha preso in mano la serie ha ridisegnato la sua.' },
-    { kind: 'missioni', nome: 'Per missione', testo: 'Quando l\'armatura di sempre non basta, Tony ne costruisce una su misura. Per lo spazio, per il gelo, o per un amico da fermare.' },
-    { kind: 'speciali', nome: 'Speciali', testo: 'Quelle fatte per gli altri, quelle nate copiando le sue, e quella del suo lato peggiore.' }
+    { kind: 'fumetti', nome: 'Le classiche', vista: ['silver-centurion', 0.5, 0.17, 1.5], testo: 'Quelle di tutti i giorni. Ogni autore che ha preso in mano la serie ha ridisegnato la sua.' },
+    { kind: 'missioni', nome: 'Per missione', vista: ['hulkbuster-fumetto', 0.5, 0.2, 1.5], testo: 'Quando l\'armatura di sempre non basta, Tony ne costruisce una su misura. Per lo spazio, per il gelo, o per un amico da fermare.' },
+    { kind: 'speciali', nome: 'Speciali', vista: ['war-machine', 0.5, 0.14, 1.5], testo: 'Quelle fatte per gli altri, quelle nate copiando le sue, e quella del suo lato peggiore.' }
   ];
   function comicGroup() {
     const all = GRUPPI.flatMap((g) => ARMATURE[g.kind]);
     const subs = GRUPPI.map((g, k) => h('div', { class: 'mx-sub', role: 'tabpanel', id: `mx-sub-${g.kind}`, 'aria-labelledby': `mx-tab-${g.kind}`, hidden: k > 0 ? '' : null },
       ...railBlock({ text: g.testo, label: `Armature dei fumetti, ${g.nome}`, items: ARMATURE[g.kind].map((a, i) => armorCard(a, i, g.kind)) })));
-    const tabs = GRUPPI.map((g, k) => h('button', { type: 'button', role: 'tab', class: 'mx-tab', id: `mx-tab-${g.kind}`, 'aria-controls': `mx-sub-${g.kind}`, 'aria-selected': String(k === 0), tabindex: k ? '-1' : '0', text: g.nome, onclick: () => pick(k) }));
+    const tabs = GRUPPI.map((g, k) => h('button', { type: 'button', role: 'tab', class: 'mx-tab', id: `mx-tab-${g.kind}`, 'aria-controls': `mx-sub-${g.kind}`, 'aria-selected': String(k === 0), tabindex: k ? '-1' : '0', onclick: () => pick(k) },
+      vignetta(`assets/armature/${g.vista[0]}.webp`, g.vista.slice(1), { loading: 'lazy' }),
+      h('span', { class: 'mx-tab-name', text: g.nome })));
     const bar = h('div', { class: 'mx-tabs', role: 'tablist', 'aria-label': 'Gruppi di armature' }, ...tabs);
-    let box;
     function pick(k, focus) {
       tabs.forEach((t, j) => { t.setAttribute('aria-selected', String(j === k)); t.tabIndex = j === k ? 0 : -1; });
       subs.forEach((p, j) => { p.hidden = j !== k; });
-      bar.style.setProperty('--i', k);
-      const bg = ARMATURE[GRUPPI[k].kind].find((a) => a.img)?.img;
-      if (bg) box.querySelector('.phase-bg').style.backgroundImage = `url('${bg}')`;
       subs[k].querySelector('.rail').dispatchEvent(new Event('scroll')); // profondità e segmenti, ora che si vede
       if (focus) tabs[k].focus({ preventScroll: true });
     }
@@ -4184,8 +4271,7 @@ const Media = (() => {
       e.stopPropagation();
       pick((tabs.findIndex((t) => t.tabIndex === 0) + d + tabs.length) % tabs.length, true);
     });
-    box = group({ bg: ARMATURE.fumetti.find((a) => a.img)?.img, name: 'Nei fumetti', years: `${span(all)} · ${all.length} armature` }, bar, ...subs);
-    return box;
+    return group({ name: 'Nei fumetti', years: `${span(all)} · ${all.length} armature`, open: true }, bar, ...subs);
   }
 
   /* --- Armature --- */
@@ -4259,6 +4345,8 @@ const Media = (() => {
       const a = list[i];
       const next = list[(i + 1) % list.length];
       $('#arm-group').textContent = GRUPPI.find((g) => g.kind === kind).nome;
+      $('#arm-name').textContent = a.nome;
+      dlg.style.setProperty('--tinta', a.colori[0]);
       const art = a.img
         ? h('button', { type: 'button', class: 'arm-art', 'aria-label': `Guarda da vicino: ${a.nome}`, onclick: () => {
             const pics = list.filter((x) => x.img);
@@ -4274,7 +4362,7 @@ const Media = (() => {
           h('p', { class: 'dh-phase', text: String(a.anno) }),
           h('h3', { class: 'dh-title arm-name', id: 'arm-title', text: a.nome }),
           h('p', { class: 'dh-series', text: a.nota })),
-        sec('is-plot', 'La storia', h('p', { class: 'dos-plot', text: a.storia })),
+        sec('is-plot', 'La storia', h('div', { class: 'tavola' }, ...tavola(a.img, inDue(a.storia), QUADRI[rilievoOf(a.img).key]))),
         sec('is-intel', 'Dove trovarla',
           h('ul', { class: 'arm-albi' }, ...a.albi.map(([albo, anno, cosa]) => h('li', {},
             h('b', { text: albo }), h('span', { class: 'arm-anno', text: anno }), h('p', { text: cosa })))),
@@ -4293,7 +4381,7 @@ const Media = (() => {
       const ril = box.querySelector('.arm-art');
       if (a.img) livingObject(ril, box.querySelector('.dh'));
       scroll.scrollTop = 0;
-      dlg.classList.remove('is-scrolled');
+      dlg.classList.remove('is-scrolled', 'is-past');
       if (dir) {
         box.style.setProperty('--swap-from', `${dir * 24}px`);
         box.classList.remove('is-swapping'); void box.offsetWidth; box.classList.add('is-swapping');
@@ -4321,7 +4409,7 @@ const Media = (() => {
       $('#arm-close').addEventListener('click', close);
       $('#arm-prev').addEventListener('click', () => fill(i - 1, -1));
       $('#arm-next').addEventListener('click', () => fill(i + 1, 1));
-      scroll.addEventListener('scroll', () => dlg.classList.toggle('is-scrolled', scroll.scrollTop > 24), { passive: true });
+      scroll.addEventListener('scroll', () => sheetHead(dlg, scroll), { passive: true });
       dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
       dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });
       dlg.addEventListener('keydown', (e) => {
@@ -4380,7 +4468,7 @@ const Media = (() => {
     $('#media-armature').replaceChildren(
       head('mx-h-arm', 'Armature', 'Dalla latta alla nanotecnologia'),
       comicGroup(),
-      group({ bg: 'assets/film/iron-man.webp', name: 'Nei film', years: `${span(film)} · ${film.length} armature`,
+      group({ open: true, name: 'Nei film', years: `${span(film)} · ${film.length} armature`,
         text: 'Nei film Tony ne costruisce più di ottanta. Queste sono le più importanti, dalla grotta allo schiocco finale.',
         label: 'Armature dei film', items: film.map((a, k) => armorCard(a, k, 'film')) })
     );

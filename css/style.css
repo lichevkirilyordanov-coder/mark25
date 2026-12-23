@@ -5300,3 +5300,70 @@ button.mx-arm-art:active .ril { transform: scale(0.97); }
 .has-voice .core-arc { rotate: calc(var(--rz, 0deg) * 1.7); }
 @media (min-width: 900px) and (min-height: 760px) { .jv-head h2, .brand-name, .wn-label { font-size: 20px; } }
 @media (prefers-reduced-motion: reduce) { .jv-head, .brand .orb, .brand-say { transition: none; } .brand.is-tapped .orb { animation: none; } }
+
+/* =====================================================================
+   VIGNETTE · la storia come una tavola: dettagli della copertina e didascalie
+   ===================================================================== */
+.tavola { display: grid; gap: 14px; }
+.vg { position: relative; container-type: inline-size; display: grid; align-items: start; min-height: 250px; padding: 14px 0 150px; --q: 70%; }
+.vg.is-low { align-items: end; padding: 150px 0 14px; --q: 30%; }
+/* il bordo della vignetta è tagliato appena storto, una volta da una parte e una dall'altra */
+.vg-in { position: absolute; inset: 0; overflow: hidden; border-radius: 4px; background: #0b0c0f center / cover; clip-path: polygon(0 var(--su, 0px), 100% 0, 100% calc(100% - var(--giu, 12px)), 0 100%); }
+.tavola .vg + .vg { --su: 12px; margin-top: -18px; }
+.tavola .vg:last-child { --giu: 0px; }
+.tavola .vg:only-child { min-height: 340px; }
+.vg-in::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle, rgba(0, 0, 0, 0.2) 0.7px, transparent 1.1px) 0 0 / 4px 4px; }
+.vg-art { position: absolute; --w: calc(100cqw * var(--z)); --h: calc(var(--w) / var(--ar)); width: var(--w); height: var(--h);
+  left: clamp(calc(100cqw - var(--w)), calc(50cqw - var(--cx) * var(--w)), 0px);
+  top: clamp(calc(100% - var(--h)), calc(var(--q) - var(--cy) * var(--h)), 0px); }
+.vg-art img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; transform-origin: calc(var(--cx) * 100%) calc(var(--cy) * 100%); }
+.vg-back { transform: scale(1.12); transition: transform 1.6s var(--out); }
+.vg-fig { transform: scale(0.96) translateY(3%); filter: drop-shadow(0 0 0.7px #000) drop-shadow(5px 7px 0 rgba(0, 0, 0, 0.34)); transition: transform 1.3s 0.1s cubic-bezier(0.2, 1.2, 0.4, 1); }
+.vg.is-in .vg-back { transform: scale(1.01); }
+.vg.is-in .vg-fig { transform: scale(1.06); }
+.vg-text { position: relative; justify-self: start; max-width: min(90%, 30em); margin: 0 0 0 -6px; padding: 9px 14px 10px; border: 2px solid #111; background: #fbf1d3; box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.55); font-family: "Patrick Hand", "Comic Sans MS", cursive; font-size: 19px; line-height: 1.26; color: #17130b; text-wrap: pretty; opacity: 0; transform: translateX(-14px); transition: opacity 0.35s 0.3s, transform 0.5s 0.3s var(--out); }
+.vg.is-dx .vg-text { justify-self: end; margin: 0 -6px 0 0; transform: translateX(14px); }
+.vg.is-in .vg-text { opacity: 1; transform: none; }
+@media (min-width: 768px) { .vg { min-height: 300px; padding-bottom: 190px; } .vg.is-low { padding: 190px 0 14px; } .vg-text { max-width: 74%; font-size: 20px; } }
+
+/* il foglio prende il colore della copertina, fino in fondo */
+.dossier { --foglio: color-mix(in srgb, var(--tinta, #111114) 11%, #101013); background: #111114; background: var(--foglio); }
+.dossier-bar::before { background: linear-gradient(var(--foglio) 76%, transparent); }
+.dossier-foot { background: var(--foglio); }
+.dossier-foot::before { background: linear-gradient(transparent, var(--foglio)); }
+.dossier-name { flex: 1; min-width: 0; margin: 0 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; opacity: 0; transform: translateY(6px); transition: opacity 0.2s, transform 0.35s var(--out); }
+.is-past .dossier-name { opacity: 1; transform: none; }
+.armor-sheet.is-past .dossier-file { display: none; }
+.armor-sheet .dossier-name { margin-left: 0; font-family: var(--font-logo); font-size: 24px; font-weight: 400; letter-spacing: 0.02em; }
+/* da sapere: le parole che contano saltano all'occhio */
+.intel b { font-weight: 650; color: #dbe4ff; }
+/* al cinema: la locandina e la sua luce */
+.film-row { position: relative; isolation: isolate; align-items: center; padding: 14px; border-radius: 16px; overflow: hidden; background: rgba(0, 0, 0, 0.28); }
+.film-row::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--art, none) center / cover no-repeat; opacity: 0.4; }
+
+/* =====================================================================
+   MEDIA · i gruppi di armature: tre vignette da scegliere, quella scelta si allarga
+   ===================================================================== */
+.mx-group.is-bare { overflow: visible; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.mx-group.is-bare::after { content: none; }
+.mx-group.is-bare .phase-head { padding: var(--s4) 0; }
+.mx-group.is-bare .phase-inner { padding: 0 0 var(--s4); }
+.mx-tabs { display: flex; gap: 7px; height: 168px; margin: 0 8px 18px; border: 0; }
+.mx-tabs::after { content: none; }
+.mx-tab { position: relative; flex: 1 1 0; min-width: 0; height: 100%; padding: 0; overflow: hidden; border-radius: 9px; background: #0b0c0f; transform: skewX(-5deg); transition: flex-grow 0.55s var(--out); -webkit-tap-highlight-color: transparent; }
+.mx-tab[aria-selected="true"] { flex-grow: 2.1; }
+/* il disegno ha una misura fissa: la vignetta si apre come una finestra, la figura non si deforma */
+.mx-tab .vg { position: absolute; top: 0; bottom: 0; left: 50%; width: 230px; min-height: 0; margin-left: -115px; padding: 0; transform: skewX(5deg); --q: 46%; }
+.mx-tab .vg-in { clip-path: none; border-radius: 0; }
+.mx-tab .vg-back { transform: scale(1.02); }
+.mx-tab .vg-fig { transform: scale(1); transition: transform 0.6s cubic-bezier(0.2, 1.3, 0.4, 1); }
+.mx-tab[aria-selected="true"] .vg-fig { transform: scale(1.1); }
+.mx-tab::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(rgba(9, 9, 11, 0.5), rgba(9, 9, 11, 0.42) 45%, rgba(9, 9, 11, 0.92)); transition: opacity 0.35s; }
+.mx-tab[aria-selected="true"]::after { background: linear-gradient(transparent 45%, rgba(9, 9, 11, 0.9)); box-shadow: inset 0 0 0 2px var(--ai); }
+.mx-tab-name { position: absolute; z-index: 1; left: 2px; right: 2px; bottom: 12px; font-family: var(--font-logo); font-size: clamp(18px, 5.2vw, 22px); font-weight: 400; line-height: 0.95; letter-spacing: 0.02em; text-align: center; white-space: normal; color: rgba(255, 255, 255, 0.78); transform: skewX(5deg); transition: color 0.2s; }
+.mx-tab[aria-selected="true"] .mx-tab-name { color: #fff; }
+@media (hover: hover) { .mx-tab:hover .mx-tab-name { color: #fff; } }
+@media (max-width: 360px) { .mx-tabs { height: 146px; gap: 5px; margin-inline: 6px; } .mx-tab-name { font-size: 17px; } }
+@media (min-width: 768px) { .mx-tabs { height: 220px; gap: 10px; } .mx-tab .vg { width: 440px; margin-left: -220px; } .mx-tab-name { font-size: 32px; bottom: 16px; } }
+@media (prefers-reduced-motion: reduce) { .vg-text { opacity: 1; transform: none !important; } .vg-art img, .vg-text, .mx-tab { transition: none !important; } }
+@media (min-width: 768px) { .mx-group.is-bare .phase-text { max-width: none; } }
