@@ -19,12 +19,13 @@
   <!-- Favicon: lo stesso reattore dell'icona -->
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 
+  <style>html { background: #09090b; }</style> <!-- niente lampo bianco mentre arriva il resto -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" href="assets/fonts/stark-bold.otf" as="font" type="font/otf" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bangers&family=Bebas+Neue&family=Patrick+Hand&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=2708">
-  <script src="js/app.js?v=2708" defer></script>
+  <link rel="stylesheet" href="css/style.css?v=2716">
+  <script src="js/app.js?v=2716" defer></script>
 </head>
 <body>
   <h1 class="sr-only">STARK OS — Archivio personale di Marco</h1>
@@ -49,6 +50,7 @@
     </div>
     <div class="intro-flash" aria-hidden="true"></div>
     <div class="intro-pop" aria-hidden="true"></div>
+    <div class="intro-line" aria-hidden="true"></div>
     <div class="intro-load" id="intro-load" aria-hidden="true"></div>
     <!-- Per saltare bisogna tenere premuto: un tocco per sbaglio non fa niente -->
     <button type="button" class="intro-skip" id="intro-skip" aria-label="Salta intro (tieni premuto, oppure Esc)">
@@ -60,15 +62,24 @@
   <!-- ============ FASE 2 · TERMINALE J.A.R.V.I.S. (chat) ============ -->
   <section id="terminal" class="view terminal" aria-labelledby="term-title" hidden>
     <div class="jv">
+      <!-- J.A.R.V.I.S.: lo stesso nucleo della Home. L'anello intorno segna le domande superate -->
       <header class="jv-head">
-        <div class="jv-orb" id="jv-orb" aria-hidden="true"><i></i><i></i><i></i></div>
-        <div class="jv-id">
-          <h2 id="term-title">J.A.R.V.I.S.</h2>
-          <p class="jv-status" id="jv-status" aria-live="polite">Online</p>
+        <div class="core jv-core is-live" id="jv-core" aria-hidden="true">
+          <span class="core-btn">
+            <svg class="jv-ring" id="q-steps" viewBox="0 0 120 120"></svg>
+            <span class="core-gimbal">
+              <span class="core-ring core-ticks"></span>
+              <span class="core-ring core-dash"></span>
+              <span class="core-ring core-arc"></span>
+              <span class="core-glow"></span>
+              <span class="core-heart"></span>
+              <span class="core-wave"><i></i><i></i><i></i><i></i><i></i></span>
+            </span>
+          </span>
         </div>
-        <span class="jv-counter label" id="q-counter"></span>
+        <h2 id="term-title">J.A.R.V.I.S.</h2>
+        <p class="jv-status" id="jv-status" aria-live="polite"></p>
       </header>
-      <div class="steps jv-steps" id="q-steps" aria-hidden="true"></div>
 
       <ol class="jv-log" id="jv-log" role="log" aria-live="polite" aria-label="Conversazione con J.A.R.V.I.S."></ol>
 
@@ -77,7 +88,7 @@
         <label for="q-input" class="sr-only">La tua risposta</label>
         <div class="jv-field" id="jv-field">
           <input id="q-input" name="risposta" type="text" autocapitalize="off" autocorrect="off"
-                 spellcheck="false" enterkeyhint="send" placeholder="Rispondi a J.A.R.V.I.S.…">
+                 spellcheck="false" enterkeyhint="send" placeholder="Un attimo…">
           <button type="submit" class="jv-send" id="q-submit" aria-label="Invia risposta" aria-disabled="true">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
           </button>
@@ -95,7 +106,6 @@
         </svg>
         <p class="access-title" role="status">Accesso concesso</p>
         <p class="access-sub">Bentornato a casa, Marco</p>
-        <ul class="access-log" id="access-log"></ul>
       </div>
     </div>
   </section>
@@ -149,6 +159,8 @@
               </div>
             </div>
             <p class="voice-hint" id="voice-hint"></p>
+            <!-- le sue battute (quando lo si colpisce, lo si tiene premuto o lo si lascia solo): frasi in js/app.js, JARVIS_HOME -->
+            <p class="voice-say" id="voice-say" role="status"></p>
           </section>
         </header>
 
@@ -162,7 +174,6 @@
         </button>
 
 
-        <h3 class="home-label">Continua a leggere</h3>
         <!-- Prossima lettura, con l'avanzamento dentro (niente doppioni) -->
         <button type="button" class="resume" id="resume">
           <span class="resume-bg" id="resume-bg" aria-hidden="true"></span>
@@ -432,25 +443,24 @@
         <section class="gift-page page-comic" id="page-comic" aria-label="Il fumetto">
           <div class="cm-grid" id="cm-grid">
             <figure class="cm-panel cm-p1" data-step="1">
-              <span class="cm-sky" aria-hidden="true"></span>
-              <span class="cm-lines" aria-hidden="true"></span>
-              <span class="cm-garden" aria-hidden="true"></span>
-              <span class="cm-figure" aria-hidden="true"><img src="assets/ironman-vignetta.webp" alt="" decoding="async"></span>
+              <span class="cm-frame" aria-hidden="true"><span class="cm-bg"><span class="cm-rays"></span><span class="cm-dots"></span><span class="cm-boom"></span></span></span>
+              <span class="cm-cut" aria-hidden="true"><span class="cm-figure"><i></i><img src="assets/ironman-vignetta.webp" alt="" decoding="async"></span></span>
               <span class="cm-sfx cm-sfx-1" aria-hidden="true">Fwoosh!</span>
               <div class="cm-top">
                 <p class="cm-caption" id="cm-caption"></p>
-                <div class="cm-balloon tail-right" id="cm-b1"></div>
+                <div class="cm-balloon" id="cm-b1"></div>
               </div>
             </figure>
             <figure class="cm-panel cm-p2" data-step="2">
-              <span class="cm-rays" aria-hidden="true"></span>
-              <span class="cm-art" aria-hidden="true"></span>
-              <div class="cm-balloon tail-up" id="cm-b2"></div>
+              <span class="cm-frame" aria-hidden="true"><span class="cm-bg"><span class="cm-rays"></span><span class="cm-dots"></span></span></span>
+              <span class="cm-cut" aria-hidden="true"><span class="cm-figure"><i></i><img src="assets/ironman-vignetta.webp" alt="" decoding="async"></span></span>
+              <div class="cm-balloon" id="cm-b2"></div>
             </figure>
             <figure class="cm-panel cm-p3" data-step="3">
-              <span class="cm-art" aria-hidden="true"></span>
+              <span class="cm-frame" aria-hidden="true"><span class="cm-bg"><span class="cm-rays"></span><span class="cm-dots"></span><span class="cm-boom"></span></span></span>
+              <span class="cm-cut" aria-hidden="true"><span class="cm-figure"><i></i><img src="assets/ironman-vignetta.webp" alt="" decoding="async"></span></span>
               <span class="cm-sfx cm-sfx-3" aria-hidden="true">Bzzt!</span>
-              <div class="cm-balloon tail-down" id="cm-b3"></div>
+              <div class="cm-balloon" id="cm-b3"></div>
             </figure>
           </div>
           <p class="cm-hint" id="cm-hint" aria-hidden="true">Tocca per continuare</p>
@@ -475,8 +485,8 @@
         <!-- Pagina 3: i Buoni Felicità -->
         <section class="gift-page page-voucher" id="page-voucher" aria-label="I buoni regalo" hidden>
           <div class="vc-intro">
-            <span class="vc-intro-art" aria-hidden="true"></span>
-            <div class="cm-balloon tail-left vc-intro-balloon" id="vc-intro-text"></div>
+            <span class="vc-intro-art" aria-hidden="true"><i></i></span>
+            <div class="cm-balloon" id="vc-intro-text"></div>
           </div>
           <header class="bn-head">
             <p class="bn-kicker" id="bn-kicker"></p>
@@ -505,6 +515,22 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
         </button>
         <button type="button" class="hg-go" id="sala-go">Lo sapevi?</button>
+      </div>
+    </dialog>
+
+    <!-- La storia di un'armatura dei fumetti: stesso foglio del dossier (il contenuto lo scrive js/app.js) -->
+    <dialog class="dossier armor-sheet" id="armor" aria-labelledby="arm-title">
+      <div class="dossier-inner">
+        <div class="dossier-bar">
+          <span class="grabber" aria-hidden="true"></span>
+          <span class="dossier-file" id="arm-group"></span>
+          <div class="dossier-actions">
+            <button type="button" class="icon-btn" id="arm-prev" aria-label="Armatura precedente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+            <button type="button" class="icon-btn" id="arm-next" aria-label="Armatura successiva"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+            <button type="button" class="icon-btn" id="arm-close" aria-label="Chiudi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+          </div>
+        </div>
+        <div class="dossier-scroll" id="arm-scroll" tabindex="-1"><div class="dossier-content" id="arm-content"></div></div>
       </div>
     </dialog>
 

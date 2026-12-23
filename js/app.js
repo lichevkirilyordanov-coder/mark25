@@ -31,7 +31,9 @@ const INTRO_SUBTITLE = { prima: 'IO SONO', da: 'MARK', a: 'IRON MAN' };
    - risposte: varianti accettate. Maiuscole, accenti, punteggiatura e piccoli errori di battitura
      vengono ignorati; vale anche una frase che contiene la variante ("è il dottor destino")
    - soluzione: come J.A.R.V.I.S. scrive la risposta giusta (se Marco chiede di vederla)
-   - quasi: parole che indicano "ci sei quasi" (risposta incompleta)
+   - giusta: cosa dice J.A.R.V.I.S. se Marco risponde al primo colpo (una frase per domanda, così non si ripete)
+   - quasi: risposte incomplete o sbagliate che meritano una battuta loro: `parole` da riconoscere, `dice` la frase;
+     con `no: true` la risposta è proprio sbagliata, senza è "ci sei quasi"
    - indizi: dal più vago al più esplicito, uno per volta
    - spiegazione: breve scheda mostrata dopo la risposta */
 const QUESTIONS = [
@@ -41,134 +43,168 @@ const QUESTIONS = [
     risposte: ['tales of suspense', 'tales of suspense 39', 'tales of suspense #39', 'tales of suspence'],
     soluzione: 'Tales of Suspense #39',
     img: 'assets/storie/01.webp',
-    quasi: ['tales', 'suspense', 'suspence'],
-    indizi: [
-      'Era una rivista Marvel di racconti da brivido: il titolo, in inglese, promette tensione.',
-      'Due parole in inglese: «Tales of …». Numero 39.'
+    giusta: 'Proprio quella.',
+    quasi: [
+      { parole: ['tales', 'suspense', 'suspence'], dice: 'Il titolo è quello, ma ne manca un pezzo.' }
     ],
-    spiegazione: 'Tales of Suspense #39, marzo 1963. Tony Stark, ferito e fatto prigioniero, costruisce in una grotta la prima armatura: grigia, enorme, tutt\'altro che elegante. Iron Man avrà una testata tutta sua solo nel 1968.'
+    indizi: [
+      'Una rivista di racconti da brivido. Il titolo, in inglese, promette tensione.',
+      'Comincia con «Tales of». Manca una parola.'
+    ],
+    spiegazione: 'Marzo 1963. Tony Stark, ferito e prigioniero, si costruisce in una grotta la prima armatura, grigia ed enorme. Per avere una testata tutta sua Iron Man dovrà aspettare il 1968.'
   },
   {
     livello: 'BASE',
-    domanda: 'Domanda facile: come si chiama l\'intelligenza artificiale che ti sta parlando in questo momento?',
+    domanda: 'Questa è facile. Come si chiama l\'intelligenza artificiale che ti sta parlando?',
     risposte: ['jarvis', 'j.a.r.v.i.s.', 'j.a.r.v.i.s', 'giarvis'],
     soluzione: 'J.A.R.V.I.S.',
-    quasi: ['friday', 'ultron', 'visione', 'vision'],
+    giusta: 'Lieto di essere riconosciuto.',
+    quasi: [
+      { parole: ['ultron'], dice: 'Questa me la segno. Riprova.', no: true },
+      { parole: ['friday'], dice: 'F.R.I.D.A.Y. è arrivata dopo di me.', no: true },
+      { parole: ['visione', 'vision'], dice: 'Visione è venuto dopo. Ha solo la mia voce.', no: true },
+      { parole: ['edwin'], dice: 'Edwin è il nome che porto nei fumetti. Mi serve il cognome.' }
+    ],
     indizi: [
       'Guarda in alto, sopra questa chat. Cercherò di non offendermi.',
-      'Sei lettere, tutte puntate: J.A.…'
+      'Sei lettere, tutte puntate. Le prime due sono J e A.'
     ],
-    spiegazione: 'J.A.R.V.I.S. sta per «Just A Rather Very Intelligent System». Nei fumetti Jarvis è Edwin Jarvis, il maggiordomo umano degli Avengers. Nei film è diventato un\'IA con la voce di Paul Bettany, che poi ha interpretato Visione.'
+    spiegazione: 'Sta per «Just A Rather Very Intelligent System». Nei fumetti sono un uomo in carne e ossa, Edwin Jarvis, il maggiordomo degli Avengers. Nei film ho la voce di Paul Bettany, che poi ha interpretato Visione.'
   },
   {
     livello: 'BASE',
     domanda: 'Come si chiama il dispositivo circolare, sul petto di Tony, che alimenta l\'armatura?',
     risposte: ['reattore arc', 'arc reactor', 'reattore ark', 'reattore'],
     soluzione: 'Il reattore arc',
-    quasi: ['arc', 'ark', 'batteria', 'cuore', 'nucleo'],
-    indizi: [
-      'Piccolo, rotondo e luminoso: lo vedi in mezzo al petto di Tony in ogni film.',
-      'In italiano è «reattore …», in inglese «… reactor». Tre lettere.'
+    img: 'assets/armature/mark-01.webp',
+    giusta: 'Esatto. Senza, l\'armatura è solo molto pesante.',
+    quasi: [
+      { parole: ['arc', 'ark'], dice: 'Arc è giusto. Che cos\'è, però?' },
+      { parole: ['cuore'], dice: 'Poetico. Io però cerco il nome tecnico.', no: true },
+      { parole: ['batteria', 'nucleo'], dice: 'L\'idea è quella, il nome è un altro.' }
     ],
-    spiegazione: 'Il reattore arc è un\'invenzione dei film. Nei fumetti degli anni \'60 Tony aveva una piastra magnetica che teneva le schegge lontane dal cuore. Nel primo film il reattore viene costruito in una grotta «con una scatola di rottami».'
+    indizi: [
+      'Rotondo e luminoso, in mezzo al petto di Tony.',
+      'È un reattore, e il suo nome ha tre lettere.'
+    ],
+    spiegazione: 'Lo hanno inventato i film. Nei fumetti degli anni \'60 a tenere le schegge lontane dal cuore era una piastra magnetica. Nel primo Iron Man Tony lo costruisce in una grotta «con una scatola di rottami».'
   },
   {
     livello: 'AVANZATO',
     domanda: 'Qual è la canzone rock simbolo del primo film di Iron Man, uscito nel 2008?',
     risposte: ['back in black', 'iron man', 'black sabbath iron man', 'acdc back in black', 'ac dc back in black'],
     soluzione: '«Back in Black» degli AC/DC',
-    quasi: ['acdc', 'ac dc', 'black sabbath', 'black', 'highway to hell', 'shoot to thrill'],
-    indizi: [
-      'Suona nella primissima scena, sul convoglio in Afghanistan. Rock australiano.',
-      'È degli AC/DC: «Back in …».'
+    giusta: 'Giusto. Il volume, di solito, lo decide il signor Stark.',
+    quasi: [
+      { parole: ['shoot to thrill'], dice: 'Quella è di Iron Man 2. Torna indietro di un film.', no: true },
+      { parole: ['highway to hell', 'thunderstruck'], dice: 'Band giusta, canzone sbagliata.' },
+      { parole: ['acdc', 'ac dc', 'black sabbath'], dice: 'La band va bene. Mi manca il titolo.' },
+      { parole: ['black'], dice: 'Una parola c\'è. Completa il titolo.' }
     ],
-    spiegazione: '«Back in Black» degli AC/DC apre il film, sull\'Humvee in Afghanistan, e «Iron Man» dei Black Sabbath chiude i titoli di coda: valgono entrambe. Per Iron Man 2 gli AC/DC hanno firmato l\'intera colonna sonora.'
+    indizi: [
+      'Suona nella prima scena, sul convoglio in Afghanistan.',
+      'È degli AC/DC e comincia con «Back in».'
+    ],
+    spiegazione: '«Back in Black» degli AC/DC apre il film, sul convoglio in Afghanistan. Sui titoli di coda parte «Iron Man» dei Black Sabbath, quindi valgono tutte e due.'
   },
   {
     livello: 'AVANZATO',
-    domanda: 'Robert Downey Jr. torna nel Marvel Cinematic Universe in Avengers: Doomsday. Ma non come Iron Man: quale personaggio interpreta?',
+    domanda: 'Robert Downey Jr. torna in Avengers: Doomsday, ma non come Iron Man. Chi interpreta?',
     risposte: ['doctor doom', 'dottor destino', 'victor von doom', 'dr doom', 'doom', 'destino', 'dottor doom'],
     soluzione: 'Il Dottor Destino (Victor von Doom)',
-    quasi: ['victor', 'von', 'villain', 'cattivo'],
-    indizi: [
-      'Stavolta sta dall\'altra parte: un sovrano con la maschera di metallo, nemico storico dei Fantastici Quattro.',
-      'Il nome è già nel titolo del film: Dooms-day. Dottor D…'
+    giusta: 'Esatto. Vederlo con quella maschera mi fa un certo effetto.',
+    quasi: [
+      { parole: ['victor', 'von'], dice: 'Victor è giusto. Manca il cognome.' },
+      { parole: ['villain', 'cattivo'], dice: 'Un cattivo, sì. Mi serve il nome.' }
     ],
-    spiegazione: 'L\'annuncio è arrivato al Comic-Con di San Diego nel luglio 2024: Robert Downey Jr., l\'Iron Man del cinema dal 2008 al 2019, torna nei panni di Victor von Doom, re della Latveria. Alla regia ci sono di nuovo i fratelli Russo.'
+    indizi: [
+      'Un sovrano con la maschera di metallo, nemico storico dei Fantastici Quattro.',
+      'Il suo nome è già dentro il titolo del film.'
+    ],
+    spiegazione: 'Lo hanno annunciato al Comic-Con di San Diego, nel luglio 2024. Dopo undici anni da Tony Stark, Robert Downey Jr. diventa Victor von Doom, re della Latveria. Alla regia ci sono di nuovo i fratelli Russo.'
   },
   {
     livello: 'ESPERTO',
     // Risposta basata su leak e concept art pre-uscita: da ricontrollare dopo la visione del film.
-    domanda: 'Ultima, per veri esperti. Prima dell\'uscita di Doomsday giravano leak sull\'armatura bianca e argento di Doom. A quale versione di Iron Man dei fumetti sembrava ispirata?',
+    domanda: 'Ultima, per veri esperti. Prima dell\'uscita di Doomsday giravano leak sull\'armatura bianca e argento di Doom. Quale Iron Man dei fumetti ricordava?',
     risposte: ['superior iron man', 'superior'],
     soluzione: 'Superior Iron Man',
-    quasi: ['bianca', 'argento', 'extremis', 'iron man'],
-    indizi: [
-      'Una serie del 2014: armatura bianco-argento e un Tony più arrogante del solito.',
-      'Un aggettivo inglese che vuol dire «superiore»: S… Iron Man.'
+    img: 'assets/armature/superior.webp',
+    giusta: 'Questa non la sanno in molti.',
+    quasi: [
+      { parole: ['extremis'], dice: 'Extremis è rossa e oro. Cerca qualcosa di più freddo.', no: true },
+      { parole: ['bianca', 'bianco', 'argento'], dice: 'Il colore c\'è già nella domanda. Mi serve il nome.' },
+      { parole: ['iron man'], dice: 'Iron Man, sì. Ma quale?' }
     ],
-    spiegazione: 'Superior Iron Man (2014–2015), di Tom Taylor e Yildiray Çınar. Dopo l\'evento «AXIS» Tony ha la morale invertita: indossa un\'armatura bianca e argento e a San Francisco vende Extremis come se fosse un\'app.'
+    indizi: [
+      'Una serie del 2014, con un Tony più arrogante del solito.',
+      'Un aggettivo inglese che comincia con S, seguito da Iron Man.'
+    ],
+    spiegazione: 'La serie è del 2014, di Tom Taylor e Yildiray Çınar. Dopo «AXIS» la morale di Tony si è invertita, e a San Francisco vende Extremis come se fosse un\'app.'
   }
 ];
 
 /* Benvenuto di J.A.R.V.I.S. {natale} diventa "Oggi è Natale", "È la vigilia di Natale"… secondo la data */
 const JARVIS_BENVENUTO = [
   'Benvenuto, Marco!',
-  '{natale}: i server sono pieni e, prima di farti entrare, devo verificare che tu sia davvero tu… e non Ultron, tornato a provare a distruggere il mondo.',
+  '{natale}, i server sono pieni e prima di farti entrare devo verificare che tu sia davvero tu… e non Ultron, tornato a provare a distruggere il mondo.',
   'Kiril mi ha programmato per farti alcune domande molto specifiche. Sei pronto?'
 ];
 
 /* Le risposte rapide del benvenuto */
-const JARVIS_ULTRON = 'Un\'intelligenza artificiale nata per proteggere il mondo, che ha deciso che il modo migliore fosse eliminare l\'umanità. Nei fumetti lo crea Hank Pym; nei film, Tony Stark e Bruce Banner. Diciamo che non siamo parenti stretti.';
-const JARVIS_REGOLE = `Sono ${QUESTIONS.length} domande su tre livelli: base, avanzato ed esperto. Scrivi come ti viene: maiuscole, accenti e piccoli errori di battitura non contano. Se ti blocchi, tocca «Indizio» oppure scrivi «aiuto».`;
+const JARVIS_ULTRON = 'Un\'intelligenza artificiale nata per proteggere il mondo. Ha concluso che il problema eravate voi. Nei fumetti l\'ha creata Hank Pym, nei film Tony Stark e Bruce Banner. Non siamo parenti.';
+const NUMERI = ['Zero', 'Una', 'Due', 'Tre', 'Quattro', 'Cinque', 'Sei', 'Sette', 'Otto', 'Nove', 'Dieci'];
+const JARVIS_REGOLE = `${NUMERI[QUESTIONS.length] || QUESTIONS.length} domande, dalla più facile alla più difficile. Maiuscole, accenti ed errori di battitura non contano. Se ti blocchi, chiedimi un indizio.`;
 
-/* Frasi di J.A.R.V.I.S. per le risposte errate (ne viene scelta una a caso) */
+/* Se Marco non risponde per mezzo minuto */
+const JARVIS_SILENZIO = ['Con calma. Se vuoi ho un indizio.', 'Sono ancora qui.', 'Il signor Stark ci metteva di più. Non dirglielo.'];
+
+/* Se prima di cominciare Marco scrive altro */
+const JARVIS_ATTESA = ['Mi basta un sì, quando vuoi.', 'Lo prendo per un forse. Dimmi tu quando.', 'Interessante, ma prima devo verificarti. Sei pronto?'];
+
+/* Se Marco gli parla d'altro, J.A.R.V.I.S. risponde (e non lo conta come errore).
+   `quando` si confronta col testo in minuscolo, senza accenti né punteggiatura; `dice` può dipendere dalla domanda in corso (0 = la prima, -1 = benvenuto) */
+const JARVIS_CONVERSAZIONE = [
+  { quando: /^(ciao|hey|ehi|salve|buongiorno|buonasera)\b/, dice: 'Ciao, Marco.' },
+  { quando: /\bcome (stai|va)\b/, dice: 'Tutti i sistemi funzionano. Grazie di averlo chiesto.' },
+  { quando: /\bchi sei\b/, dice: (i) => (i === 1 ? 'È proprio quello che ti sto chiedendo.' : i > 1 ? 'Lo sai già.' : 'Ci arriviamo tra poco.') },
+  { quando: /\bgrazie\b/, dice: 'Dovere.' },
+  { quando: /\bti (amo|voglio bene)\b/, dice: 'Credo che fosse per Kiril.' },
+  { quando: /\bkiril\b/, dice: 'Mi ha programmato lui. Se qualcosa non funziona, sai a chi dirlo.' },
+  { quando: /\b(buon natale|auguri)\b/, dice: 'Auguri anche a te.' }
+];
+
+/* Risposte sbagliate: escono in ordine sparso e nessuna torna finché non sono passate tutte */
 const JARVIS_ERRORI = [
-  'Temo che questo non sia nei miei archivi.',
-  'Risposta registrata. E archiviata subito alla voce «tentativi creativi».',
-  'Con tutto il rispetto, nemmeno il Mark I era così fuori bersaglio.',
-  'Ho ricontrollato tre volte: purtroppo è sbagliata.',
-  'Interessante teoria. La realtà, però, non è d\'accordo.',
-  'Ultron avrebbe risposto così. Riprova, per favore.',
-  'Accesso negato. Apprezzo comunque l\'entusiasmo.'
+  'No, non è questa.',
+  'Nei miei archivi non risulta.',
+  'Ho ricontrollato tre volte. Purtroppo no.',
+  'Nemmeno il Mark I era così fuori bersaglio.',
+  'La archivio tra i tentativi creativi.',
+  'Apprezzo l\'entusiasmo. Riprova.',
+  'Fuori strada, ma con stile.'
 ];
 
-/* Risposta incompleta: c'è una parola giusta, ma manca qualcosa */
-const JARVIS_QUASI = [
-  'Ci sei quasi! Manca ancora un pezzo.',
-  'Fuochino. La direzione è giusta, completa la risposta.',
-  'Mi piace dove stai andando. Ancora uno sforzo.'
-];
-
-/* Risposte corrette: senza indizi / dopo un indizio o qualche errore */
-const JARVIS_OK = [
-  'Esatto! Un livello di sicurezza in meno.',
-  'Corretto. Il signor Stark approverebbe.',
-  'Perfetto. Ultron non l\'avrebbe mai saputo.'
-];
-const JARVIS_OK_AIUTATO = [
-  'Esatto! Con un piccolo aiuto, ma conta lo stesso.',
-  'Corretto. Lavoro di squadra, come gli Avengers.',
-  'Ci siamo arrivati. Procediamo.'
-];
+/* Risposte giuste dopo un errore o un indizio (al primo colpo ogni domanda ha la sua frase, `giusta`) */
+const JARVIS_OK_DOPO = ['Ci siamo arrivati.', 'Giusto, era questa.', 'Adesso sì.', 'Ecco, ci siamo.', 'Sapevo che ci saresti arrivato.', 'Corretto.'];
 
 /* Chiusura, prima dell'accesso */
 const JARVIS_FINALE = [
-  'Identità confermata: sei proprio Marco. Ultron può tornarsene nel suo cloud.',
-  'Buon Natale, Marco. Ti apro l\'archivio.'
+  'Sei proprio tu. Ultron può tornarsene nel suo cloud.',
+  'Buon Natale, Marco.'
 ];
 
 /* Il fumetto che si apre col regalo: Iron Man parla a Marco, una vignetta alla volta.
-   Puoi cambiare le battute qui; l'immagine è assets/ironman-vignetta.webp */
+   Puoi cambiare le battute qui (una parola tra *asterischi* è detta con forza); l'immagine è assets/ironman-vignetta.webp */
 const FUMETTO = {
   didascalia: 'Mattina di Natale. Laboratorio Stark, situato nei pressi del giardino di casa Frau.',
   vignette: [
-    'Marco! Hai superato i controlli imposti da J.A.R.V.I.S. e Kiril, complimenti!',
-    'Kiril ha affidato a me una missione importante… ti devo recapitare una lettera.',
-    'Leggila per bene questa lettera: Kiril non sapeva se fartela avere o meno.'
+    '*Marco!* Hai superato i controlli imposti da J.A.R.V.I.S. e Kiril, *complimenti!*',
+    'Kiril ha affidato a me una *missione* importante… ti devo recapitare una *lettera.*',
+    'Leggila *per* *bene* questa lettera: Kiril non sapeva se fartela avere o meno.'
   ],
   // sopra i buoni, nell'ultima pagina
-  sorpresa: 'Missione compiuta. E adesso… la sorpresa!'
+  sorpresa: 'Missione compiuta. E adesso… la *sorpresa!*'
 };
 
 /* La lettera: i frammenti sono separati da una riga con soli trattini (---).
@@ -227,6 +263,8 @@ const BUONI = {
    ===================================================================== */
 /* Armature: img in assets/armature/, pos = punto da tenere quando l'immagine viene ritagliata
    (solo per le vignette dei fumetti), nota = in breve, aneddoto = la curiosità.
+   Solo per i fumetti: storia = cosa succede, albi = dove trovarla [numero, anno, cosa c'è dentro],
+   volume = se compare nel volume di Marco [numero della storia, 1-15, e in che modo].
    colori: servono a disegnare un elmetto se manca l'immagine (elmo, maschera, occhi). */
 /* Le armature con `file` non hanno ancora l'immagine: per aggiungerla basta mettere
    assets/armature/<file>.webp e cambiare `file: 'nome'` in `img: 'assets/armature/nome.webp'`.
@@ -237,61 +275,94 @@ const ARMATURE = {
     { nome: 'Armatura grigia', dove: 'Tales of Suspense #39', anno: 1963, img: 'assets/armature/grigia.webp',
       nota: 'La prima: costruita in prigionia con il professor Yinsen, pesante e massiccia.',
       aneddoto: 'L\'armatura la disegnò Jack Kirby, che firmò la copertina del numero; la storia invece è di Don Heck.',
+      storia: 'Tony è prigioniero in Vietnam, con una scheggia che gli si avvicina al cuore. I carcerieri vogliono un\'arma. Lui e il professor Yinsen costruiscono invece un\'armatura, e Yinsen si fa uccidere per dargli il tempo di accenderla.',
+      albi: [['Tales of Suspense #39', '1963', 'Il debutto di Iron Man, in tredici pagine.']],
+      volume: [1, 'È proprio la storia che apre il volume.'],
       colori: ['#8d9399', '#6f757b', '#f4f1d0'] },
     { nome: 'Armatura dorata', dove: 'Tales of Suspense #40', anno: 1963, img: 'assets/armature/dorata.webp', pos: 'center 30%',
       nota: 'Stessa armatura del debutto, ma dipinta d\'oro.',
-      aneddoto: 'Il grigio spaventava la gente, così Tony la dipinge d\'oro per sembrare meno minaccioso. Durò poco: otto numeri dopo arriva il rosso e oro.',
+      aneddoto: 'L\'oro dura poco. Otto numeri dopo arriva il rosso, e non se ne va più.',
+      storia: 'In un circo Iron Man ferma le belve scappate dalle gabbie, ma il pubblico ha più paura di lui che di loro. Marion, la ragazza che è con Tony, dice che d\'oro sembrerebbe un cavaliere. Lui le dà retta.',
+      albi: [['Tales of Suspense #40', '1963', 'La verniciatura, e lo scontro con il gigante Gargantus.']],
+      volume: [12, 'Torna per un attimo nei ricordi di Tony.'],
       colori: ['#d9a92b', '#c4921b', '#fff6c9'] },
     { nome: 'Rosso e oro', dove: 'Tales of Suspense #48', anno: 1963, img: 'assets/armature/rosso-oro.webp', pos: '80% center',
       nota: 'Steve Ditko disegna la prima armatura rossa e oro: nasce l\'Iron Man classico.',
       aneddoto: 'Era così sottile che Tony la portava piegata in una valigetta. E la maschera lasciava vedere le espressioni del viso, «per mettere paura ai nemici».',
+      storia: 'Mister Doll ha una bambola di creta che prende la forma dei suoi nemici, e quando la stringe loro soffrono. Tony ne esce a pezzi. La vecchia armatura è troppo pesante, così ne costruisce una leggera e torna a cercarlo.',
+      albi: [['Tales of Suspense #48', '1963', 'Il debutto dei colori che conosciamo tutti.']],
+      volume: [12, 'Tony la rivede mentre racconta la sua vita.'],
       colori: ['#c41e1e', '#e0b23a', '#fff6c9'] },
     { nome: 'Silver Centurion', dove: 'Iron Man #200', anno: 1985, img: 'assets/armature/silver-centurion.webp', pos: 'center 25%',
       nota: 'Argento e rosso, linee spigolose: l\'armatura simbolo degli anni Ottanta.',
-      aneddoto: 'Tony la indossa al suo ritorno dopo la lotta contro l\'alcol, e con questa affronta Obadiah Stane, chiuso nell\'Iron Monger, nello scontro finale del numero 200.',
+      aneddoto: 'Bob Layton la disegnò pensando ai samurai. L\'idea gliela diede Mark Gruenwald, che curava la serie.',
+      storia: 'Obadiah Stane gli ha portato via l\'azienda e un suo attentato ha ucciso Morley Erwin, un amico. Tony, sobrio da poco, vola dai Vendicatori della Costa Ovest, finisce l\'armatura nuova e va a chiudere il conto.',
+      albi: [['Iron Man #200', '1985', 'Il debutto, e il duello con Stane.'], ['Iron Man #230', '1988', 'Durante Armor Wars perde contro Firepower, e il mondo crede che Iron Man sia morto.']],
+      volume: [5, 'È l\'armatura che Tony indossa in questa storia.'],
       colori: ['#b9c0c8', '#a3141c', '#fff6c9'] },
     { nome: 'Modular', dove: 'Iron Man #300', anno: 1994, img: 'assets/armature/modular.webp',
       nota: 'A pezzi intercambiabili: Tony la monta in modo diverso per ogni missione.',
-      aneddoto: 'È la prima che può trasformarsi in una Hulkbuster: basta aggiungere i pezzi giusti. Un\'idea che arriverà fino al cinema, in Avengers: Age of Ultron.',
+      aneddoto: 'È anche l\'armatura principale della serie animata degli anni Novanta.',
+      storia: 'Tony è appena uscito dal coma. Ultimo, un robot gigantesco, sta battendo uno a uno gli amici che hanno indossato le sue vecchie armature per fermarlo. Arriva lui, trasforma i moduli in un parafulmine e gli frigge i circuiti. Rhodey lo ringrazia con un pugno in faccia.',
+      albi: [['Iron Man #300', '1994', 'Il debutto, con quasi tutte le armature precedenti in campo.']],
       colori: ['#c41e1e', '#e0b23a', '#fff6c9'] },
-    { nome: 'Extremis', dove: 'Iron Man (2005)', anno: 2005, img: 'assets/armature/extremis.webp', pos: 'center 15%',
+    { nome: 'Extremis', dove: 'Iron Man, «Extremis»', anno: 2005, img: 'assets/armature/extremis.webp', pos: 'center 15%',
       nota: 'Warren Ellis e Adi Granov: Tony si fonde con l\'armatura e la controlla col pensiero.',
       aneddoto: 'Adi Granov, che la disegnò, lavorò poi come concept artist per il film del 2008: molto dell\'armatura di Robert Downey Jr. nasce da qui.',
+      storia: 'Un uomo di nome Mallen si inietta Extremis, un siero che riscrive il corpo, e riduce Tony in fin di vita. Per sopravvivere Tony se lo inietta a sua volta, dopo averlo modificato. Da quel giorno una parte dell\'armatura è dentro di lui.',
+      albi: [['Iron Man (2005) #1–6', '2005', 'La saga «Extremis», completa.']],
+      volume: [11, 'La indossa durante la confessione a Capitan America.'],
       colori: ['#b3161c', '#e7b93c', '#e6fbff'] },
     { nome: 'Bleeding Edge', dove: 'Invincible Iron Man #25', anno: 2010, img: 'assets/armature/bleeding-edge.webp',
       nota: 'Nascosta dentro il corpo di Tony: esce quando lui la chiama.',
       aneddoto: 'Per Tony non è un\'Extremis migliorata, è «quello che viene dopo». Al cinema l\'idea ritorna con il Mark L di Avengers: Infinity War.',
+      storia: 'Per nascondere i suoi segreti a Norman Osborn, Tony si è cancellato la mente. Quando lo riaccendono non ricorda gli ultimi mesi e nel petto ha un reattore che lo tiene in vita. Ci costruisce intorno un\'armatura che vive nel suo corpo.',
+      albi: [['Invincible Iron Man (2008) #25', '2010', 'Il debutto, all\'inizio di «Stark Resilient».']],
       colori: ['#a8141b', '#e0b23a', '#e6fbff'] }
   ],
   // armature costruite per uno scopo preciso
   missioni: [
     { nome: 'Space Armor', dove: 'Iron Man #142', anno: 1981, img: 'assets/armature/space.webp',
       nota: 'Fatta per volare fuori dall\'atmosfera.',
-      aneddoto: 'Tony la costruisce per scoprire da dove arrivano delle misteriose microonde dallo spazio. Lassù trova un avversario, Sunturion.',
+      aneddoto: 'Nel 1981 mandare un eroe nello spazio era ancora un evento, raccontò Bob Layton. Per questo disegnò un\'armatura apposta.',
+      storia: 'Ad Allentown, una cittadina dell\'Iowa, la gente muore all\'improvviso. Tony segue le microonde fino a una stazione in orbita della Roxxon. Il suo guardiano, Sunturion, lo salva da una pioggia di meteoriti. Poche pagine dopo si stanno battendo.',
+      albi: [['Iron Man #142', '1981', 'Il debutto e la partenza.'], ['Iron Man #143', '1981', 'L\'incontro con Sunturion, e lo scontro.']],
       colori: ['#c41e1e', '#e0b23a', '#fff6c9'] },
     { nome: 'Stealth', dove: 'Iron Man #152', anno: 1981, img: 'assets/armature/stealth.webp',
       nota: 'Nera, pensata per non farsi vedere dai radar.',
-      aneddoto: 'È la prima armatura di Iron Man senza nessuna arma. Tony la usa per entrare di nascosto a Berlino e salvare la donna che ama.',
+      aneddoto: 'Per sfuggire ai radar Tony ha rinunciato alle armi. Se lo scoprono, può solo scappare.',
+      storia: 'Bethany Cabe, la donna che Tony ama, è prigioniera in una fortezza della Germania Est. Lui ci vola di notte, scatta fotografie e fa partire l\'allarme per sbaglio. Per liberarla dovrà tornare con l\'armatura di sempre.',
+      albi: [['Iron Man #152', '1981', 'Il debutto e la missione segreta.'], ['Iron Man #153', '1981', 'Il finale, contro Living Laser.']],
       colori: ['#23262b', '#3a3f47', '#ff5a4d'] },
     { nome: 'Telepresence', dove: 'Iron Man #290', anno: 1993, img: 'assets/armature/telepresence.webp',
       nota: 'Dentro non c\'è nessuno: Tony la guida a distanza.',
-      aneddoto: 'Il suo sistema nervoso era troppo danneggiato per combattere. Così costruisce un\'armatura vuota, e nello spazio rimasto libero mette altre armi.',
+      aneddoto: 'Senza un uomo dentro restava molto spazio. Tony lo ha riempito di armi.',
+      storia: 'Tony si risveglia con un sistema nervoso nuovo, ma paralizzato. Può pensare, non può alzarsi. Collega allora la mente a un\'armatura vuota e la manda a combattere al posto suo.',
+      albi: [['Iron Man #290', '1993', 'Il debutto.'], ['Iron Man #295', '1993', 'Tony la fa esplodere per fermare il Technovore.']],
       colori: ['#c41e1e', '#e0b23a', '#fff6c9'] },
     { nome: 'Hulkbuster', dove: 'Iron Man #304', anno: 1994, img: 'assets/armature/hulkbuster-fumetto.webp',
       nota: 'L\'originale: un rinforzo enorme da montare sopra la Modular.',
       aneddoto: 'Arriva nei fumetti ventuno anni prima di Avengers: Age of Ultron, dove Tony la usa contro Hulk a Johannesburg.',
+      storia: 'In Nevada una fabbrica produce bombe gamma, e Tony è sicuro che Hulk andrà a raderla al suolo. La fa evacuare, monta i rinforzi e lo aspetta. Dopo una lunga rissa Hulk, che in quel periodo ha la testa di Bruce Banner, gli spiega con calma cosa vuole. Finiscono per demolirla insieme.',
+      albi: [['Iron Man #304', '1994', 'Il debutto, proprio sul finale.'], ['Iron Man #305', '1994', 'Lo scontro con Hulk.']],
       colori: ['#a8141b', '#d9a92b', '#fff6c9'] },
     { nome: 'Arctic', dove: 'Iron Man #318', anno: 1995, img: 'assets/armature/arctic.webp',
       nota: 'Bianca e blu, per il freddo estremo.',
-      aneddoto: 'Tony la usa per raggiungere la sua base segreta tra i ghiacci. La luce sul petto non è rotonda, è un esagono.',
+      aneddoto: 'La luce sul petto non è rotonda come al solito. È un esagono.',
+      storia: 'Tony ha un rifugio segreto tra i ghiacci dell\'Artico, e l\'armatura bianca serve ad arrivarci. È lì che prepara quella successiva, ed è lì che i Vendicatori andranno a cercarlo quando non potranno più fidarsi di lui.',
+      albi: [['Iron Man #318', '1995', 'Il debutto, e la prima volta nel rifugio.'], ['Iron Man #325', '1996', 'Un Tony ragazzo entra nel rifugio per fermare quello adulto.']],
       colori: ['#e8eef3', '#a9bccb', '#8fe3ff'] },
     { nome: 'Thorbuster', dove: 'Iron Man vol. 3 #64', anno: 2003, img: 'assets/armature/thorbuster.webp',
       nota: 'Costruita per tenere testa a Thor.',
       aneddoto: 'La alimenta un cristallo asgardiano che Thor stesso gli aveva regalato. Thor non la prende bene, e la distrugge.',
+      storia: 'Thor ha deciso di proteggere con la forza chi crede in lui, anche in Slokovia, un piccolo paese dell\'Est. Washington manda Tony a farlo ragionare. Non funziona, e a suggerirgli come batterlo è il Dottor Destino.',
+      albi: [['Thor (1998) #58', '2003', 'L\'inizio di «Standoff».'], ['Iron Man (1998) #64', '2003', 'Il debutto dell\'armatura.'], ['Avengers (1998) #63', '2003', 'La fine dello scontro.']],
       colori: ['#8d9399', '#d9a92b', '#ffb03a'] },
     { nome: 'Armatura di Uru', dove: 'Fear Itself', anno: 2011, img: 'assets/armature/uru.webp',
       nota: 'Forgiata dai nani nel metallo del martello di Thor.',
-      aneddoto: 'Tony la chiama «Iron Destroyer», perché ricorda il Distruttore, il gigante di metallo di Odino. La prepara a Svartalfheim, il regno dei nani.',
+      aneddoto: 'Tony la chiama «Iron Destroyer», perché ricorda il Distruttore, il gigante di metallo di Odino. A guerra finita ha restituito tutto l\'Uru ai nani.',
+      storia: 'Un antico dio della paura minaccia il mondo e Tony, convinto di morire, ricomincia a bere. Odino gli apre le fucine dei nani, a Svartalfheim. Lì prepara le armi per i compagni, rifiuta un altro bicchiere e si tuffa nel metallo fuso con tutta l\'armatura.',
+      albi: [['Invincible Iron Man #508', '2011', 'Il tuffo nell\'Uru.'], ['Fear Itself #7', '2011', 'La battaglia finale.']],
       colori: ['#b9c0c8', '#e0b23a', '#ffb03a'] }
   ],
   // chi altro ha indossato un'armatura, e il Tony «sbagliato»
@@ -299,34 +370,53 @@ const ARMATURE = {
     { nome: 'Iron Man 2020', dove: 'Machine Man #2', anno: 1984, img: 'assets/armature/iron-man-2020.webp',
       nota: 'Arno Stark, un parente di Tony che nel futuro fa il mercenario, con due ingranaggi sulle spalle.',
       aneddoto: 'Nel 1984 il 2020 sembrava lontanissimo. Quando è arrivato davvero, la Marvel gli ha dedicato una serie intera, chiamata proprio Iron Man 2020.',
+      storia: 'Arno Stark ha comprato l\'azienda di Tony e lavora per chi paga. Sunset Bain lo assolda per eliminare un robot, Machine Man. Due anni dopo torna in un annual di Spider-Man, dove viaggia nel passato per salvare la moglie e il figlio.',
+      albi: [['Machine Man (1984) #2–4', '1984', 'Il debutto.'], ['Amazing Spider-Man Annual #20', '1986', 'Il viaggio nel tempo.'], ['Iron Man 2020 (2020) #1–6', '2020', 'La serie tutta sua, arrivata puntuale.']],
       colori: ['#b3161c', '#d9a92b', '#fff6c9'] },
     { nome: 'Iron Monger', dove: 'Iron Man #200', anno: 1985, img: 'assets/armature/iron-monger.webp',
       nota: 'L\'armatura di Obadiah Stane, enorme e nata per battere Iron Man.',
-      aneddoto: 'Stane la fa costruire partendo da alcuni appunti incompleti di Tony. Compare nello stesso numero della Silver Centurion, quella che Tony usa per fermarlo.',
+      aneddoto: 'Stane la fa costruire partendo da alcuni appunti incompleti di Tony. Al cinema è il nemico del primo Iron Man, con la faccia di Jeff Bridges.',
+      storia: 'Stane ha già preso l\'azienda di Tony, e per lui non basta. Fa rapire i suoi amici uno dopo l\'altro per attirarlo allo scoperto. Quando Iron Man torna, in rosso e argento, lo aspetta dentro la sua armatura.',
+      albi: [['Iron Man #199', '1985', 'I rapimenti, e l\'attentato in cui muore Morley.'], ['Iron Man #200', '1985', 'Il debutto e il duello.']],
       colori: ['#6f7f92', '#4f5c6b', '#ffd23a'] },
     { nome: 'War Machine', dove: 'Iron Man #281', anno: 1992, img: 'assets/armature/war-machine.webp',
       nota: 'Nera, bianca e piena di armi: la costruisce Tony, poi diventa di Rhodey.',
       aneddoto: 'Due mitragliatrici, un lanciarazzi e una lama laser. In una storia le hanno montato persino due motoseghe.',
+      storia: 'Tony la costruisce per battere i Masters of Silence, tre guerrieri che le sue armi non riescono a fermare. Poi tutti lo credono morto, e Rhodey la indossa per prendere il suo posto. Quando scopre che Tony è vivo gliela vuole restituire. Tony gli chiede di tenerla.',
+      albi: [['Iron Man #281', '1992', 'Il debutto, con Tony dentro.'], ['Iron Man #284', '1992', 'Rhodey la indossa per la prima volta.'], ['Iron Man #291', '1993', 'Diventa sua per sempre.']],
+      volume: [12, 'Appare nei ricordi di Tony.'],
       colori: ['#3b4046', '#b9c0c8', '#ff5a4d'] },
     { nome: 'Iron Spider', dove: 'Amazing Spider-Man #529', anno: 2006, img: 'assets/armature/iron-spider.webp',
       nota: 'Rossa e oro, fatta da Tony per Peter Parker.',
       aneddoto: 'Nei fumetti le zampe meccaniche sono tre. Al cinema, in Avengers: Infinity War, sono diventate quattro.',
+      storia: 'Tony regala a Peter un costume che plana e resiste ai proiettili. Quando scoppia Civil War Peter cambia parte, e Tony prova a spegnerglielo a distanza. Peter se lo aspettava e lo riaccende.',
+      albi: [['Amazing Spider-Man #529', '2006', 'Il regalo.'], ['Amazing Spider-Man #536', '2006', 'La rottura tra i due.']],
       colori: ['#b3161c', '#e0b23a', '#ffe9a8'] },
     { nome: 'Rescue', dove: 'Invincible Iron Man #10', anno: 2009, img: 'assets/armature/rescue.webp',
       nota: 'L\'armatura che Tony prepara di nascosto per Pepper.',
-      aneddoto: 'Pepper la scopre in un laboratorio segreto mentre sfascia l\'ufficio. Non è fatta per combattere ma per salvare le persone, e infatti Rescue vuol dire «soccorso».',
+      aneddoto: 'Non ha armi. Serve a salvare le persone, e infatti Rescue vuol dire «soccorso». A guidare Pepper, lì dentro, c\'è J.A.R.V.I.S.',
+      storia: 'Tony è ricercato e Pepper deve chiudere la sua azienda. In un momento di rabbia lancia una sedia contro il muro e scopre una stanza segreta, con un\'armatura fatta per lei. Poco dopo sta tenendo in aria un aereo che precipita.',
+      albi: [['Invincible Iron Man (2008) #10', '2009', 'La stanza segreta.'], ['Invincible Iron Man (2008) #12', '2009', 'Il primo salvataggio.']],
       colori: ['#b3161c', '#c9ced3', '#8fe3ff'] },
     { nome: 'Superior Iron Man', dove: 'Superior Iron Man #1', anno: 2014, img: 'assets/armature/superior.webp',
       nota: 'Bianca e liquida: un incantesimo ha rovesciato il carattere di Tony, che ora pensa solo a sé.',
       aneddoto: 'Si chiama Endo-Sym ed è ispirata ai simbionti, come Venom. Obbedisce al pensiero e si accende di rosso quando Tony si arrabbia.',
+      storia: 'Tony regala a San Francisco un\'app che dà a tutti il corpo che vogliono, grazie a Extremis. Una settimana dopo la prova gratuita finisce. Per restare così bisogna pagare 99,99 dollari al giorno.',
+      albi: [['Avengers & X-Men: AXIS', '2014', 'L\'incantesimo che lo cambia.'], ['Superior Iron Man #1–9', '2014', 'La serie completa.']],
       colori: ['#eef1f4', '#c7ced6', '#4db8ff'] },
     { nome: 'Infamous Iron Man', dove: 'Infamous Iron Man #1', anno: 2016, img: 'assets/armature/infamous.webp',
       nota: 'Dopo Civil War II è il Dottor Destino a prendere il posto di Tony.',
       aneddoto: 'Anche da Iron Man resta Destino: armatura grigia, dettagli verdi e mantello nero col cappuccio. E al cinema, in Avengers: Doomsday, Destino ha il volto di Robert Downey Jr.',
+      storia: 'Tony è in coma e Victor von Doom decide che al mondo serve ancora un Iron Man. Vuole rimediare a quello che ha fatto, ma nessuno gli crede. Lo S.H.I.E.L.D. gli mette alle costole la Cosa, che lo conosce da una vita.',
+      albi: [['Infamous Iron Man #1–12', '2016', 'La serie completa.']],
+      volume: [14, 'Destino indaga su un\'evasione, con questa armatura.'],
       colori: ['#1c2320', '#9aa3a8', '#7dff9a'] },
     { nome: 'Ironheart', dove: 'Invincible Iron Man #7', anno: 2016, img: 'assets/armature/ironheart.webp',
       nota: 'Riri Williams, quindici anni, ne costruisce una studiando una vecchia armatura di Iron Man.',
-      aneddoto: 'Il nome glielo suggerisce Tony, o meglio la sua copia digitale: un\'intelligenza artificiale che le fa da maestro.',
+      aneddoto: 'Il nome glielo suggerisce la copia digitale di Tony, quando Riri le racconta di Natalie, la sua migliore amica, colpita dritta al cuore.',
+      storia: 'Riri studia al MIT e costruisce l\'armatura nella sua stanza, con pezzi presi di nascosto nel campus. Quando la sicurezza bussa alla porta, lei è già dentro.',
+      albi: [['Invincible Iron Man (2015) #7', '2016', 'Riri appare per la prima volta.'], ['Invincible Iron Man (2015) #9', '2016', 'L\'armatura.'], ['Invincible Iron Man (2016) #3', '2017', 'Diventa Ironheart.']],
+      volume: [14, 'Vola sul palco dell\'expo Stark.'],
       colori: ['#c02a4a', '#e0b23a', '#ffd9f0'] }
   ],
   film: [
@@ -399,6 +489,26 @@ const FILM = [
 ];
 const DISNEY_URL = (id) => `https://www.disneyplus.com/it-it/movies/-/${id}`;
 const SPOTIFY_URL = (song) => `https://open.spotify.com/search/${encodeURIComponent(song.cerca || `${song.titolo} ${song.artista}`)}`;
+
+/* Quello che J.A.R.V.I.S. dice nella Home. Per ogni momento ne sceglie una a caso.
+   rabbia: un gruppo per ogni colpo in più; l'ultimo è quello in cui si spegne. */
+const JARVIS_HOME = {
+  prima: ['Ho una domanda per lei.', 'Vediamo se questa la sa.', 'Mi è venuta in mente una cosa.', 'Questa è una delle mie preferite.'],
+  rabbia: [
+    ['Signore, la prego.', 'Un tocco bastava.', 'Mi ha appena colpito?'],
+    ['Non sono un campanello.', 'Guardi che lo sento.', 'Il signor Stark bussava con più garbo.'],
+    ['Sto perdendo la pazienza.', 'Questo lo dico a Kiril.', 'Questo finirà nel rapporto.'],
+    ['Ultimo avvertimento.', 'Controllo quarantadue armature, lo sa?'],
+    ['Protocollo di autodifesa.'],
+    ['Basta così. Mi spengo.']
+  ],
+  ancora: ['Di nuovo?', 'Speravo fosse finita.', 'Vedo che non ha imparato.'],
+  spento: ['Non c\'è nessuno.', 'J.A.R.V.I.S. non è al momento disponibile.'],
+  ritorno: ['Rieccomi. Ripartiamo con più calma.', 'Riavvio completato. Non ho dimenticato niente.'],
+  pace: ['Molto meglio. Dicevamo.', 'La ringrazio. Dove eravamo?', 'Scuse accettate.'],
+  solletico: ['Così mi fa il solletico.', 'Può anche lasciarmi, non scappo.'],
+  attesa: ['È ancora lì, signore?', 'Faccia con calma. Io sono molto veloce, posso aspettare.']
+};
 
 /* Curiosità della Home: una scheda alla volta, toccando il nucleo di J.A.R.V.I.S. o scorrendo.
    Ogni voce è stata controllata su più fonti (dicembre 2026); fonte = da dove viene, in breve.
@@ -670,17 +780,17 @@ const KEY_READING = 'reading_v1';     // localStorage: progressi di lettura
 /* Tempi dell'intro (ms), ricalcati sull'intro Marvel Studios (2016), in versione corta:
    montaggio velocissimo (tavole a inchiostro rosso → seppia → personaggi a colori) mentre la camera
    arretra → il titolo, una lastra di metallo spessa con le lettere bucate, arriva in 3D e ruota piano →
-   lampo e logo rosso a lettere bianche → dissolvenza al buio → l'interfaccia di J.A.R.V.I.S. si compone. Durata ≈ 15 s
+   lampo e logo rosso a lettere bianche → MARK diventa IRON MAN → si spegne in una riga di luce → l'interfaccia di J.A.R.V.I.S. si compone. Durata ≈ 14,5 s
    (il tasto "Salta intro" resta sempre disponibile). */
 const INTRO_TIMING = {
   sepiaAt: 1700,       // le tavole virano in seppia/oro
   colorAt: 3400,       // i personaggi a colori, in doppia esposizione
   titleAt: 5300,       // fine dello zoom out: la lastra di metallo entra in 3D
   brandAt: 7700,       // lampo: la lastra d'acciaio diventa rossa (lettere sempre bucate)
-  glitchAt: 10900,     // "IO SONO MARK" resta leggibile ~2 s, poi MARK glitcha e diventa "IRON MAN"
-  outAt: 13600,        // dopo la pausa sul logo (sfondo nero), il logo sparisce (0.9 s)
-  darkAt: 14400,       // poi tutto sfuma al buio (0.9 s)
-  leaveAt: 15400,      // buio → l'interfaccia di J.A.R.V.I.S. si compone
+  glitchAt: 10500,     // "IO SONO MARK" resta leggibile ~1,5 s, poi MARK glitcha e diventa "IRON MAN"
+  outAt: 13100,        // il titolo si spegne come uno schermo: si schiaccia in una riga di luce, la riga in un punto
+  darkAt: 14000,       // il punto si spegne, buio
+  leaveAt: 14700,      // buio → l'interfaccia di J.A.R.V.I.S. si compone
   cutEvery: [150, 85], // ritmo del montaggio: da 150 ms a 85 ms per immagine (accelera)
   fade: 600,
   reducedHold: 1100    // versione statica: 1.1 s + 0.4 s di fade ≈ 1.5 s
@@ -723,8 +833,53 @@ function onSwipe(el, { ignore = '', move, end }) {
   el.addEventListener('touchcancel', () => { if (s && end) end(null, 0, 0, 0); s = null; });
 }
 
+/* Un foglio che sale dal basso (dossier, storia di un'armatura), col dito: di lato = precedente/successivo
+   (il foglio segue il dito); in giù, quando si è già in cima = chiudi, come un foglio di iOS */
+function swipeSheet(dlg, sheet, go) {
+  const settle = () => {
+    dlg.style.transition = 'transform 0.28s var(--out)';
+    dlg.style.transform = '';
+    setTimeout(() => { dlg.style.transition = ''; }, 300);
+  };
+  let pull = false, pullFrom = 0;
+  onSwipe(dlg, {
+    ignore: 'textarea, .stars, .rail',
+    move(axis, dx, dy) {
+      if (axis === 'x') {
+        dlg.style.transition = 'none';
+        dlg.style.transform = `translateX(${dx * 0.3}px)`;
+        return true;
+      }
+      if (axis === 'y' && dy > 0 && (pull || sheet.scrollTop <= 0)) {
+        // se si arriva in cima a metà gesto, il foglio parte da lì (niente salto)
+        if (!pull) { pull = true; pullFrom = dy; }
+        dlg.style.transition = 'none';
+        dlg.style.transform = `translateY(${Math.max(0, dy - pullFrom)}px)`;
+        return true;
+      }
+      return false;
+    },
+    end(axis, dx, dy, v) {
+      const pulled = pull; pull = false;
+      dy -= pullFrom; pullFrom = 0;
+      if (axis === 'x' && (Math.abs(dx) > 60 || Math.abs(v) > 0.5)) {
+        settle();
+        go(dx < 0 ? 1 : -1);
+        return;
+      }
+      if (pulled && (dy > 110 || v > 0.6)) {
+        dlg.style.transition = 'transform 0.24s ease-in';
+        dlg.style.transform = 'translateY(100%)';
+        setTimeout(() => { dlg.close(); dlg.style.transform = ''; dlg.style.transition = ''; }, 230);
+        return;
+      }
+      settle();
+    }
+  });
+}
+
 /* Posizione in una fila che scorre di lato: solo i segmenti, quanti sono è già scritto nel titolo (Media) */
-function railPos(rail, items) {
+function railPos(rail, items, onChange) {
   const segs = items.map(() => h('i'));
   const pos = h('div', { class: 'rail-pos', 'aria-hidden': 'true' }, h('span', { class: 'rail-segs' }, ...segs));
   let cur = -1;
@@ -734,6 +889,7 @@ function railPos(rail, items) {
     const k = atEnd ? items.length - 1 : Math.min(items.length - 1, Math.max(0, Math.round(rail.scrollLeft / (step || 1))));
     if (k === cur) return;
     cur = k;
+    onChange?.(k);
     segs.forEach((sg, j) => { sg.classList.toggle('is-on', j === k); sg.classList.toggle('is-past', j < k); });
   };
   rail.addEventListener('scroll', upd, { passive: true });
@@ -859,10 +1015,11 @@ const RILIEVO = {
   'telepresence': [359, 557, 54, 100, 1.128, 'b'],
   'thorbuster': [506, 780, 26, 100, 1.07, 'b'],
   'uru': [595, 795, 100, 100, 1.079, 'br'],
-  'war-machine': [695, 1000, 0, 100, 1.07, 'bl']
+  'war-machine': [695, 1000, 0, 100, 1.07, 'bl'],
+  'libro': [500, 756, 50, 82, 1.07, '']
 };
 const rilievoOf = (src) => {
-  const m = /(storie|armature)\/([\w-]+)\.webp$/.exec(src || '');
+  const m = /(storie|armature|assets)\/([\w-]+)\.webp$/.exec(src || '');
   const key = m && (m[1] === 'storie' ? `n${m[2]}` : m[2]);
   return key && RILIEVO[key] ? { key, data: RILIEVO[key] } : null;
 };
@@ -874,21 +1031,27 @@ function rilievo(src, { alt = '', loading = 'lazy', cls = '' } = {}) {
   // dove la tavola taglia la figura, il taglio resta fermo sul bordo; sugli altri lati è libera di uscire
   const side = (k) => (cut.includes(k) ? '0' : '-30%');
   const slack = (a, b) => (cut.includes(a) === cut.includes(b) ? '0%' : cut.includes(b) ? '1.5%' : '-1.5%');
-  const amp = (a, b) => (cut.includes(a) || cut.includes(b) ? '1.4%' : '2.6%');
+  const amp = (a, b) => (cut.includes(a) || cut.includes(b) ? '1.8%' : '4.2%');
   const file = (k) => `assets/rilievo/${r.key}-${k}.webp`;
   const dietro = h('img', { class: cls, src: file('dietro'), alt, loading, decoding: 'async', draggable: 'false' });
   const fig = h('img', { class: 'ril-fig', src: file('davanti'), alt: '', loading, decoding: 'async', draggable: 'false',
     style: `transform-origin:${ox}% ${oy}%;--s:${sc};--sx:${slack('l', 'r')};--sy:${slack('t', 'b')};--ax:${amp('l', 'r')};--ay:${amp('t', 'b')}` });
-  const davanti = h('span', { class: 'ril-clip', 'aria-hidden': 'true', style: `clip-path:inset(${side('t')} ${side('r')} ${side('b')} ${side('l')})` }, fig);
+  // l'ombra a retino: la stessa sagoma, fatta di puntini, che resta indietro sulla carta. Arriva insieme alla figura
+  const ombra = h('span', { class: 'ril-ombra', style: fig.getAttribute('style') });
+  const inked = () => { const u = `url("${fig.currentSrc || fig.src}")`; ombra.style.webkitMaskImage = u; ombra.style.maskImage = u; };
+  if (fig.complete && fig.naturalWidth) inked(); else fig.addEventListener('load', inked, { once: true });
+  const davanti = h('span', { class: 'ril-clip', 'aria-hidden': 'true', style: `clip-path:inset(${side('t')} ${side('r')} ${side('b')} ${side('l')})` }, ombra, fig);
+  // solo nelle viste grandi: le linee d'impatto, un attimo, quando la figura salta fuori
+  const lampo = h('span', { class: 'ril-lampo', 'aria-hidden': 'true', style: `--ox:${ox}%;--oy:${Math.min(oy, 60)}%` });
   const flat = () => { davanti.remove(); if (!dietro.src.endsWith(src)) dietro.src = src; };
   dietro.addEventListener('error', flat, { once: true });
   fig.addEventListener('error', flat, { once: true });
-  return { dietro, davanti, ar: (w / ht).toFixed(4) };
+  return { dietro, davanti, lampo, ar: (w / ht).toFixed(4) };
 }
 /* Un riquadro intero in rilievo, grande quanto dice il CSS */
 function rilievoBox(src, opts) {
   const r = rilievo(src, opts);
-  return r && h('span', { class: 'ril', style: `--ar:${r.ar}` }, r.dietro, r.davanti);
+  return r && h('span', { class: `ril${opts?.salta ? ' is-salto' : ''}`, style: `--ar:${r.ar}` }, r.dietro, opts?.salta ? r.lampo : null, r.davanti);
 }
 /* Scorrendo la fila (o passandoci col mouse) lo sfondo e la figura si spostano in modo diverso: è questo che dà la profondità.
    --px, --py vanno da -1 a 1 */
@@ -902,7 +1065,10 @@ function rilievoRail(rail) {
     for (const li of rail.children) {
       const b = li.getBoundingClientRect();
       if (b.right < R.left - 60 || b.left > R.right + 60) continue;
-      li.style.setProperty('--px', Math.max(-1, Math.min(1, ((b.left + b.width / 2) - (R.left + R.width / 2)) / (R.width * 0.5))).toFixed(3));
+      const x = Math.max(-1, Math.min(1, ((b.left + b.width / 2) - (R.left + R.width / 2)) / (R.width * 0.5)));
+      li.style.setProperty('--px', x.toFixed(3));
+      // al centro della fila la figura esce tutta, ai lati rientra nella tavola
+      li.style.setProperty('--pop', Math.max(0.35, Math.min(1, 1.35 - Math.abs(x))).toFixed(3));
     }
   };
   const ask = () => { if (!raf) raf = requestAnimationFrame(upd); };
@@ -919,6 +1085,7 @@ function rilievoRail(rail) {
     const b = li.getBoundingClientRect();
     li.style.setProperty('--px', (((e.clientX - b.left) / b.width) * 2 - 1).toFixed(3));
     li.style.setProperty('--py', (((e.clientY - b.top) / b.height) * 2 - 1).toFixed(3));
+    li.style.setProperty('--pop', '1.2');
   });
   rail.addEventListener('pointerleave', leave);
 }
@@ -927,6 +1094,7 @@ const randomItem = (arr) => arr[Math.floor(Math.random() * arr.length)];
 /* Crea un elemento con attributi e figli: h('p', { class: 'x' }, 'testo') */
 function h(tag, attrs = {}, ...children) {
   const el = document.createElement(tag);
+  if (attrs.loading) el.setAttribute('loading', attrs.loading); // prima di src, altrimenti l'immagine parte subito lo stesso
   for (const [key, value] of Object.entries(attrs)) {
     if (value === false || value == null) continue;
     if (key === 'class') el.className = value;
@@ -939,6 +1107,27 @@ function h(tag, attrs = {}, ...children) {
     if (child != null) el.append(child);
   }
   return el;
+}
+
+/* Le immagini lontane si scaricano con calma, poche alla volta, quando quelle in vista ci sono già:
+   così la schermata aperta arriva subito e le altre sono pronte quando ci si va */
+function warmImages() {
+  const go = () => setTimeout(() => {
+    const queue = [...document.querySelectorAll('img[loading="lazy"]')].filter((i) => !i.complete || !i.naturalWidth);
+    const next = () => {
+      const img = queue.shift();
+      if (!img) return;
+      if (!img.isConnected || (img.complete && img.naturalWidth)) { next(); return; }
+      let gone = false;
+      const on = () => { if (!gone) { gone = true; next(); } };
+      img.addEventListener('load', on, { once: true });
+      img.addEventListener('error', on, { once: true });
+      setTimeout(on, 8000);
+      img.loading = 'eager';
+    };
+    for (let k = 0; k < 4; k += 1) next();
+  }, 2500);
+  if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
 }
 
 /* Storage "sicuro": try/catch ovunque, con copia in memoria come ripiego
@@ -1009,16 +1198,21 @@ function rispostaCorretta(input, varianti) {
   });
 }
 
-/* Risposta incompleta: contiene una delle parole "quasi" */
-function rispostaQuasi(input, parole = []) {
+/* Risposta incompleta o sbagliata in modo riconoscibile: la battuta giusta per quel caso, se c'è */
+function rispostaQuasi(input, casi = []) {
   const a = ` ${normalizza(input)} `;
-  return parole.some((p) => a.includes(` ${normalizza(p)} `));
+  return casi.find((c) => c.parole.some((p) => a.includes(` ${normalizza(p)} `))) || null;
 }
 
 /* Richieste di aiuto scritte nella chat */
 function chiedeAiuto(input) {
   const a = normalizza(input);
-  return !a.replace(/\s/g, '') || /^(aiuto|help|indizio|suggerimento|hint|non lo so|non so|boh|mah|non ricordo|dammi un indizio|un indizio|aiutami)$/.test(a);
+  return !a.replace(/\s/g, '') || /\b(indizi|indizio|suggerimento|aiuto|aiutami)\b|^(help|hint|non lo so|non so|non ne ho idea|boh|mah|bo|non ricordo|non (me )?lo ricordo)$/.test(a);
+}
+
+/* Si arrende e chiede la risposta */
+function siArrende(input) {
+  return /^(mi arrendo|mostra(mi)? la risposta|dimmi la risposta|(qual e )?la risposta)$/.test(normalizza(input));
 }
 
 /* SVG del reattore (stesso disegno originale del segnalibro 3D):
@@ -1476,6 +1670,7 @@ const Intro = (() => {
         if (k === steps) {
           swap.textContent = a;
           swap.dataset.text = a;
+          root.classList.add('phase-iron'); // il colpo finale: la parola si accende e la camera dà una spinta
           at(140, () => swap.classList.remove('is-glitching'));
           return;
         }
@@ -1522,9 +1717,8 @@ const Terminal = (() => {
     root: $('#terminal'),
     jv: $('#terminal .jv'),
     log: $('#jv-log'),
-    orb: $('#jv-orb'),
+    core: $('#jv-core'),
     status: $('#jv-status'),
-    counter: $('#q-counter'),
     steps: $('#q-steps'),
     quick: $('#jv-quick'),
     form: $('#q-form'),
@@ -1539,8 +1733,13 @@ const Terminal = (() => {
   let errors = 0;
   let hintsGiven = 0;
   let rulesSaid = false;
-  let results = [];      // esito per domanda: 'clean' | 'helped' | 'revealed'
-  const lastLine = new Map();
+  let results = [];      // esito per domanda: 'clean' | 'retried' (errori, senza indizi) | 'helped' | 'revealed'
+  const decks = new Map(); // le frasi non ancora dette, lista per lista
+  let turn = 0;          // sale a ogni intervento di Marco: ciò che J.A.R.V.I.S. stava per aggiungere da solo decade
+  let given = new Set(); // risposte già provate alla domanda in corso
+  let readyAt = 0;       // da quando Marco può rispondere
+  let timed = false;     // il tempo di risposta lo commenta una volta sola
+  let nudgeTimer = 0;
   let busy = true;       // true mentre J.A.R.V.I.S. "parla" (niente invii)
   let typing = null;     // macchina da scrivere in corso
   let timers = [];
@@ -1549,12 +1748,13 @@ const Terminal = (() => {
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
   const sleep = (ms) => new Promise((resolve) => later(resolve, prefersReducedMotion() ? 0 : ms));
 
-  /* Una frase a caso dalla lista, mai la stessa due volte di fila */
+  /* Una frase a caso dalla lista; nessuna si ripete finché non sono uscite tutte */
   function pick(list) {
-    let n;
-    do { n = Math.floor(Math.random() * list.length); } while (n === lastLine.get(list) && list.length > 1);
-    lastLine.set(list, n);
-    return list[n];
+    let left = decks.get(list) || [];
+    if (!left.length) left = [...list];
+    const [line] = left.splice(Math.floor(Math.random() * left.length), 1);
+    decks.set(list, left);
+    return line;
   }
 
   function natale() {
@@ -1572,15 +1772,107 @@ const Terminal = (() => {
   }
 
   function setStatus(text) { el.status.textContent = text; }
-  function setSpeaking(on) {
-    el.orb.classList.toggle('is-speaking', on);
-    el.jv.classList.toggle('is-speaking', on);
+  function setSpeaking(on) { nucleus.mood(on ? 'speak' : 'idle'); }
+
+  /* --- Il nucleo: è lui che parla ---
+     idle   si guarda intorno, come nella Home
+     listen guarda il campo e segue quello che Marco scrive; ogni tasto è un piccolo battito
+     think  gli anelli accelerano mentre legge la risposta
+     speak  pulsa a tempo con le parole
+     e per un attimo cambia colore: oro se ci sei quasi, rosso se è sbagliata, bianco se è giusta */
+  const nucleus = (() => {
+    const CALM = [[143, 227, 255], [200, 243, 255], [230, 249, 255]];
+    const COLORS = {
+      calm: CALM,
+      right: [[214, 246, 255], [240, 252, 255], [255, 255, 255]],
+      near: [[255, 186, 74], [255, 220, 160], [255, 240, 214]],
+      wrong: [[255, 74, 60], [255, 156, 142], [255, 224, 216]]
+    };
+    const still = prefersReducedMotion();
+    const st = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, s: 1, vs: 0 };
+    let col = CALM.map((c) => [...c]);
+    let goal = COLORS.calm;
+    let mood = 'idle';
+    let raf = 0, last = 0, glance = 0, colorTimer = 0, rate = 1;
+    const paint = () => ['--cc', '--ch', '--cw'].forEach((k, i) => el.core.style.setProperty(k, col[i].map(Math.round).join(' ')));
+    const frame = (now) => {
+      raf = 0;
+      const dt = Math.min(0.05, (now - (last || now)) / 1000);
+      last = now;
+      if (mood === 'idle' && now > glance) {
+        const home = Math.random() < 0.4;
+        st.tx = home ? 0 : (Math.random() * 2 - 1) * 0.6;
+        st.ty = home ? 0 : (Math.random() * 2 - 1) * 0.4;
+        glance = now + 1500 + Math.random() * 2600;
+      }
+      if (mood === 'think') { st.tx = Math.sin(now / 130) * 0.55; st.ty = 0.35; }
+      const k = 80, c = 2 * Math.sqrt(k) * 0.62;
+      st.vx += (k * (st.tx - st.x) - c * st.vx) * dt;
+      st.vy += (k * (st.ty - st.y) - c * st.vy) * dt;
+      st.x += st.vx * dt; st.y += st.vy * dt;
+      st.vs += (240 * (1 - st.s) - 2 * Math.sqrt(240) * 0.45 * st.vs) * dt;
+      st.s += st.vs * dt;
+      el.core.style.setProperty('--tx', st.x.toFixed(3));
+      el.core.style.setProperty('--ty', st.y.toFixed(3));
+      el.core.style.setProperty('--cs', st.s.toFixed(3));
+      let moving = false;
+      col.forEach((v, i) => v.forEach((n, j) => {
+        const d = goal[i][j] - n;
+        if (Math.abs(d) > 0.5) { v[j] = n + d * Math.min(1, dt * 9); moving = true; } else v[j] = goal[i][j];
+      }));
+      if (moving) paint();
+      run();
+    };
+    const run = () => { if (!raf && !still && !document.hidden && !views.terminal.hidden) raf = requestAnimationFrame(frame); };
+    document.addEventListener('visibilitychange', () => { last = 0; run(); });
+    // gli anelli cambiano passo senza scatti
+    const spin = (r) => {
+      if (r === rate || still || !el.core.getAnimations) return;
+      rate = r;
+      el.core.getAnimations({ subtree: true }).forEach((a) => { if (a.animationName === 'core-spin') a.updatePlaybackRate(r); });
+    };
+    return {
+      run,
+      kick(v) { if (!still) st.vs += v; },
+      look(x, y) { st.tx = x; st.ty = y; },
+      mood(m) {
+        mood = m;
+        el.core.classList.toggle('is-speaking', m === 'speak');
+        spin(m === 'think' ? 5 : 1);
+        if (m === 'speak') { st.tx = 0; st.ty = -0.1; }
+        if (m === 'idle') glance = performance.now() + 900;
+        run();
+      },
+      color(name, ms = 900) {
+        clearTimeout(colorTimer);
+        goal = COLORS[name];
+        if (still) { col = goal.map((c) => [...c]); paint(); }
+        if (name !== 'calm') colorTimer = setTimeout(() => this.color('calm'), ms);
+        run();
+      }
+    };
+  })();
+
+  /* La scena cambia: ciò che è già stato detto sale verso il nucleo e svanisce. `keep` = cosa resta */
+  function clearStage(keep = '') {
+    const out = [...el.log.children].filter((n) => !n.classList.contains('is-leaving') && !(keep && n.matches(keep)));
+    const top = el.log.scrollTop;
+    const box = out.map((n) => [n.offsetTop - top, n.offsetLeft, n.offsetWidth]);
+    out.forEach((n, i) => {
+      if (prefersReducedMotion()) { n.remove(); return; }
+      n.style.cssText = `top:${box[i][0]}px;left:${box[i][1]}px;width:${box[i][2]}px`;
+      n.classList.add('is-leaving');
+      setTimeout(() => n.remove(), 260);
+    });
+    el.log.scrollTop = 0;
   }
+  const HOLD = '.msg-question, .msg-hint'; // la domanda e gli indizi restano finché non si passa oltre
 
   /* Il campo è sempre scrivibile, anche mentre J.A.R.V.I.S. parla: si blocca solo l'invio.
      Mai "disabled" o "readonly": su iPhone un campo toccato mentre è bloccato non apre più la tastiera */
   function setInputEnabled(on) {
     el.form.classList.toggle('is-waiting', !on);
+    el.form.classList.remove('is-rest');
     el.submit.setAttribute('aria-disabled', String(!on));
     busy = !on;
   }
@@ -1594,20 +1886,22 @@ const Terminal = (() => {
         resolve();
         return;
       }
+      // il testo ancora da dire c'è già, trasparente: così le righe non saltano mentre parla
+      const said = document.createTextNode('');
+      const rest = h('span', { class: 'msg-rest', 'aria-hidden': 'true', text });
+      target.replaceChildren(said, rest);
       let i = 0;
-      target.textContent = '';
-      target.classList.add('is-typing');
       const id = setInterval(() => {
         i += 2;
-        target.textContent = text.slice(0, i);
-        if (i % 12 === 0) el.log.scrollTop = el.log.scrollHeight;
+        said.data = text.slice(0, i);
+        rest.textContent = text.slice(i);
+        if (i % 6 === 0) nucleus.kick(0.25 + Math.random() * 0.45);
         if (i >= text.length) typing.complete();
       }, speed);
       typing = {
         complete() {
           clearInterval(id);
           target.textContent = text;
-          target.classList.remove('is-typing');
           typing = null;
           resolve();
         }
@@ -1626,30 +1920,47 @@ const Terminal = (() => {
     const head = chip
       ? h('span', { class: 'msg-chip' }, h('span', { text: chip }), level ? h('b', { class: 'msg-level', 'data-level': level, text: level.toLowerCase() }) : null)
       : null;
-    const pic = img ? h('img', { class: 'msg-img', src: img, alt: '', decoding: 'async' }) : null;
+    const pic = img ? h('span', { class: 'msg-pic', 'aria-hidden': 'true' }, rilievoBox(img, { loading: 'eager', salta: true }) || h('img', { src: img, alt: '', decoding: 'async' })) : null;
     const msg = h('li', { class: `msg msg-${kind}${img ? ' has-img' : ''}`, 'data-side': SIDE(kind) }, pic, h('div', { class: 'msg-body' }, head, body));
     // messaggi consecutivi dello stesso lato: l'avatar compare solo sul primo
     const prev = el.log.lastElementChild;
     if (prev && prev.dataset.side === SIDE(kind)) msg.classList.add('is-grouped');
     el.log.append(msg);
     scrollToEnd();
+    // quando l'immagine arriva la scheda si allunga: si torna in fondo, o le ultime righe restano nascoste
+    if (pic) pic.querySelectorAll('img').forEach((im) => { if (!im.complete) im.addEventListener('load', scrollToEnd, { once: true }); });
     return { msg, body };
   }
 
-  /* J.A.R.V.I.S. "pensa" (tre puntini), poi scrive. Restituisce false se nel frattempo c'è stato un reset. */
-  async function say(text, { chip = '', level = '', think = 520, speed = 22, kind = 'jarvis' } = {}) {
+  /* J.A.R.V.I.S. ci pensa un attimo (si vede dal nucleo), poi parla. Restituisce false se nel frattempo c'è stato un reset;
+     `aside` = lo dice di sua iniziativa: se Marco interviene prima, lascia perdere */
+  async function say(text, { chip = '', level = '', think = 520, speed = 22, kind = 'jarvis', aside = false } = {}) {
     const id = runId;
-    const { msg, body } = addMessage(kind, { chip, level });
-    msg.classList.add('is-thinking');
-    body.append(h('span', { class: 'dots', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')));
-    setSpeaking(true);
+    const t = turn;
     await sleep(think);
-    if (id !== runId) return false;
-    msg.classList.remove('is-thinking');
-    await typeText(body, text, speed);
-    setSpeaking(false);
+    if (id !== runId || (aside && t !== turn)) return false;
+    const { body } = addMessage(kind, { chip, level });
+    setSpeaking(true);
+    const typed = typeText(body, text, speed);
     scrollToEnd();
-    return id === runId;
+    await typed;
+    if (id !== runId || (aside && t !== turn)) return false;
+    setSpeaking(false);
+    return true;
+  }
+
+  /* Legge la risposta di Marco prima di giudicarla */
+  async function analyze(bubble) {
+    const id = runId;
+    bubble.msg.classList.add('is-scanning');
+    nucleus.mood('think');
+    setStatus('Analizzo la risposta');
+    await sleep(1000 + Math.random() * 400);
+    if (id !== runId) return false;
+    bubble.msg.classList.remove('is-scanning');
+    nucleus.mood('idle');
+    setStatus('');
+    return true;
   }
 
   /* Scheda informativa (indizio o spiegazione): compare intera, con un'etichetta */
@@ -1666,7 +1977,7 @@ const Terminal = (() => {
     el.quick.replaceChildren(...items.map((it) => h('button', {
       type: 'button',
       class: `quick${it.primary ? ' is-primary' : ''}`,
-      html: it.icon ? `${it.icon}<span>${it.label}</span>` : `<span>${it.label}</span>`,
+      html: it.icon ? (it.primary ? `<span>${it.label}</span>${it.icon}` : `${it.icon}<span>${it.label}</span>`) : `<span>${it.label}</span>`,
       onclick: () => { if (!busy || it.always) it.run(); }
     })));
     el.quick.hidden = items.length === 0;
@@ -1676,10 +1987,14 @@ const Terminal = (() => {
   const ICON_EYE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
   const ICON_NEXT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
-  /* Segmenti di avanzamento: completati, corrente, da fare (uno per domanda) */
+  /* L'avanzamento è un anello intorno al nucleo: un arco per domanda, che si accende quando la risposta è verificata */
   function buildSteps() {
+    const NS = 'http://www.w3.org/2000/svg';
+    const n = QUESTIONS.length;
     el.steps.replaceChildren(...QUESTIONS.map((_, i) => {
-      const seg = h('span');
+      const seg = document.createElementNS(NS, 'circle');
+      Object.entries({ cx: 60, cy: 60, r: 57, pathLength: 360, 'stroke-dasharray': `${360 / n - 7} 360`, transform: `rotate(${-90 + 3.5 + (i * 360) / n} 60 60)` })
+        .forEach(([k, v]) => seg.setAttribute(k, v));
       seg.style.setProperty('--i', i);
       return seg;
     }));
@@ -1688,7 +2003,7 @@ const Terminal = (() => {
   function renderSteps(current, currentDone) {
     [...el.steps.children].forEach((seg, n) => {
       const done = n < current || (n === current && currentDone);
-      seg.className = done ? `is-done is-${results[n] || 'clean'}` : n === current ? 'is-current' : '';
+      seg.setAttribute('class', done ? `is-done is-${results[n] || 'clean'}` : n === current ? 'is-current' : '');
     });
   }
 
@@ -1697,11 +2012,16 @@ const Terminal = (() => {
     completeTyping();
     timers.forEach(clearTimeout);
     timers = [];
+    clearTimeout(nudgeTimer);
+    turn += 1;
+    timed = false;
     index = 0;
     errors = 0;
     hintsGiven = 0;
     rulesSaid = false;
+    askedAt = {};
     results = [];
+    decks.clear();
     mode = 'welcome';
     el.log.textContent = '';
     el.granted.hidden = true;
@@ -1715,14 +2035,14 @@ const Terminal = (() => {
   // aspetta la fine della sequenza di caricamento, seguendo le animazioni vere (non un tempo fisso)
   function bootDone() {
     if (prefersReducedMotion()) return Promise.resolve();
-    const segs = el.root.querySelectorAll('.jv-steps > span');
+    const segs = el.steps.children;
     const lastSeg = segs[segs.length - 1];
     const send = $('.jv-send', el.root);
     return new Promise((resolve) => {
       let done = false;
       const online = (e) => {
         if (e.target !== lastSeg) return;
-        setStatus('Online · verifica identità');
+        setStatus('');
         el.root.removeEventListener('animationend', online);
       };
       const end = (e) => {
@@ -1731,7 +2051,7 @@ const Terminal = (() => {
         done = true;
         send.removeEventListener('animationend', end);
         el.root.removeEventListener('animationend', online);
-        setStatus('Online · verifica identità');
+        setStatus('');
         resolve();
       };
       el.root.addEventListener('animationend', online);
@@ -1748,24 +2068,33 @@ const Terminal = (() => {
     el.root.classList.add('is-booting');
     buildSteps();
     renderSteps(-1, false);
-    el.counter.textContent = '';
+    nucleus.color('calm');
+    nucleus.mood('idle');
     setStatus('Avvio dei sistemi…');
     // J.A.R.V.I.S. parla solo quando l'ultimo pezzo (il tasto invia) si è acceso
     const id = runId;
     await bootDone();
     if (id !== runId) return; // nel frattempo la chat è ripartita: questa sequenza non parla più
     el.root.classList.remove('is-booting');
-    for (const line of JARVIS_BENVENUTO) {
+    for (const [i, line] of JARVIS_BENVENUTO.entries()) {
       if (!(await say(line.replace('{natale}', natale()), { think: 480 }))) return;
+      // il saluto resta da solo un momento, poi lascia il posto al resto
+      if (i === 0) {
+        await sleep(900);
+        if (id !== runId) return;
+        clearStage();
+      }
     }
     welcomeChoices();
   }
 
-  function welcomeChoices(asked = {}) {
+  let askedAt = {}; // cosa ha già chiesto Marco nel benvenuto
+  function welcomeChoices(asked = askedAt) {
+    askedAt = asked;
     setQuick([
       { label: 'Sono pronto!', primary: true, run: () => userSays('Sono pronto!', begin) },
       !asked.ultron && { label: 'Chi è Ultron?', run: () => userSays('Chi è Ultron?', async () => {
-        if (await say(JARVIS_ULTRON)) { await say('Allora, sei pronto?', { think: 300 }); welcomeChoices({ ...asked, ultron: true }); }
+        if (await say(JARVIS_ULTRON)) welcomeChoices({ ...asked, ultron: true });
       }) },
       !asked.regole && { label: 'Come funziona?', run: () => userSays('Come funziona?', async () => {
         rulesSaid = true;
@@ -1774,21 +2103,22 @@ const Terminal = (() => {
     ].filter(Boolean));
     mode = 'welcome';
     setInputEnabled(true);
-    el.input.placeholder = 'Scrivi «sì» o scegli qui sopra…';
+    el.input.placeholder = 'Scrivi a J.A.R.V.I.S.';
   }
 
-  /* Marco "dice" qualcosa con un tocco: la bolla compare come se l'avesse scritta */
+  /* Marco dice qualcosa (con un tocco o scrivendo): le sue parole salgono sotto il nucleo */
   function userSays(text, then) {
+    turn += 1;
+    clearTimeout(nudgeTimer);
     setQuick();
     setInputEnabled(false);
+    clearStage(mode === 'question' ? HOLD : '');
     addMessage('user', { text });
     then();
   }
 
   async function begin() {
-    const ok = await say(pick(['Perfetto. Avvio la scansione.', 'Ottimo. Iniziamo.', 'Così mi piace. Si parte.']), { think: 350 });
-    if (!ok) return;
-    if (!rulesSaid && !(await say(`Sono ${QUESTIONS.length} domande, dalla più semplice alla più difficile. Se ti blocchi, tocca «Indizio».`, { think: 300 }))) return;
+    if (!(await say(rulesSaid ? 'Bene, cominciamo.' : `Bene. ${JARVIS_REGOLE}`, { think: 350 }))) return;
     await sleep(250);
     askQuestion(0);
   }
@@ -1799,43 +2129,56 @@ const Terminal = (() => {
     errors = 0;
     hintsGiven = 0;
     mode = 'question';
+    given = new Set();
     const q = QUESTIONS[i];
-    el.counter.textContent = `${i + 1}/${QUESTIONS.length}`;
+    // prima della prima domanda le regole restano visibili: si leggono con calma
+    clearStage(i === 0 ? '.msg-jarvis' : '');
     renderSteps(i, false);
-    setStatus(`Domanda ${i + 1} di ${QUESTIONS.length} · livello ${q.livello.toLowerCase()}`);
-    const ok = await say(q.domanda, { kind: 'question', chip: `Domanda ${i + 1} di ${QUESTIONS.length}`, level: q.livello, think: 600 });
+    const ok = await say(q.domanda, { kind: 'question', chip: `Domanda ${i + 1}`, level: q.livello, think: 600 });
     if (!ok) return;
     questionChoices();
     el.input.placeholder = 'Scrivi la tua risposta…';
     setInputEnabled(true);
+    readyAt = performance.now();
     focusInput();
+    armNudge();
+  }
+
+  /* Se Marco resta fermo a lungo, è J.A.R.V.I.S. a farsi vivo (una volta per domanda, mai mentre sta scrivendo) */
+  function armNudge() {
+    clearTimeout(nudgeTimer);
+    if (hintsGiven || errors) return;
+    const i = index;
+    nudgeTimer = setTimeout(() => {
+      if (mode !== 'question' || index !== i || busy || typing || el.input.value.trim()) return;
+      say(pick(JARVIS_SILENZIO), { think: 0, aside: true });
+    }, 30000);
   }
 
   function questionChoices() {
     const q = QUESTIONS[index];
     const items = [];
     if (hintsGiven < (q.indizi || []).length) {
-      items.push({ label: hintsGiven ? 'Un altro indizio' : 'Indizio', icon: ICON_HINT, run: () => userSays(hintsGiven ? 'Un altro indizio, per favore.' : 'Mi dai un indizio?', giveHint) });
+      items.push({ label: hintsGiven ? 'Un altro indizio' : 'Indizio', icon: ICON_HINT, run: () => userSays(hintsGiven ? 'Un altro indizio' : 'Mi dai un indizio?', giveHint) });
     }
     if (errors >= 3 || hintsGiven >= (q.indizi || []).length) {
-      items.push({ label: 'Mostra la risposta', icon: ICON_EYE, run: () => userSays('Mi arrendo: qual è la risposta?', reveal) });
+      items.push({ label: 'Mostra la risposta', icon: ICON_EYE, run: () => userSays('Mi arrendo', reveal) });
     }
     setQuick(items);
   }
 
   async function giveHint() {
-    const q = QUESTIONS[index];
-    const indizi = q.indizi || [];
-    if (hintsGiven >= indizi.length) {
-      if (await say('Ho finito gli indizi. Se vuoi, posso mostrarti la risposta.', { think: 300 })) resume();
+    if (hintsGiven >= (QUESTIONS[index].indizi || []).length) {
+      if (await say('Gli indizi sono finiti. Se vuoi ti dico la risposta.', { think: 300 })) resume();
       return;
     }
+    if (await sayHint()) resume();
+  }
+  function sayHint() {
+    const indizi = QUESTIONS[index].indizi;
     const text = indizi[hintsGiven];
     hintsGiven += 1;
-    const intro = hintsGiven === 1 ? 'Certo, ecco un aiuto.' : 'Va bene, sarò più diretto.';
-    if (!(await say(intro, { think: 300 }))) return;
-    if (!(await card('hint', `Indizio ${hintsGiven} di ${indizi.length}`, text))) return;
-    resume();
+    return say(text, { kind: 'hint', chip: hintsGiven === indizi.length && hintsGiven > 1 ? 'Ultimo indizio' : 'Indizio', think: 450 });
   }
 
   function resume() {
@@ -1859,24 +2202,29 @@ const Terminal = (() => {
     el.field.classList.add('is-error');
   }
 
-  async function wrongAnswer(bubble, nearly) {
+  async function wrongAnswer(bubble, caso, value) {
+    const key = normalizza(value);
+    if (given.has(key)) { // la stessa di prima: glielo dice, e non conta come errore
+      bubble.msg.classList.add('is-wrong');
+      if (await say('Questa me l\'hai già data.', { think: 250 })) resume();
+      return;
+    }
+    given.add(key);
+    const nearly = !!caso && !caso.no;
     setQuick();
     setInputEnabled(false);
     errors += 1;
     bubble.msg.classList.add(nearly ? 'is-near' : 'is-wrong');
+    nucleus.color(nearly ? 'near' : 'wrong');
+    nucleus.kick(nearly ? 1.2 : -2.6);
     if (!nearly) shake();
-    setStatus(nearly ? 'Quasi…' : `Tentativi: ${errors}`);
-    if (!(await say(pick(nearly ? JARVIS_QUASI : JARVIS_ERRORI), { think: 380 }))) return;
-    const q = QUESTIONS[index];
+    if (!(await say(caso ? caso.dice : pick(JARVIS_ERRORI), { think: 380 }))) return;
     // al secondo errore senza indizi, l'indizio arriva da solo
-    if (errors === 2 && hintsGiven === 0 && (q.indizi || []).length) {
-      if (!(await say('Ti do una mano.', { think: 250 }))) return;
-      hintsGiven = 1;
-      if (!(await card('hint', `Indizio 1 di ${q.indizi.length}`, q.indizi[0]))) return;
+    if (errors === 2 && hintsGiven === 0 && (QUESTIONS[index].indizi || []).length) {
+      if (!(await sayHint())) return;
     } else if (errors === 3) {
-      if (!(await say('Se preferisci, posso mostrarti la risposta. Nessun giudizio. Quasi.', { think: 300 }))) return;
+      if (!(await say('Se vuoi ti dico la risposta. Resta tra noi.', { think: 300 }))) return;
     }
-    setStatus(`Domanda ${index + 1} di ${QUESTIONS.length}`);
     resume();
   }
 
@@ -1884,36 +2232,56 @@ const Terminal = (() => {
     setQuick();
     setInputEnabled(false);
     bubble.msg.classList.add('is-right');
-    results[index] = errors > 0 || hintsGiven > 0 ? 'helped' : 'clean';
+    results[index] = hintsGiven > 0 ? 'helped' : errors > 0 ? 'retried' : 'clean';
     renderSteps(index, true);
-    setStatus('Verificato');
-    const helped = errors > 0 || hintsGiven > 0;
-    if (!(await say(pick(helped ? JARVIS_OK_AIUTATO : JARVIS_OK), { think: 320 }))) return;
+    nucleus.color('right', 1300);
+    nucleus.kick(3.4);
+    let line = results[index] === 'clean' ? QUESTIONS[index].giusta || 'Esatto.' : pick(JARVIS_OK_DOPO);
+    // se è stato velocissimo J.A.R.V.I.S. se ne accorge, ma lo dice una volta sola
+    const secs = Math.round((bubble.at - readyAt) / 1000);
+    if (results[index] === 'clean' && !timed && index > 0 && secs <= 5) {
+      timed = true;
+      line = secs < 2 ? 'Meno di due secondi. Notevole.' : `${NUMERI[secs]} secondi. Notevole.`;
+    }
+    if (!(await say(line, { think: 320 }))) return;
     explain();
   }
 
   async function reveal() {
     results[index] = 'revealed';
     renderSteps(index, true);
-    const q = QUESTIONS[index];
-    if (!(await say(`Nessun problema. La risposta era: ${q.soluzione}.`, { think: 400 }))) return;
+    // dentro la frase l'articolo è minuscolo, e «J.A.R.V.I.S.» ha già il suo punto
+    const s = QUESTIONS[index].soluzione.replace(/^(Il|Lo|La|L')(?=[\s\p{L}])/u, (a) => a.toLowerCase());
+    if (!(await say(`Era ${s}${s.endsWith('.') ? '' : '.'}`, { think: 400 }))) return;
     explain();
   }
 
   /* Breve scheda sulla risposta, poi si va avanti quando Marco è pronto */
   async function explain() {
     mode = 'explain';
+    // col dito la tastiera si chiude: la scheda si legge intera (si riapre da sola alla prossima domanda)
+    if (window.matchMedia('(hover: none)').matches) el.input.blur();
+    // sugli schermi bassi resta solo la frase di J.A.R.V.I.S., così la scheda si legge intera
+    clearStage(window.innerHeight < 740 ? '.msg-jarvis' : '.msg-user, .msg-jarvis');
     const q = QUESTIONS[index];
-    if (q.spiegazione && !(await card('info', 'Dal mio archivio', q.spiegazione, q.img))) return;
+    if (q.spiegazione && !(await card('info', '', q.spiegazione, q.img))) return;
     const last = index + 1 >= QUESTIONS.length;
-    setQuick([{ label: last ? 'Concludi la verifica' : 'Prossima domanda', icon: ICON_NEXT, primary: true, run: next }]);
-    el.input.placeholder = last ? 'Premi invio per concludere…' : 'Premi invio per continuare…';
-    setInputEnabled(true);
+    setQuick([{ label: last ? 'Concludi' : 'Prossima domanda', icon: ICON_NEXT, primary: true, run: next }]);
+    restInput();
     el.input.value = '';
+  }
+
+  /* Quando si va avanti col pulsante il campo resta in disparte: niente seconda freccia accesa.
+     Invio funziona lo stesso, e dove c'è una tastiera vera lo si dice */
+  function restInput() {
+    el.input.placeholder = window.matchMedia('(hover: none)').matches ? '' : 'Oppure premi Invio';
+    setInputEnabled(true);
+    el.form.classList.add('is-rest');
   }
 
   function next() {
     setQuick();
+    if (index + 1 < QUESTIONS.length) focusInput(); // dentro il tocco, o l'iPhone non riapre la tastiera
     setInputEnabled(false);
     if (index + 1 < QUESTIONS.length) askQuestion(index + 1);
     else finale();
@@ -1921,18 +2289,19 @@ const Terminal = (() => {
 
   async function finale() {
     mode = 'done';
-    el.input.placeholder = 'Verifica completata';
-    el.counter.textContent = `${QUESTIONS.length}/${QUESTIONS.length}`;
-    setStatus('Identità confermata');
-    if (!(await report())) return;
-    for (const line of JARVIS_FINALE) {
+    clearStage();
+    el.input.placeholder = '';
+    const clean = results.filter((r) => r === 'clean').length;
+    const n = QUESTIONS.length;
+    const score = clean === n ? `${NUMERI[n]} su ${NUMERI[n].toLowerCase()} al primo colpo. Non me lo aspettavo.`
+      : clean > 1 ? `${NUMERI[clean]} su ${NUMERI[n].toLowerCase()} al primo colpo.` : '';
+    for (const line of [JARVIS_FINALE[0], score, ...JARVIS_FINALE.slice(1)].filter(Boolean)) {
       if (!(await say(line, { think: 420 }))) return;
     }
     // niente uscita automatica: Marco legge con calma e decide lui quando entrare
     mode = 'ready';
     setQuick([{ label: 'Entra nell\'archivio', icon: ICON_NEXT, primary: true, run: enter }]);
-    el.input.placeholder = 'Premi invio per entrare…';
-    setInputEnabled(true);
+    restInput();
     el.input.value = '';
   }
 
@@ -1941,60 +2310,19 @@ const Terminal = (() => {
     mode = 'done';
     setQuick();
     setInputEnabled(false);
-    el.input.placeholder = 'Verifica completata';
     grantAccess();
-  }
-
-  /* Rapporto di verifica: una riga per domanda, con l'esito */
-  async function report() {
-    const id = runId;
-    await sleep(300);
-    if (id !== runId) return false;
-    // al primo colpo basta una spunta (il totale è già sopra); a parole solo le eccezioni
-    const label = { clean: 'Al primo colpo', helped: 'Con un aiuto', revealed: 'Mostrata' };
-    const tick = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>';
-    const clean = results.filter((r) => r === 'clean').length;
-    const rows = QUESTIONS.map((q, i) => {
-      const r = results[i] || 'clean';
-      return h('li', { class: `rep-row is-${r}` },
-        h('span', { class: 'rep-n', text: String(i + 1).padStart(2, '0') }),
-        h('span', { class: 'rep-a', text: q.soluzione }),
-        r === 'clean'
-          ? h('span', { class: 'rep-r rep-tick', role: 'img', 'aria-label': label.clean, html: tick })
-          : h('span', { class: 'rep-r', text: label[r] }));
-    });
-    const msg = h('li', { class: 'msg msg-report', 'data-side': 'jarvis' },
-      h('div', { class: 'msg-body' },
-        h('span', { class: 'msg-chip' }, h('span', { text: 'Rapporto di verifica' })),
-        h('p', { class: 'rep-score' }, h('b', { text: String(clean) }), ` su ${QUESTIONS.length} al primo colpo`),
-        h('ol', { class: 'rep-list' }, ...rows)));
-    if (el.log.lastElementChild && el.log.lastElementChild.dataset.side === 'jarvis') msg.classList.add('is-grouped');
-    el.log.append(msg);
-    scrollToEnd();
-    await sleep(900);
-    return id === runId;
   }
 
   /* "ACCESSO CONCESSO", poi dashboard */
   function grantAccess() {
     storage.set('local', KEY_UNLOCKED, 'true');
-    // righe di sistema: si accendono una dopo l'altra mentre l'anello si chiude
-    let read = 0;
-    try { read = Reading.stats().read; } catch (err) { read = 0; } // l'archivio può non essere ancora pronto
-    const lines = [
-      ['Identità', 'Marco · confermata'],
-      ['Archivio', `${STORIES.length} numeri · ${read ? `${read} letti` : 'da aprire'}`],
-      ['Messaggio di Kiril', 'In attesa'],
-      ['Protocollo', natale()]
-    ];
-    $('#access-log').replaceChildren(...lines.map(([k, v], i) => h('li', { style: `--i:${i}` }, h('span', { text: k }), h('b', { text: v }))));
     // lo schermo d'accesso vive fuori dalla chat: così resta visibile mentre sotto si apre la dashboard
     if (el.granted.parentElement !== document.body) document.body.append(el.granted);
     el.granted.hidden = false;
     el.granted.classList.remove('is-leaving');
     // la dashboard si prepara SOTTO lo schermo d'accesso, che poi si dissolve su di lei
     // (prima si dissolveva sulla chat, e per un attimo si vedevano le due cose sovrapposte)
-    const leaveAt = prefersReducedMotion() ? 1200 : 4300;
+    const leaveAt = prefersReducedMotion() ? 1200 : 3000;
     later(() => {
       Dashboard.show();
       el.granted.classList.add('is-leaving');
@@ -2008,7 +2336,8 @@ const Terminal = (() => {
   function onSubmit(e) {
     e.preventDefault();
     // Invio mentre J.A.R.V.I.S. scrive: completa la frase, senza perdere ciò che è stato digitato
-    if (busy || typing) { completeTyping(); return; }
+    if (busy) { completeTyping(); return; }
+    completeTyping();
     const value = el.input.value.trim();
 
     if (mode === 'explain') { next(); return; }
@@ -2017,10 +2346,14 @@ const Terminal = (() => {
     if (mode === 'welcome') {
       if (!normalizza(value)) { shake(); return; }
       el.input.value = '';
-      const no = /^(no|non ancora|aspetta|un attimo)\b/.test(normalizza(value));
-      userSays(value, no
-        ? async () => { if (await say('Prenditi il tempo che ti serve. Io sono qui: è letteralmente il mio lavoro.')) welcomeChoices(); }
-        : begin);
+      // capisce anche chi scrive invece di toccare i pulsanti, e parte solo se ha detto di sì
+      const v = normalizza(value);
+      const reply = (text, asked) => async () => { if (await say(text)) welcomeChoices({ ...askedAt, ...asked }); };
+      if (/\bultron\b/.test(v)) userSays(value, reply(JARVIS_ULTRON, { ultron: true }));
+      else if (/\b(funziona|regole|cosa devo fare|aiuto)\b/.test(v)) { rulesSaid = true; userSays(value, reply(JARVIS_REGOLE, { regole: true })); }
+      else if (/^(no|non|aspetta|un attimo|dopo)\b/.test(v)) userSays(value, reply('Nessuna fretta. Io non mi muovo da qui.'));
+      else if (/^(s+i+|ok|okay|certo|pronto|prontissimo|sono pronto|sono prontissimo|vai|andiamo|iniziamo|cominciamo|inizia|partiamo|yes|ovvio|assolutamente|dai|procedi)\b/.test(v)) userSays(value, begin);
+      else userSays(value, reply(smallTalk(v) || pick(JARVIS_ATTESA)));
       return;
     }
 
@@ -2031,10 +2364,28 @@ const Terminal = (() => {
       userSays(value || 'Mi dai un indizio?', giveHint);
       return;
     }
+    if (siArrende(value)) { userSays(value, reveal); return; }
     const q = QUESTIONS[index];
+    const right = rispostaCorretta(value, q.risposte);
+    const talk = !right && !rispostaQuasi(value, q.quasi) && smallTalk(normalizza(value));
+    if (talk) { userSays(value, async () => { if (await say(talk)) resume(); }); return; }
+    turn += 1;
+    clearTimeout(nudgeTimer);
+    setQuick();
+    setInputEnabled(false);
+    clearStage(HOLD);
     const bubble = addMessage('user', { text: value });
-    if (rispostaCorretta(value, q.risposte)) rightAnswer(bubble);
-    else wrongAnswer(bubble, rispostaQuasi(value, q.quasi));
+    bubble.at = performance.now();
+    analyze(bubble).then((ok) => {
+      if (!ok) return;
+      if (right) rightAnswer(bubble);
+      else wrongAnswer(bubble, rispostaQuasi(value, q.quasi), value);
+    });
+  }
+
+  function smallTalk(v) {
+    const c = JARVIS_CONVERSAZIONE.find((x) => x.quando.test(v));
+    return c ? (typeof c.dice === 'function' ? c.dice(mode === 'question' ? index : -1) : c.dice) : '';
   }
 
   /* Tastiera su mobile: la chat usa l'altezza davvero visibile (visualViewport),
@@ -2044,6 +2395,7 @@ const Terminal = (() => {
     if (!vv) return;
     const update = () => {
       document.documentElement.style.setProperty('--vvh', `${Math.round(vv.height)}px`);
+      el.root.classList.toggle('is-tight', vv.height < 470); // tastiera aperta: il nucleo si fa piccolo e lascia posto alle parole
       if (!views.terminal.hidden) {
         window.scrollTo(0, 0); // iOS sposta la pagina quando apre la tastiera: la riportiamo su
         el.log.scrollTop = el.log.scrollHeight;
@@ -2056,6 +2408,15 @@ const Terminal = (() => {
   trackViewport();
 
   el.form.addEventListener('submit', onSubmit);
+  // ascolta: lo sguardo segue il testo che si allunga, ogni tasto è un battito
+  const listen = () => {
+    if (busy || typing) return;
+    nucleus.mood('listen');
+    nucleus.look(Math.min(1, el.input.value.length / 22) * 1.3 - 0.65, 0.75);
+  };
+  el.input.addEventListener('focus', listen);
+  el.input.addEventListener('input', () => { listen(); if (!busy) nucleus.kick(0.8); });
+  el.input.addEventListener('blur', () => { if (!busy && !typing) nucleus.mood('idle'); });
   // il tasto invia non ruba il focus (la tastiera resta aperta); tutta la barra porta al campo
   el.submit.addEventListener('mousedown', (e) => e.preventDefault());
   el.field.addEventListener('click', (e) => { if (e.target === el.field) el.input.focus(); });
@@ -2119,6 +2480,7 @@ const Dashboard = (() => {
     Reading.init();
     Home.init();
     Media.init();
+    warmImages();
     if (TAB_STAMPA_ATTIVA) Print.init();
     else { $('#tab-stampa').remove(); $('#panel-stampa').remove(); }
     initTabs();
@@ -2232,8 +2594,9 @@ const Dashboard = (() => {
     const hidden = title.getBoundingClientRect().bottom < limit;
     $('#dash-head-title').textContent = activeTab === 'messaggio' ? 'Home' : title.textContent;
     head.classList.toggle('is-scrolled', hidden);
-    // su desktop il volume resta fermo e il titolo non esce mai: la barra si vela appena si scorre
-    head.classList.toggle('is-over', hidden || (window.innerWidth >= 1024 && window.scrollY > 40));
+    // nella Home la data passerebbe sopra il nome di J.A.R.V.I.S., e su desktop il volume resta fermo e il titolo non esce mai:
+    // lì la barra si vela appena si scorre
+    head.classList.toggle('is-over', hidden || (window.scrollY > 24 && (activeTab === 'messaggio' || window.innerWidth >= 1024)));
   }
 
   function initHeader() {
@@ -2526,7 +2889,8 @@ const Reading = (() => {
   function dress(obj, face, story) {
     const ril = rilievo(story.img, { cls: 'cover-img', loading: 'eager', alt: `Copertina di ${story.titolo}` });
     obj.querySelector('.ril-clip')?.remove();
-    face.replaceChildren(ril ? ril.dietro : cover(story, current, true), h('span', { class: 'comic-shine' }));
+    face.replaceChildren(ril ? ril.dietro : cover(story, current, true), ril ? ril.lampo : '', h('span', { class: 'comic-shine' }));
+    ril?.davanti.classList.add('is-salto');
     if (ril) face.after(ril.davanti);
   }
 
@@ -2778,49 +3142,7 @@ const Reading = (() => {
       if (e.key === 'ArrowRight') fill(current + 1, 1);
       if (e.key === 'ArrowLeft') fill(current - 1, -1);
     });
-    // col dito, ovunque nel foglio: di lato = numero precedente/successivo (il foglio segue il dito);
-    // in giù, quando si è già in cima = chiudi (come un foglio di iOS)
-    const sheet = $('.dossier-scroll');
-    const settle = () => {
-      dossier.style.transition = 'transform 0.28s var(--out)';
-      dossier.style.transform = '';
-      setTimeout(() => { dossier.style.transition = ''; }, 300);
-    };
-    let pull = false, pullFrom = 0;
-    onSwipe(dossier, {
-      ignore: 'textarea, .stars, .rail',
-      move(axis, dx, dy) {
-        if (axis === 'x') {
-          dossier.style.transition = 'none';
-          dossier.style.transform = `translateX(${dx * 0.3}px)`;
-          return true;
-        }
-        if (axis === 'y' && dy > 0 && (pull || sheet.scrollTop <= 0)) {
-          // se si arriva in cima a metà gesto, il foglio parte da lì (niente salto)
-          if (!pull) { pull = true; pullFrom = dy; }
-          dossier.style.transition = 'none';
-          dossier.style.transform = `translateY(${Math.max(0, dy - pullFrom)}px)`;
-          return true;
-        }
-        return false;
-      },
-      end(axis, dx, dy, v) {
-        const pulled = pull; pull = false;
-        dy -= pullFrom; pullFrom = 0;
-        if (axis === 'x' && (Math.abs(dx) > 60 || Math.abs(v) > 0.5)) {
-          settle();
-          fill(current + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
-          return;
-        }
-        if (pulled && (dy > 110 || v > 0.6)) {
-          dossier.style.transition = 'transform 0.24s ease-in';
-          dossier.style.transform = 'translateY(100%)';
-          setTimeout(() => { dossier.close(); dossier.style.transform = ''; dossier.style.transition = ''; }, 230);
-          return;
-        }
-        settle();
-      }
-    });
+    swipeSheet(dossier, $('.dossier-scroll'), (d) => fill(current + d, d));
   }
 
   /* --- Backup JSON --- */
@@ -2938,18 +3260,24 @@ const Reading = (() => {
   function init() {
     $('#book-title').textContent = LIBRO.titolo;
     $('#book-meta').textContent = LIBRO.dettagli;
-    $('#book-cover').src = LIBRO.copertina;
-    $('#book-cover').alt = LIBRO.copertinaAlt;
+    const ril = rilievo(LIBRO.copertina, { alt: LIBRO.copertinaAlt, loading: 'eager' });
+    if (ril) {
+      $('#book-cover').replaceWith(ril.dietro);
+      $('.book-front').after(ril.davanti);
+    } else {
+      $('#book-cover').src = LIBRO.copertina;
+      $('#book-cover').alt = LIBRO.copertinaAlt;
+    }
     $('#book-glow').style.backgroundImage = `url('${LIBRO.copertina}')`;
     $('#book-blurb').textContent = LIBRO.retro.replace('{n}', String(STORIES.length));
     $('#bb-bg').style.backgroundImage = `url('${LIBRO.copertina}')`;
     // il volume in tre numeri, calcolati dai dati
     $('#phases-sub').textContent = `in ${['', 'una', 'due', 'tre', 'quattro', 'cinque'][ERE.length] || ERE.length} fasi`;
     data = load();
-    // si parte con aperta solo la fase in cui sta leggendo; le altre mostrano il ventaglio
+    // si parte con le fasi tutte chiuse, uguali: si aprono con un tocco
     const st0 = stats();
     readingEra = st0.next < 0 ? -1 : eraOf(STORIES[st0.next]);
-    ERE.forEach((_, e) => { if (e !== Math.max(0, readingEra)) collapsed.add(e); });
+    ERE.forEach((_, e) => collapsed.add(e));
     render();
     initDossier();
     paintCta();
@@ -3008,35 +3336,67 @@ const Home = (() => {
   }
 
   /* --- Lo sapevi? Lo dice J.A.R.V.I.S. ---
-     sotto il nucleo compare una domanda, battuta a macchina come un sottotitolo.
-     Toccando il nucleo (o la domanda) arriva la risposta; toccandolo ancora, la domanda dopo */
-  let typing = 0;
+     La domanda la pronuncia lui: gli anelli accelerano mentre ci pensa, poi le parole escono dal nucleo
+     una alla volta mentre l'onda della voce si muove. Toccandolo arriva la risposta; ancora, la domanda dopo */
+  let askTimer = 0, talkTimer = 0;
   let answered = false;
-
-  function typeLine(el, text) {
-    cancelAnimationFrame(typing);
-    if (prefersReducedMotion()) { el.textContent = text; return; }
-    const t0 = performance.now();
-    const step = (now) => {
-      const n = Math.min(text.length, Math.floor((now - t0) / 26));
-      el.textContent = text.slice(0, n);
-      el.classList.toggle('is-typing', n < text.length);
-      if (n < text.length) typing = requestAnimationFrame(step);
+  let started = false; // parla solo quando la Home si vede davvero
+  let asked = 0;
+  const pick = (() => {
+    const last = new Map(); // mai due volte di fila la stessa frase
+    return (list) => {
+      let t;
+      do { t = list[Math.floor(Math.random() * list.length)]; } while (list.length > 1 && t === last.get(list));
+      last.set(list, t);
+      return t;
     };
-    el.textContent = '';
-    typing = requestAnimationFrame(step);
+  })();
+
+  // scrive una frase parola per parola e muove la voce del nucleo; restituisce quanto dura (ms)
+  function speak(el, text, pace = 70) {
+    const core = $('#core');
+    clearTimeout(talkTimer);
+    if (prefersReducedMotion()) { el.textContent = text; return 0; }
+    el.replaceChildren();
+    const words = text.split(' ');
+    words.forEach((w, i) => { if (i) el.append(' '); el.append(h('span', { class: 'vw', style: `--d:${i * pace}ms`, text: w })); });
+    const ms = words.length * pace + 380;
+    core.classList.remove('is-thinking');
+    core.classList.add('is-speaking');
+    talkTimer = setTimeout(() => core.classList.remove('is-speaking'), ms);
+    return ms;
   }
 
-  function paintFact() {
+  function paintFact(lead = '') {
     const f = CURIOSITA[order[pos]];
-    const q = $('#voice-q');
+    const v = $('#voice'), line = $('#voice-q-text');
+    clearTimeout(askTimer);
     $('#voice-cat').textContent = f.cat;
     $('#voice-cat').dataset.cat = f.cat;
-    q.setAttribute('aria-label', f.domanda);
-    typeLine($('#voice-q-text'), f.domanda);
+    $('#voice-q').setAttribute('aria-label', f.domanda);
     $('#voice-text').textContent = f.testo;
     $('#voice-src').textContent = f.fonte;
     setAnswer(false);
+    line.classList.remove('is-lead', 'is-gone');
+    if (prefersReducedMotion()) { line.textContent = f.domanda; return; }
+    v.classList.add('is-asking'); // categoria e suggerimento arrivano dopo la domanda
+    line.replaceChildren();
+    if (!started) return;
+    const ask = () => {
+      line.classList.remove('is-lead', 'is-gone');
+      askTimer = setTimeout(() => v.classList.remove('is-asking'), speak(line, f.domanda) - 200);
+    };
+    $('#core').classList.add('is-thinking');
+    askTimer = setTimeout(() => {
+      if (!lead) { ask(); return; }
+      line.classList.add('is-lead');
+      askTimer = setTimeout(() => { line.classList.add('is-gone'); askTimer = setTimeout(ask, 240); }, speak(line, lead) + 700);
+    }, 420);
+  }
+  function start(ms) {
+    if (started) return;
+    started = true;
+    askTimer = setTimeout(() => paintFact(pick(JARVIS_HOME.prima)), ms);
   }
 
   function setAnswer(open) {
@@ -3049,13 +3409,24 @@ const Home = (() => {
 
   function reveal() {
     if (answered) return;
-    cancelAnimationFrame(typing);
-    $('#voice-q-text').textContent = CURIOSITA[order[pos]].domanda;
-    $('#voice-q-text').classList.remove('is-typing');
-    setAnswer(true);
+    clearTimeout(askTimer);
+    const f = CURIOSITA[order[pos]];
     const core = $('#core');
-    core.classList.add('is-speaking');
-    setTimeout(() => core.classList.remove('is-speaking'), 900);
+    // toccato mentre sta ancora chiedendo: la domanda si completa subito
+    if ($('#voice').classList.contains('is-asking')) {
+      $('#voice-q-text').textContent = f.domanda;
+      $('#voice-q-text').classList.remove('is-lead', 'is-gone');
+      $('#voice').classList.remove('is-asking');
+      core.classList.remove('is-thinking');
+    }
+    setAnswer(true);
+    speak($('#voice-text'), f.testo, 26);
+    // la risposta deve leggersi tutta: se finisce sotto la barra (o sotto il tondo di Kiril) la pagina sale quanto basta
+    setTimeout(() => {
+      const over = $('#voice').getBoundingClientRect().bottom - (window.innerHeight - 160);
+      const room = core.getBoundingClientRect().top - 60; // ma il nucleo resta a portata di dito
+      if (answered && over > 0 && room > 0) window.scrollBy({ top: Math.min(over, room), behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    }, 470);
   }
 
   // dir: 1 avanti, -1 indietro. La risposta si richiude e arriva la domanda nuova
@@ -3065,9 +3436,10 @@ const Home = (() => {
     if (dir === 1 && pos === 0) shuffle(); // finito il mazzo: si rimescola
     const v = $('#voice');
     clearTimeout(swapTimer);
+    const lead = ++asked % 4 === 0 ? pick(JARVIS_HOME.prima) : ''; // ogni tanto la introduce
     if (prefersReducedMotion()) { paintFact(); return; }
     v.classList.add('is-swapping');
-    swapTimer = setTimeout(() => { paintFact(); v.classList.remove('is-swapping'); }, answered ? 260 : 140);
+    swapTimer = setTimeout(() => { paintFact(lead); v.classList.remove('is-swapping'); }, answered ? 260 : 140);
   }
 
   // il tocco sul nucleo: prima la risposta, poi la curiosità dopo
@@ -3092,13 +3464,12 @@ const Home = (() => {
   /* --- Il nucleo: un occhio vivo ---
      · senza mouse (telefono) si guarda intorno da solo: piccoli scatti verso un punto, come un occhio
      · col mouse guarda il cursore ovunque sia nella pagina; se il mouse sta fermo torna a guardarsi intorno
-     · ogni tocco lo spinge (rinculo a molla); toccato troppe volte di fila si arrabbia e diventa rosso,
-       poi si calma piano piano */
-  const ANGER_LINES = ['Signore, la prego', 'Non sono un campanello', 'Sto perdendo la pazienza', 'Protocollo di autodifesa'];
+     · ogni tocco lo spinge (rinculo a molla); colpito più volte di fila si arrabbia, un colpo dopo l'altro:
+       protesta, diventa rosso, si difende e alla fine si spegne. Lasciato in pace fa pace e riprende la domanda
+     · tenendolo premuto sente il solletico; se nessuno lo tocca, dopo un po' chiede se c'è ancora qualcuno */
   const CALM = [143, 227, 255], CALM_HI = [200, 243, 255], CALM_W = [230, 249, 255];
   const AMBER = [255, 176, 58], AMBER_HI = [255, 214, 150], AMBER_W = [255, 236, 205];
   const RED = [255, 59, 48], RED_HI = [255, 150, 136], RED_W = [255, 222, 214];
-  let angerLine = false; // mentre è arrabbiato la barra in alto mostra lui, non l'ora
 
   function initCore() {
     const core = $('#core');
@@ -3109,7 +3480,7 @@ const Home = (() => {
     // stato fisico: posizione, velocità, bersaglio (x/y tra -1 e 1), scala
     const st = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, s: 1, vs: 0, ts: 1 };
     let mode = 'wander'; // wander | mouse | touch
-    let nextGlance = 0, lastMouse = 0, anger = 0, lastTap = 0, taps = 0, hits = 0, lastT = 0, raf = 0, visible = true;
+    let nextGlance = 0, lastMouse = 0, anger = 0, lastTap = 0, taps = 0, lastT = 0, raf = 0, visible = true;
 
     const glance = (now) => {
       // a volte torna a guardare Marco (il centro), a volte guarda altrove; pause irregolari
@@ -3132,16 +3503,15 @@ const Home = (() => {
                                 : [[AMBER, AMBER_HI, AMBER_W], [RED, RED_HI, RED_W], t * 2 - 1];
       core.style.setProperty('--cc', mix(a[0], b[0], u));
       core.style.setProperty('--ch', mix(a[1], b[1], u));
+      $('#voice').style.setProperty('--mood', mix(a[1], b[1], u));
       core.style.setProperty('--cw', mix(a[2], b[2], u));
       core.classList.toggle('is-angry', anger > 0.55);
     };
 
-    const say = (text) => {
-      const out = $('#hero-date');
-      const status = out.parentElement;
-      if (text) { angerLine = true; out.textContent = text; status.classList.add('is-angry'); }
-      else if (angerLine) { angerLine = false; status.classList.remove('is-angry'); paintClock(); }
-    };
+    // la sua voce, al posto della domanda: finché parla lui il resto si fa da parte
+    const v = $('#voice');
+    const say = (text) => { v.classList.add('is-saying'); return speak($('#voice-say'), text, 60); };
+    const hush = () => { v.classList.remove('is-saying'); $('#voice-say').textContent = ''; };
 
     const frame = (now) => {
       raf = 0;
@@ -3163,9 +3533,8 @@ const Home = (() => {
 
       // arrabbiato: trema; poi la rabbia sbollisce da sola
       const shake = anger > 0.55 ? (anger - 0.4) * 0.09 : 0;
-      if (anger > 0 && now - lastTap > 1600) {
-        anger = Math.max(0, anger - dt * 0.18);
-        if (anger < 0.3) { say(''); hits = 0; }
+      if (anger > 0 && cooling) {
+        anger = Math.max(0, anger - dt * 0.6);
         if (anger === 0) paintColor(); // ultimo passo: di nuovo azzurro esatto
       }
       core.style.setProperty('--tx', (st.x + (Math.random() - 0.5) * shake).toFixed(3));
@@ -3195,7 +3564,14 @@ const Home = (() => {
     document.addEventListener('mouseleave', () => { if (mode === 'mouse') { mode = 'wander'; nextGlance = 0; } });
 
     // tocco: guarda il dito, si schiaccia e rincula
+    let holdT = 0, held = false, hitX = 0, hitY = 0;
     btn.addEventListener('pointerdown', (e) => {
+      lastUse = performance.now();
+      const r = btn.getBoundingClientRect();
+      hitX = e.clientX - r.left; hitY = e.clientY - r.top;
+      held = false;
+      clearTimeout(holdT);
+      holdT = setTimeout(() => { if (mood === 'calm' && started) { held = true; aside(pick(JARVIS_HOME.solletico)); } }, 700);
       if (e.pointerType !== 'mouse') mode = 'touch';
       aim(e.clientX, e.clientY, btn.offsetWidth / 2);
       st.vx -= st.tx * 6; st.vy -= st.ty * 6; // spinta lontano dal punto toccato
@@ -3203,6 +3579,7 @@ const Home = (() => {
       run();
     });
     const release = () => {
+      clearTimeout(holdT);
       st.ts = 1;
       if (mode === 'touch') { mode = 'wander'; nextGlance = performance.now() + 700; st.tx = 0; st.ty = 0; }
     };
@@ -3210,33 +3587,114 @@ const Home = (() => {
     btn.addEventListener('pointercancel', release);
     btn.addEventListener('pointerleave', release);
 
-    // la pazienza: tocchi ravvicinati la consumano, una pausa la restituisce
+    /* La pazienza. calm = risponde; cross = arrabbiato, ogni colpo sale di un gradino; off = si è spento */
+    let mood = 'calm', step = 0, rages = 0, cooling = false, moodT = 0, lastUse = performance.now(), idles = 0;
+    const HEAT = [0.34, 0.5, 0.72, 0.86, 1, 1];
+    const later = (fn, ms) => { clearTimeout(moodT); moodT = setTimeout(fn, ms); };
+    const buzz = (p) => { if (navigator.vibrate) navigator.vibrate(p); };
+
+    // una battuta di passaggio: la dice e poi torna la domanda com'era
+    const aside = (text) => { later(hush, say(text) + 1500); };
+
+    const peace = (text) => {
+      cooling = true;
+      if (still) { anger = 0; paintColor(); }
+      run();
+      later(() => {
+        hush();
+        mood = 'calm'; step = 0; taps = 0;
+        core.classList.remove('is-cross');
+        paintFact(); // riprende da dove era, ripetendo la domanda
+      }, say(text) + 1300);
+    };
+    const shutDown = () => {
+      mood = 'off';
+      cooling = true;
+      core.classList.add('is-off');
+      st.tx = 0; st.ty = 0;
+      hush();
+      v.classList.add('is-saying'); // silenzio: sotto non resta scritto niente
+      later(() => {
+        core.classList.remove('is-off');
+        core.classList.add('is-waking');
+        anger = 0; paintColor();
+        setTimeout(() => core.classList.remove('is-waking'), 1000);
+        later(() => peace(pick(JARVIS_HOME.ritorno)), 900);
+      }, 4200);
+    };
+    const sparks = () => {
+      if (still) return;
+      for (let i = 0; i < 4 + step * 2; i++) {
+        const a = Math.random() * 360, d = 40 + Math.random() * (30 + step * 14);
+        const p = h('i', { class: 'core-spark', 'aria-hidden': 'true', style: `left:${hitX}px;top:${hitY}px;--a:${a.toFixed(0)}deg;--l:${d.toFixed(0)}px` });
+        p.addEventListener('animationend', () => p.remove());
+        btn.append(p);
+      }
+    };
+    // autodifesa: un'onda rossa parte dal nucleo e fa tremare la pagina
+    const strike = () => {
+      if (still) return;
+      const alarm = h('span', { class: 'core-alarm', 'aria-hidden': 'true' });
+      alarm.addEventListener('animationend', () => alarm.remove());
+      document.body.append(alarm);
+      const panel = $('#panel-messaggio');
+      panel.classList.add('is-struck');
+      setTimeout(() => panel.classList.remove('is-struck'), 600);
+    };
+
+    // true = il colpo se l'è preso lui, niente domande
     const provoke = () => {
       const now = performance.now();
-      const quick = now - lastTap < 900;
+      taps = now - lastTap < 1100 ? taps + 1 : 1;
       lastTap = now;
-      taps = quick ? taps + 1 : 0;
-      if (taps < 2) return false; // un paio di tocchi è curiosità, non fastidio
-      anger = Math.min(1, anger + 0.2);
-      paintColor();
-      if (anger > 0.55) {
-        say(ANGER_LINES[Math.min(ANGER_LINES.length - 1, hits++)]);
-        if (navigator.vibrate) navigator.vibrate([18, 40, 18]);
-        st.vx += (Math.random() - 0.5) * 8; st.vy += (Math.random() - 0.5) * 8;
+      if (mood === 'off') {
+        if (core.classList.contains('is-off')) say(pick(JARVIS_HOME.spento));
+        return true;
       }
+      if (mood === 'calm' && taps < 3) return false; // un paio di tocchi è curiosità, non fastidio
+      if (mood === 'calm') {
+        mood = 'cross'; step = 0; rages++;
+        clearTimeout(askTimer); clearTimeout(swapTimer);
+        v.classList.remove('is-swapping');
+        core.classList.remove('is-thinking');
+        core.classList.add('is-cross');
+        if (answered) setAnswer(false);
+      }
+      const k = step++;
+      cooling = false;
+      anger = HEAT[k];
+      paintColor();
+      sparks();
+      buzz(k > 2 ? [30, 40, 30, 40, 60] : [18, 40, 18]);
+      st.vx += (Math.random() - 0.5) * (8 + k * 4); st.vy += (Math.random() - 0.5) * (8 + k * 4);
+      st.vs -= 1.5 + k * 0.5;
+      const ms = say(pick(k === 0 && rages > 1 ? JARVIS_HOME.ancora : JARVIS_HOME.rabbia[k]));
+      if (k === 4) strike();
+      if (k === JARVIS_HOME.rabbia.length - 1) { mood = 'off'; later(shutDown, ms + 500); }
+      else later(() => peace(pick(JARVIS_HOME.pace)), ms + 1900);
       run();
-      return anger > 0.55;
+      return true;
     };
 
     const another = () => {
+      lastUse = performance.now();
+      if (held) { held = false; return; } // era una carezza, non un colpo
       const angry = provoke();
-      const ring = h('span', { class: 'core-ripple', 'aria-hidden': 'true' });
+      const ring = h('span', { class: `core-ripple${step === 5 && angry ? ' is-big' : ''}`, 'aria-hidden': 'true' });
       ring.addEventListener('animationend', () => ring.remove());
       btn.append(ring);
       if (angry) return; // arrabbiato non racconta niente: prima deve calmarsi
-      if (navigator.vibrate) navigator.vibrate(8);
+      if (v.classList.contains('is-saying')) { clearTimeout(moodT); hush(); }
+      buzz(8);
       advance();
     };
+    // nessuno lo tocca da un po': si fa vivo lui, al massimo due volte per visita
+    setInterval(() => {
+      if (!started || idles > 1 || mood !== 'calm' || answered || !visible || document.hidden || document.querySelector('dialog[open]')) return;
+      if ($('#panel-messaggio').hidden || v.classList.contains('is-asking') || performance.now() - lastUse < 28000) return;
+      lastUse = performance.now();
+      aside(JARVIS_HOME.attesa[idles++]);
+    }, 2000);
     btn.addEventListener('click', another);
     $('#voice-q').addEventListener('click', () => {
       const v = $('#voice');
@@ -3248,15 +3706,20 @@ const Home = (() => {
 
   /* In alto: data e ora, come la barra di stato di un casco (si aggiorna ogni 20 s) */
   function paintClock() {
-    if (angerLine) return;
     const now = new Date();
     $('#hero-date').textContent = `${now.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' })} · ${now.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}`;
+  }
+
+  // la copertina della prossima lettura, anche qui con la figura che esce
+  function putCover(src) {
+    const ril = rilievo(src, { loading: 'eager' });
+    $('#resume-cover').replaceChildren(...(ril ? [ril.dietro, ril.davanti] : [h('img', { src, alt: '', decoding: 'async' })]));
+    $('#resume-cover').classList.toggle('is-ril', !!ril);
   }
 
   function refresh() {
     const st = Reading.stats();
     const now = new Date();
-    const pad = (n) => String(n).padStart(2, '0');
     paintClock();
     $('#welcome-title').textContent = `${greeting(now.getHours())}, Marco.`;
 
@@ -3273,20 +3736,20 @@ const Home = (() => {
       $('#resume-kicker').textContent = 'Il tuo regalo';
       $('#resume-title').textContent = LIBRO.titolo;
       $('#resume-meta').textContent = `${st.total} storie · Edizione 60 anni`;
-      $('#resume-bg').style.backgroundImage = `url('${LIBRO.copertina}')`;
-      $('#resume-cover').replaceChildren(h('img', { src: LIBRO.copertina, alt: '', decoding: 'async' }));
+      $('#resume-bg').style.backgroundImage = ''; // la copertina è bianca: qui lo sfondo sono i colori dell'armatura (CSS)
+      putCover(LIBRO.copertina);
       $('#resume-cta').firstChild.textContent = 'Inizia a leggere ';
       resume.setAttribute('aria-label', `${LIBRO.titolo}: ${st.total} storie. Inizia a leggere`);
     } else {
-      $('#resume-kicker').textContent = `${done ? 'Da rileggere' : 'Prossima lettura'} · N.${pad(i + 1)}`;
+      $('#resume-kicker').textContent = done ? 'Da rileggere' : 'Continua a leggere';
       $('#resume-title').textContent = story.storia;
       $('#resume-meta').textContent = `${story.testata} ${story.numero} · ${story.anno}`;
       $('#resume-bg').style.backgroundImage = story.img ? `url('${story.img}')` : '';
-      $('#resume-cover').replaceChildren(story.img ? h('img', { src: story.img, alt: '', decoding: 'async' }) : h('span', { class: 'resume-num', text: story.numero }));
+      if (story.img) putCover(story.img); else $('#resume-cover').replaceChildren(h('span', { class: 'resume-num', text: story.numero }));
       $('#resume-cta').firstChild.textContent = done ? 'Rileggi ' : 'Continua ';
       // avanzamento dentro la stessa card
       renderSegbar($('#home-segbar'), st.flags);
-      $('#home-count').textContent = done ? 'Archivio completato' : `${st.read} di ${st.total} letti`;
+      $('#home-count').textContent = done ? 'Archivio completato' : ''; // quanti ne ha letti lo dice già l'anello in alto
       resume.setAttribute('aria-label', `${$('#resume-kicker').textContent}: ${story.storia}, ${story.titolo}. ${st.read} numeri letti su ${st.total}. Apri il dossier`);
     }
 
@@ -3300,6 +3763,22 @@ const Home = (() => {
     initCore();
     shuffle();
     paintFact();
+    // comincia a parlare quando la Home è in vista: dopo il benvenuto, dopo l'accensione, oppure subito
+    let revealing = false;
+    document.addEventListener('home:reveal', () => { revealing = true; start(document.body.classList.contains('home-boot') ? 2300 : 1300); });
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(([en]) => {
+        if (!en.isIntersecting || revealing || !$('#welcome-note').hidden) return;
+        io.disconnect();
+        start(500);
+      });
+      io.observe($('#core'));
+    } else start(500);
+    // tornando nella Home ripete la domanda rimasta in sospeso
+    document.addEventListener('dashboard:tab', (e) => {
+      const v = $('#voice');
+      if (e.detail === 'messaggio' && started && !answered && !v.classList.contains('is-saying')) paintFact();
+    });
     $('#resume').addEventListener('click', (e) => {
       const idx = e.currentTarget.dataset.index;
       location.hash = 'lettura';
@@ -3402,7 +3881,8 @@ const Media = (() => {
     ext: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M18 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg>',
     prev: '<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>',
     next: '<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',
-    down: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>'
+    down: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
+    go: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
   };
   const pad = (n) => String(n).padStart(2, '0');
   const span = (arr) => {
@@ -3465,7 +3945,24 @@ const Media = (() => {
   );
 
   /* Riquadro come una "fase" dell'Archivio: sfondo sfocato, numero grande, binario che scorre */
-  function group({ bg, big, num, name, years, text, items, label }) {
+  // la stessa immagine già sfocata e minuscola (assets/sfondi/): niente filtri da calcolare, in Safari si vedevano a pezzi
+  const sfondoDi = (src) => src.replace('assets/', 'assets/sfondi/');
+  /* Dietro a palco e film: la locandina sfocata, al centro e appena visibile.
+     Due livelli che si danno il cambio, così passando al film dopo sfuma da una all'altra */
+  function ambient() {
+    const el = h('span', { class: 'mx-ambient', 'aria-hidden': 'true' }, h('i'), h('i'));
+    let on = 0, src = '';
+    const set = (next) => {
+      if (!next || next === src) return;
+      src = next;
+      on = 1 - on;
+      el.children[on].style.backgroundImage = `url('${sfondoDi(next)}')`;
+      el.children[on].classList.add('is-on');
+      el.children[1 - on].classList.remove('is-on');
+    };
+    return { el, set };
+  }
+  function railBlock({ text, items, label, onItem }) {
     const rail = h('ol', { class: 'rail mx-rail', 'aria-label': label }, ...items);
     if (rail.querySelector('.ril')) rilievoRail(rail);
     items.forEach((li, k) => li.style.setProperty('--k', k));
@@ -3479,20 +3976,49 @@ const Media = (() => {
     };
     rail.addEventListener('scroll', upd, { passive: true });
     requestAnimationFrame(upd);
+    return [text ? h('p', { class: 'phase-text', text }) : null, h('div', { class: 'rail-wrap' }, rail, arrows), railPos(rail, items, onItem)];
+  }
+  function group({ bg, name, years, ...rest }, ...inner) {
     return h('section', { class: 'phase mx-group' },
       bg ? h('span', { class: 'phase-bg', 'aria-hidden': 'true', style: `background-image:url('${bg}')` }) : null,
-      h('span', { class: 'phase-big', 'aria-hidden': 'true', text: big }),
       h('div', { class: 'phase-head mx-group-head' },
-        h('span', { class: 'phase-num', text: num }),
         h('span', { class: 'phase-name', text: name }),
         h('span', { class: 'phase-years', text: years })
       ),
-      h('div', { class: 'phase-inner' },
-        text ? h('p', { class: 'phase-text', text }) : null,
-        h('div', { class: 'rail-wrap' }, rail, arrows),
-        railPos(rail, items)
-      )
+      h('div', { class: 'phase-inner' }, ...(inner.length ? inner : railBlock(rest)))
     );
+  }
+
+  /* Tutte le armature dei fumetti in un riquadro solo, divise in tre gruppi: si vede un gruppo per volta */
+  const GRUPPI = [
+    { kind: 'fumetti', nome: 'Le classiche', testo: 'Quelle di tutti i giorni. Ogni autore che ha preso in mano la serie ha ridisegnato la sua.' },
+    { kind: 'missioni', nome: 'Per missione', testo: 'Quando l\'armatura di sempre non basta, Tony ne costruisce una su misura. Per lo spazio, per il gelo, o per un amico da fermare.' },
+    { kind: 'speciali', nome: 'Speciali', testo: 'Quelle fatte per gli altri, quelle nate copiando le sue, e quella del suo lato peggiore.' }
+  ];
+  function comicGroup() {
+    const all = GRUPPI.flatMap((g) => ARMATURE[g.kind]);
+    const subs = GRUPPI.map((g, k) => h('div', { class: 'mx-sub', role: 'tabpanel', id: `mx-sub-${g.kind}`, 'aria-labelledby': `mx-tab-${g.kind}`, hidden: k > 0 ? '' : null },
+      ...railBlock({ text: g.testo, label: `Armature dei fumetti, ${g.nome}`, items: ARMATURE[g.kind].map((a, i) => armorCard(a, i, g.kind)) })));
+    const tabs = GRUPPI.map((g, k) => h('button', { type: 'button', role: 'tab', class: 'mx-tab', id: `mx-tab-${g.kind}`, 'aria-controls': `mx-sub-${g.kind}`, 'aria-selected': String(k === 0), tabindex: k ? '-1' : '0', text: g.nome, onclick: () => pick(k) }));
+    const bar = h('div', { class: 'mx-tabs', role: 'tablist', 'aria-label': 'Gruppi di armature' }, ...tabs);
+    let box;
+    function pick(k, focus) {
+      tabs.forEach((t, j) => { t.setAttribute('aria-selected', String(j === k)); t.tabIndex = j === k ? 0 : -1; });
+      subs.forEach((p, j) => { p.hidden = j !== k; });
+      bar.style.setProperty('--i', k);
+      const bg = ARMATURE[GRUPPI[k].kind].find((a) => a.img)?.img;
+      if (bg) box.querySelector('.phase-bg').style.backgroundImage = `url('${bg}')`;
+      subs[k].querySelector('.rail').dispatchEvent(new Event('scroll')); // profondità e segmenti, ora che si vede
+      if (focus) tabs[k].focus({ preventScroll: true });
+    }
+    bar.addEventListener('keydown', (e) => {
+      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!d) return;
+      e.stopPropagation();
+      pick((tabs.findIndex((t) => t.tabIndex === 0) + d + tabs.length) % tabs.length, true);
+    });
+    box = group({ bg: ARMATURE.fumetti.find((a) => a.img)?.img, name: 'Nei fumetti', years: `${span(all)} · ${all.length} armature` }, bar, ...subs);
+    return box;
   }
 
   /* --- Armature --- */
@@ -3500,17 +4026,16 @@ const Media = (() => {
   const artUrl = (src) => new URL(src, document.baseURI).href;
   const FLIP_IC = '<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"/></svg>';
   function armorCard(a, k, kind) {
-    // fumetti: la vignetta sta su uno sfondo fatto di sé stessa, sfocata (variabile --art, vedi CSS)
-    // solo i fumetti si ingrandiscono: lì guardare il disegno da vicino ha senso
+    if (kind !== 'film') return comicCard(a, k, kind);
     const pic = () => rilievoBox(a.img) || h('img', { src: a.img, alt: '', loading: 'lazy', decoding: 'async' });
-    const carta = kind !== 'film'; // tutte quelle dei fumetti hanno la stessa veste
     const tinta = `--c1:${a.colori[0]};--c2:${a.colori[1]}`;
-    const art = a.img && carta
-      ? h('button', { type: 'button', class: 'mx-arm-art', 'data-kind': kind, 'data-i': String(k), 'aria-label': `Ingrandisci: ${a.nome}`, style: `--art:url('${artUrl(a.img)}')` }, pic())
-      : a.img ? h('span', { class: 'mx-arm-art', 'data-kind': kind, 'data-i': String(k) }, pic())
+    const art = a.img
+      ? h('span', { class: 'mx-arm-art', 'data-kind': kind, 'data-i': String(k) }, pic())
       : h('span', { class: 'mx-arm-art is-drawn', 'data-kind': kind, 'data-i': String(k), style: tinta, html: helmet(a.colori, a.forma) });
     // la scheda si gira: davanti l'armatura, dietro il «Lo sapevi?»
-    const front = h('div', { class: 'mx-face mx-front' },
+    const locandina = FILM.find((f) => f.titolo === a.dove)?.poster;
+    const scena = locandina ? `--art:url('${artUrl(sfondoDi(locandina))}')` : null;
+    const front = h('div', { class: 'mx-face mx-front', style: scena },
       art,
       h('div', { class: 'mx-arm-body' },
         h('span', { class: 'mx-arm-meta', text: `${a.anno} · ${a.dove}` }),
@@ -3523,9 +4048,9 @@ const Media = (() => {
     );
     // il retro: stessa scheda scura del davanti, ma in un altro ordine.
     // in alto l'armatura in piccolo, poi la curiosità grande, in fondo nome e anno
-    const back = a.aneddoto ? h('div', { class: 'mx-face mx-back', 'aria-hidden': 'true' },
+    const back = a.aneddoto ? h('div', { class: 'mx-face mx-back', 'aria-hidden': 'true', style: scena },
       a.img
-        ? h('span', { class: 'mx-back-art', 'aria-hidden': 'true', style: `--art:url('${artUrl(a.img)}')` },
+        ? h('span', { class: 'mx-back-art', 'aria-hidden': 'true' },
             pic())
         : h('span', { class: 'mx-back-art is-drawn', 'aria-hidden': 'true', style: tinta, html: helmet(a.colori, a.forma) }),
       h('div', { class: 'mx-back-body' },
@@ -3536,8 +4061,122 @@ const Media = (() => {
         h('span', { text: "Torna all'armatura" }),
         h('span', { class: 'mx-flip-ic', 'aria-hidden': 'true', html: FLIP_IC }))
     ) : null;
-    return h('li', { class: `mx-arm is-${carta ? 'fumetti' : 'film'}` }, h('div', { class: 'mx-card' }, front, back));
+    return h('li', { class: 'mx-arm is-film' }, h('div', { class: 'mx-card' }, front, back));
   }
+  /* Fumetti: tutta la scheda si tocca e apre la storia (vedi storiaArmatura) */
+  function comicCard(a, k, kind) {
+    // la vignetta sta su uno sfondo fatto di sé stessa, sfocata (variabile --art, vedi CSS)
+    return h('li', { class: 'mx-arm is-fumetti' },
+      h('button', { type: 'button', class: 'mx-face mx-open', style: a.img ? `--art:url('${artUrl(sfondoDi(a.img))}')` : null, 'data-kind': kind, 'data-i': String(k), 'aria-haspopup': 'dialog', 'aria-label': `${a.nome}, ${a.dove}, ${a.anno}. ${a.nota} Leggi la storia` },
+        a.img
+          ? h('span', { class: 'mx-arm-art' }, rilievoBox(a.img) || h('img', { src: a.img, alt: '', loading: 'lazy', decoding: 'async' }))
+          : h('span', { class: 'mx-arm-art is-drawn', style: `--c1:${a.colori[0]};--c2:${a.colori[1]}`, html: helmet(a.colori, a.forma) }),
+        h('span', { class: 'mx-arm-body' },
+          h('span', { class: 'mx-arm-meta', text: `${a.anno} · ${a.dove}` }),
+          h('span', { class: 'mx-arm-name', text: a.nome }),
+          h('span', { class: 'mx-arm-note', text: a.nota }),
+          h('span', { class: 'mx-more', html: `Leggi la storia ${ICON.go}` }))));
+  }
+
+  /* --- La storia di un'armatura: un foglio come il dossier dell'Archivio ---
+     Di lato si passa alla vicina dello stesso gruppo, in giù si chiude, toccando l'immagine la si vede grande */
+  const storia = (() => {
+    const dlg = $('#armor');
+    const scroll = $('#arm-scroll');
+    let kind = 'fumetti', i = 0;
+    const cardOf = () => $('#media-armature').querySelector(`.mx-open[data-kind="${kind}"][data-i="${i}"]`);
+    const sec = (cls, title, ...body) => h('section', { class: 'dos-sec' }, h('h4', { class: `dos-h ${cls}`, text: title }), ...body);
+    function fill(n, dir = 0) {
+      const list = ARMATURE[kind];
+      i = (n + list.length) % list.length;
+      const a = list[i];
+      const next = list[(i + 1) % list.length];
+      $('#arm-group').textContent = GRUPPI.find((g) => g.kind === kind).nome;
+      const art = a.img
+        ? h('button', { type: 'button', class: 'arm-art', 'aria-label': `Guarda da vicino: ${a.nome}`, onclick: () => {
+            const pics = list.filter((x) => x.img);
+            openViewer(pics.map((x) => ({ img: x.img, titolo: x.nome, meta: `${x.dove} · ${x.anno}` })), pics.indexOf(a), true);
+          } }, rilievoBox(a.img, { loading: 'eager', salta: true }) || h('img', { src: a.img, alt: '' }))
+        : h('span', { class: 'arm-art is-drawn', html: helmet(a.colori, a.forma) });
+      const vol = a.volume && STORIES[a.volume[0] - 1];
+      const box = $('#arm-content');
+      box.replaceChildren(...[
+        h('header', { class: 'dh' },
+          a.img ? h('span', { class: 'dh-bg', 'aria-hidden': 'true', style: `background-image:url('${a.img}')` }) : null,
+          art,
+          h('p', { class: 'dh-phase', text: String(a.anno) }),
+          h('h3', { class: 'dh-title arm-name', id: 'arm-title', text: a.nome }),
+          h('p', { class: 'dh-series', text: a.nota })),
+        sec('is-plot', 'La storia', h('p', { class: 'dos-plot', text: a.storia })),
+        sec('is-intel', 'Dove trovarla',
+          h('ul', { class: 'arm-albi' }, ...a.albi.map(([albo, anno, cosa]) => h('li', {},
+            h('b', { text: albo }), h('span', { class: 'arm-anno', text: anno }), h('p', { text: cosa })))),
+          vol ? h('button', { type: 'button', class: 'arm-vol', 'aria-label': `Nel tuo volume, numero ${a.volume[0]}: ${vol.storia}. Apri il dossier`, onclick: () => apriVolume(a.volume[0] - 1) },
+            h('span', { class: 'arm-vol-cover paper', 'aria-hidden': 'true' }, h('img', { src: vol.img, alt: '', decoding: 'async' })),
+            h('span', { class: 'arm-vol-body' },
+              h('span', { class: 'arm-vol-k', text: `Nel tuo volume · N.${pad(a.volume[0])}` }),
+              h('b', { text: vol.storia }),
+              h('span', { text: a.volume[1] })),
+            h('span', { class: 'arm-go', 'aria-hidden': 'true', html: ICON.go })) : null),
+        sec('is-diary', 'Lo sapevi?', h('p', { class: 'film-text', text: a.aneddoto })),
+        h('button', { type: 'button', class: 'arm-next', onclick: () => fill(i + 1, 1) },
+          h('span', { text: i + 1 === list.length ? 'Ricomincia dalla prima' : 'La prossima' }),
+          h('b', { text: next.nome }), h('span', { class: 'arm-go', 'aria-hidden': 'true', html: ICON.go }))
+      ].filter(Boolean));
+      const ril = box.querySelector('.arm-art');
+      if (a.img) livingObject(ril, box.querySelector('.dh'));
+      scroll.scrollTop = 0;
+      dlg.classList.remove('is-scrolled');
+      if (dir) {
+        box.style.setProperty('--swap-from', `${dir * 24}px`);
+        box.classList.remove('is-swapping'); void box.offsetWidth; box.classList.add('is-swapping');
+      }
+    }
+    function open(k, n) {
+      kind = k;
+      fill(n);
+      if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+      scroll.focus({ preventScroll: true });
+      document.documentElement.classList.add('no-scroll');
+    }
+    function close() {
+      if (!dlg.open || dlg.classList.contains('is-closing')) return;
+      if (prefersReducedMotion()) { dlg.close(); return; }
+      dlg.classList.add('is-closing');
+      setTimeout(() => { dlg.close(); dlg.classList.remove('is-closing'); }, 230);
+    }
+    function apriVolume(n) {
+      dlg.close();
+      location.hash = 'lettura';
+      setTimeout(() => Reading.open(n), 120);
+    }
+    function init() {
+      $('#arm-close').addEventListener('click', close);
+      $('#arm-prev').addEventListener('click', () => fill(i - 1, -1));
+      $('#arm-next').addEventListener('click', () => fill(i + 1, 1));
+      scroll.addEventListener('scroll', () => dlg.classList.toggle('is-scrolled', scroll.scrollTop > 24), { passive: true });
+      dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+      dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });
+      dlg.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') fill(i + 1, 1);
+        if (e.key === 'ArrowLeft') fill(i - 1, -1);
+      });
+      dlg.addEventListener('close', () => {
+        document.documentElement.classList.remove('no-scroll');
+        // la fila torna sull'ultima armatura guardata
+        const card = cardOf(), rail = card?.closest('.rail');
+        if (!rail || !rail.clientWidth) return;
+        const r = card.getBoundingClientRect(), rr = rail.getBoundingClientRect();
+        rail.scrollLeft += r.left - rr.left - (rail.clientWidth - r.width) / 2;
+        card.focus({ preventScroll: true });
+      });
+      swipeSheet(dlg, scroll, (d) => fill(i + d, d));
+    }
+    return { open, init };
+  })();
+
+  // la locandina del film da cui viene una canzone
+  const posterDi = (c) => (FILM.find((f) => c.film.startsWith(`${f.titolo} (`)) || FILM[0]).poster;
 
   /* --- Film --- */
   function filmCard(f, i) {
@@ -3548,77 +4187,91 @@ const Media = (() => {
         : h('span', { class: 'mx-poster is-gen', 'aria-hidden': 'true' },
             h('span', { class: 'mx-poster-year', text: String(f.anno) }),
             h('span', { class: 'mx-poster-title', text: f.titolo })),
-      h('span', { class: 'mx-film-meta', text: String(f.anno) }),
-      h('b', { class: 'mx-film-title', text: f.titolo }),
-      h('span', { class: 'mx-film-role', text: f.ruolo }),
-      f.spoiler
-        ? h('button', { type: 'button', class: 'mx-spoiler', 'aria-expanded': 'false', 'aria-label': 'Spoiler sul finale: tocca per leggerlo' },
-            h('span', { class: 'mx-spoiler-tag', 'aria-hidden': 'true', text: 'Spoiler · tocca per leggere' }),
-            h('span', { class: 'mx-spoiler-text', text: f.spoiler }))
-        : null,
-      f.fumetto
-        ? h('button', { type: 'button', class: 'mx-comic-link', 'data-story': String(f.fumetto - 1), 'aria-label': `Nel fumetto: N.${pad(f.fumetto)}, ${STORIES[f.fumetto - 1].storia}` },
-            h('span', { text: `Nel fumetto · N.${pad(f.fumetto)}` }), h('span', { 'aria-hidden': 'true', html: '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>' }))
-        : null,
-      f.id
-        ? h('a', { class: 'mx-disney', href: DISNEY_URL(f.id), target: '_blank', rel: 'noopener', 'aria-label': `Guarda ${f.titolo} su Disney+`, html: `Disney+ ${ICON.ext}` })
-        : h('span', { class: 'mx-disney is-cinema', text: 'Al cinema' })
+      h('div', { class: 'mx-film-body' },
+        h('span', { class: 'mx-film-meta', text: String(f.anno) }),
+        h('b', { class: 'mx-film-title', text: f.titolo }),
+        h('span', { class: 'mx-film-role', text: f.ruolo }),
+        f.spoiler
+          ? h('button', { type: 'button', class: 'mx-spoiler', 'aria-expanded': 'false', 'aria-label': 'Spoiler sul finale: tocca per leggerlo' },
+              h('span', { class: 'mx-spoiler-tag', 'aria-hidden': 'true', text: 'Spoiler' }),
+              h('span', { class: 'mx-spoiler-text', text: f.spoiler }))
+          : null,
+        h('div', { class: 'mx-film-go' },
+          f.id
+            ? h('a', { class: 'mx-disney', href: DISNEY_URL(f.id), target: '_blank', rel: 'noopener', 'aria-label': `Guarda ${f.titolo} su Disney+`, html: `Disney+ ${ICON.ext}` })
+            : h('span', { class: 'mx-disney is-cinema', text: 'Al cinema' }),
+          f.fumetto
+            ? h('button', { type: 'button', class: 'mx-comic-link', 'data-story': String(f.fumetto - 1), 'aria-label': `Nel fumetto: N.${pad(f.fumetto)}, ${STORIES[f.fumetto - 1].storia}` },
+                h('span', { text: `Fumetto N.${pad(f.fumetto)}` }), h('span', { 'aria-hidden': 'true', html: ICON.go }))
+            : null))
     );
   }
 
   function render() {
-    // Armature: carta e cinema, ognuna nel suo riquadro
-    const { fumetti, missioni, speciali, film } = ARMATURE;
+    // Armature: tutte quelle dei fumetti in un riquadro, quelle dei film a parte
+    const { film } = ARMATURE;
     $('#media-armature').replaceChildren(
       head('mx-h-arm', 'Armature', 'Dalla latta alla nanotecnologia'),
-      group({ bg: fumetti.find((a) => a.img)?.img, big: '01', num: '', name: 'Nei fumetti', years: `${span(fumetti)} · ${fumetti.length} armature`,
-        text: 'Ogni artista che ha preso in mano la serie ha ridisegnato l\'armatura: ecco le tappe che hanno fatto scuola.',
-        label: 'Armature dei fumetti', items: fumetti.map((a, k) => armorCard(a, k, 'fumetti')) }),
-      group({ bg: missioni.find((a) => a.img)?.img, big: '02', num: '', name: 'Per ogni missione', years: `${span(missioni)} · ${missioni.length} armature`,
-        text: 'Quando l\'armatura di sempre non basta, Tony ne costruisce una su misura. Per lo spazio, per il gelo, o per un amico da fermare.',
-        label: 'Armature dei fumetti per missioni speciali', items: missioni.map((a, k) => armorCard(a, k, 'missioni')) }),
-      group({ bg: speciali.find((a) => a.img)?.img, big: '03', num: '', name: 'Speciali', years: `${span(speciali)} · ${speciali.length} armature`,
-        text: 'Quelle fatte per gli altri, quelle nate copiando le sue, e quella del suo lato peggiore.',
-        label: 'Armature speciali dei fumetti', items: speciali.map((a, k) => armorCard(a, k, 'speciali')) }),
-      group({ bg: 'assets/film/iron-man.webp', big: '04', num: '', name: 'Nei film', years: `${span(film)} · ${film.length} armature`,
+      comicGroup(),
+      group({ bg: 'assets/film/iron-man.webp', name: 'Nei film', years: `${span(film)} · ${film.length} armature`,
         text: 'Nei film Tony ne costruisce più di ottanta. Queste sono le più importanti, dalla grotta allo schiocco finale.',
         label: 'Armature dei film', items: film.map((a, k) => armorCard(a, k, 'film')) })
     );
 
-    // Canzoni: una scaletta divisa in due lati, come un disco. In ogni brano prima la scena, poi chi la suona
+    // Canzoni: due lati, come un disco. I brani stanno sotto il loro film; ogni riga è un vinile da toccare
     const year = (c) => Number(c.film.match(/\d{4}/)[0]);
-    const side = (list, from, tag, name, bg) => h('section', { class: 'phase mx-group mx-tracks' },
-      h('span', { class: 'phase-bg', 'aria-hidden': 'true', style: `background-image:url('${bg}')` }),
-      h('div', { class: 'phase-head mx-group-head' },
-        h('span', { class: 'phase-num', text: tag }),
-        h('span', { class: 'phase-name', text: name }),
-        h('span', { class: 'phase-years', text: `${span(list.map((c) => ({ anno: year(c) })))} · ${list.length} brani` })
-      ),
-      h('ol', { class: 'mx-tracklist', start: String(from + 1) }, ...list.map((c, k) => h('li', { class: 'mx-track', style: `--k:${k}` },
-        h('span', { class: 'mx-track-n', text: pad(from + k + 1) }),
+    const filmDi = (c) => c.film.replace(/ \(\d{4}\)/, '');
+    const track = (c, k) => h('li', { class: 'mx-track', style: `--k:${k}` },
+      h('a', { class: 'mx-track-link', href: SPOTIFY_URL(c), target: '_blank', rel: 'noopener', 'aria-label': `Ascolta ${c.titolo}, ${c.artista}, su Spotify` },
+        h('span', { class: 'mx-disc', 'aria-hidden': 'true' },
+          h('span', { class: 'mx-disc-label', style: `background-image:url('${posterDi(c)}')` }),
+          h('span', { class: 'mx-disc-play', html: ICON.play })),
         h('span', { class: 'mx-track-body' },
           h('b', { class: 'mx-track-title', text: c.titolo }),
-          h('span', { class: 'mx-track-scene', text: c.scena }),
-          h('span', { class: 'mx-track-artist', text: `${c.artista} · ${c.film}` })
+          h('span', { class: 'mx-track-artist', text: c.artista }),
+          h('span', { class: 'mx-track-scene', text: c.scena }))));
+    const side = (list, tag, name, bg) => {
+      const films = [...new Set(list.map((c) => c.film))];
+      return h('section', { class: 'phase mx-group mx-tracks' },
+        h('span', { class: 'phase-bg', 'aria-hidden': 'true', style: `background-image:url('${bg}')` }),
+        h('div', { class: 'phase-head mx-group-head' },
+          h('span', { class: 'phase-num', text: tag }),
+          h('span', { class: 'phase-name', text: name }),
+          h('span', { class: 'phase-years', text: `${span(list.map((c) => ({ anno: year(c) })))} · ${list.length} brani` })
         ),
-        h('a', { class: 'mx-play', href: SPOTIFY_URL(c), target: '_blank', rel: 'noopener', 'aria-label': `Ascolta ${c.titolo} su Spotify`, html: ICON.play })
-      ))));
+        ...films.map((f) => {
+          const songs = list.filter((c) => c.film === f);
+          return h('div', { class: 'mx-reel' },
+            h('h4', { class: 'mx-reel-head' }, h('b', { text: filmDi(songs[0]) }), h('span', { text: String(year(songs[0])) })),
+            h('ol', { class: 'mx-tracklist' }, ...songs.map((c) => track(c, list.indexOf(c)))));
+        }));
+    };
     const latoA = CANZONI.filter((c) => year(c) <= 2010), latoB = CANZONI.filter((c) => year(c) > 2010);
     $('#media-canzoni').replaceChildren(
       head('mx-h-song', 'Musica', 'La colonna sonora di Tony'),
-      side(latoA, 0, 'Lato A', 'Il rock di Tony', 'assets/film/iron-man-2.webp'),
-      side(latoB, latoA.length, 'Lato B', 'Dal Natale alla battaglia finale', 'assets/film/endgame.webp')
+      side(latoA, 'Lato A', 'Il rock di Tony', 'assets/film/iron-man-2.webp'),
+      side(latoB, 'Lato B', 'Dal Natale alla battaglia finale', 'assets/film/endgame.webp')
     );
 
     // Film: la trilogia e gli Avengers, locandine che scorrono
     const saga = FILM.filter((f) => f.saga), team = FILM.filter((f) => !f.saga);
-    const card = (f) => filmCard(f, FILM.indexOf(f));
+    // lo sfondo del riquadro è la locandina del film che si sta guardando
+    const cine = (films, name, text) => {
+      const amb = ambient();
+      const items = films.map((f) => {
+        const li = filmCard(f, FILM.indexOf(f));
+        li.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') amb.set(f.poster); });
+        return li;
+      });
+      const box = group({ name, years: `${span(films)} · ${films.length} film`, text, label: name, items, onItem: (k) => amb.set(films[k].poster) });
+      box.classList.add('is-cine');
+      box.prepend(amb.el);
+      return box;
+    };
     $('#media-film').replaceChildren(
       head('mx-h-film', 'Film', 'Tony Stark al cinema'),
-      group({ bg: saga.find((f) => f.poster)?.poster, big: '01', num: '', name: 'La trilogia di Iron Man', years: `${span(saga)} · ${saga.length} film`,
-        text: 'I tre film tutti suoi: dalla grotta in Afghanistan al Natale contro il Mandarino.', label: 'La trilogia di Iron Man', items: saga.map(card) }),
-      group({ bg: team.find((f) => f.poster)?.poster, big: '02', num: '', name: 'Con gli Avengers', years: `${span(team)} · ${team.length} film`,
-        text: 'Da New York a Titano, fino all\'ultima battaglia: Tony guida la squadra e poi la salva.', label: 'Film con gli Avengers', items: team.map(card) })
+      cine(saga, 'La trilogia di Iron Man', 'I tre film tutti suoi: dalla grotta in Afghanistan al Natale contro il Mandarino.'),
+      cine(team, 'Con gli Avengers', 'Da New York a Titano, fino all\'ultima battaglia: Tony guida la squadra e poi la salva.')
     );
   }
 
@@ -3667,7 +4320,7 @@ const Media = (() => {
     vi = (i + list.length) % list.length;
     const c = list[vi];
     // l'immagine grande, anche lei in rilievo: ondeggia piano e segue il mouse o il dito
-    const box = rilievoBox(c.img, { alt: c.titolo, loading: 'eager' });
+    const box = rilievoBox(c.img, { alt: c.titolo, loading: 'eager', salta: true });
     $('#viewer-art').replaceChildren(box || h('img', { src: c.img, alt: c.titolo, decoding: 'async' }));
     $('#viewer-title').textContent = c.titolo;
     $('#viewer-meta').textContent = c.meta;
@@ -4044,6 +4697,8 @@ const Media = (() => {
     const action = h('div', { class: 'hg-action' });
     // niente frecce: cambia da solo, col dito o con i puntini. Tutto ha altezza fissa,
     // così il palco è identico nelle tre sezioni e sotto non salta niente
+    const amb = o.sfondo ? ambient() : null;
+    if (amb) box.append(amb.el);
     box.append(stage, h('div', { class: 'hg-cap' }, label), segBar, action);
 
     let cur = o.start ?? 0;
@@ -4064,7 +4719,9 @@ const Media = (() => {
         const op = a <= 1.4 ? 1 : a <= 2 ? lerp(1, 0.5, (a - 1.4) / 0.6) : Math.max(0, 0.5 - (a - 2) * 1.3);
         f.style.transform = `translateX(calc(-50% + ${(Math.sign(k) * x).toFixed(1)}px)) scale(${sc.toFixed(3)})`;
         f.style.opacity = op.toFixed(2);
-        f.style.filter = t2 > 0 ? `brightness(${br.toFixed(2)}) grayscale(${t2.toFixed(2)}) blur(${(t2 * 2.5).toFixed(1)}px)` : `brightness(${br.toFixed(2)})`;
+        // locandine e dischi si scuriscono con un velo: i filtri in Safari li disegnavano a pezzi
+        if (!o.statue) f.style.setProperty('--dim', (1 - br).toFixed(2));
+        else f.style.filter = t2 > 0 ? `brightness(${br.toFixed(2)}) grayscale(${t2.toFixed(2)}) blur(${(t2 * 2.5).toFixed(1)}px)` : `brightness(${br.toFixed(2)})`;
         f.style.zIndex = String(10 - Math.round(a * 2));
         f.classList.toggle('is-center', a < 0.5);
         f.style.pointerEvents = a > 1.6 ? 'none' : '';
@@ -4074,6 +4731,7 @@ const Media = (() => {
       const it = items[cur];
       name.textContent = o.name(it);
       meta.textContent = o.meta(it);
+      amb?.set(o.sfondo(it));
       action.replaceChildren(...(o.action ? [o.action(it)].filter(Boolean) : []));
       fitName();
       label.classList.remove('is-in'); void label.offsetWidth; label.classList.add('is-in');
@@ -4218,19 +4876,18 @@ const Media = (() => {
       section: 'film', label: 'I film di Tony: frecce per sfogliare, Invio per la sua scheda',
       start: 0, g1: 0.36, max1: 190, g2: 0.6, max2: 330,
       fig: (f) => h('button', { type: 'button', 'aria-label': f.titolo }, h('img', { src: f.poster, alt: '', decoding: 'async', draggable: 'false' })),
-      name: (f) => f.titolo, meta: (f) => String(f.anno),
+      name: (f) => f.titolo, meta: (f) => String(f.anno), sfondo: (f) => f.poster,
       action: (f) => (f.id
         ? h('a', { class: 'hg-go', href: DISNEY_URL(f.id), target: '_blank', rel: 'noopener', 'aria-label': `Guarda ${f.titolo} su Disney+`, html: `Guarda su Disney+ ${ICON.ext}` })
         : h('span', { class: 'hg-go is-cinema', text: 'Al cinema' })),
       open: (i) => spot($('#media-film').querySelector(`.mx-poster[data-i="${FILM.indexOf(films[i])}"]`)?.closest('li')),
     });
-    const poster = (c) => (FILM.find((f) => c.film.startsWith(`${f.titolo} (`)) || FILM[0]).poster;
     stages.canzoni = carousel('disc', CANZONI, {
       section: 'canzoni', label: 'Le canzoni dei film: frecce per sfogliare, Invio per ascoltare su Spotify',
       start: 0, g1: 0.36, max1: 190, g2: 0.6, max2: 330,
       fig: (c) => h('button', { type: 'button', 'aria-label': `${c.titolo}, ${c.artista}` },
-        h('span', { class: 'disc', 'aria-hidden': 'true' }, h('span', { class: 'disc-label', style: `background-image:url('${poster(c)}')` }))),
-      name: (c) => c.titolo, meta: (c) => `${c.artista} · ${c.film.replace(/ \(\d{4}\)/, "")}`,
+        h('span', { class: 'disc', 'aria-hidden': 'true' }, h('span', { class: 'disc-label', style: `background-image:url('${posterDi(c)}')` }))),
+      name: (c) => c.titolo, sfondo: posterDi, meta: (c) => `${c.artista} · ${c.film.replace(/ \(\d{4}\)/, "")}`,
       action: (c) => h('a', { class: 'hg-go is-spotify', href: SPOTIFY_URL(c), target: '_blank', rel: 'noopener', 'aria-label': `Ascolta ${c.titolo} su Spotify`, html: `${ICON.play} Ascolta su Spotify` }),
       open: (i) => window.open(SPOTIFY_URL(CANZONI[i]), '_blank', 'noopener'),
     });
@@ -4288,10 +4945,8 @@ const Media = (() => {
         (on ? card.querySelector('.mx-flip-back') : card.querySelector('.mx-front .mx-flip')).focus({ preventScroll: true });
         return;
       }
-      const b = e.target.closest('button.mx-arm-art');
-      if (!b) return;
-      const items = ARMATURE[b.dataset.kind].filter((a) => a.img);
-      openViewer(items.map((a) => ({ img: a.img, titolo: a.nome, meta: `${a.dove} · ${a.anno}` })), items.indexOf(ARMATURE[b.dataset.kind][Number(b.dataset.i)]), true);
+      const b = e.target.closest('.mx-open');
+      if (b) storia.open(b.dataset.kind, Number(b.dataset.i));
     });
     $('#media-film').addEventListener('click', (e) => {
       // riquadro spoiler: un tocco scopre il testo, un altro lo ricopre
@@ -4305,12 +4960,13 @@ const Media = (() => {
     });
 
     sala.init();
+    storia.init();
     livingObject($('#viewer-art'), viewer);
     $('#viewer-close').addEventListener('click', () => viewer.close());
     $('#viewer-prev').addEventListener('click', () => show(vi - 1));
     $('#viewer-next').addEventListener('click', () => show(vi + 1));
     viewer.addEventListener('close', () => {
-      document.documentElement.classList.remove('no-scroll');
+      if (!$('#armor').open) document.documentElement.classList.remove('no-scroll'); // aperto dalla storia: il foglio è ancora lì sotto
       if (opener && opener.isConnected) opener.focus({ preventScroll: true });
     });
     viewer.addEventListener('click', (e) => { if (e.target === viewer) viewer.close(); });
@@ -4363,32 +5019,75 @@ const Gift = (() => {
 
   /* Coda della nuvoletta: un cuneo curvo disegnato in SVG (riempimento bianco che copre il bordo
      della nuvoletta, contorno solo sui due lati), così l'attacco è pulito */
-  function tail(side) {
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('class', 'cm-tail');
-    svg.setAttribute('viewBox', '0 0 34 30');
-    svg.setAttribute('aria-hidden', 'true');
-    // base orizzontale (coda in alto o in basso) oppure verticale (coda a destra o a sinistra)
-    svg.innerHTML = side
-      ? '<path d="M1 2 C 10 9, 20 15, 32 27 C 19 21, 10 19, 1 18"/>'
-      : '<path d="M2 1 C 10 10, 18 20, 31 28 C 24 18, 22 9, 22 1"/>';
-    return svg;
+  /* Il contorno della nuvoletta: un tratto unico, a misura del testo, con la coda che va verso la bocca di chi parla.
+     Sotto c'è la stessa forma in nero, spostata di poco: il segno viene più spesso in basso a destra, come a china */
+  const SVG = 'http://www.w3.org/2000/svg';
+  function mouth(el) {
+    const panel = el.closest('.cm-panel');
+    if (!panel) { // sopra i buoni parla la testa nel tondo
+      const a = el.parentElement.querySelector('.vc-intro-art');
+      return [a.offsetLeft + a.offsetWidth * 0.62 - el.offsetLeft, a.offsetTop + a.offsetHeight * 0.72 - el.offsetTop];
+    }
+    const f = panel.querySelector('.cm-figure');
+    let x = f.offsetLeft + f.offsetWidth * (panel.dataset.step === '3' ? 0.38 : 0.62);
+    let y = f.offsetTop + f.offsetHeight * 0.315;
+    for (let n = el; n && n !== panel; n = n.offsetParent) { x -= n.offsetLeft; y -= n.offsetTop; }
+    return [x, y];
   }
+  function ink(el) {
+    const a = el.offsetWidth / 2;
+    const b = el.offsetHeight / 2;
+    const svg = el.querySelector('.cm-ink');
+    if (!a || !svg) return;
+    const [mx, my] = mouth(el);
+    const pow = (v) => Math.sign(v) * Math.abs(v) ** 0.78;
+    const at = (t) => { // ovale un po' squadrato, con la mano che trema appena
+      const r = 1 + 0.008 * Math.sin(3 * t + a) + 0.005 * Math.sin(5 * t + b);
+      return [a + a * r * pow(Math.cos(t)), b + b * r * pow(Math.sin(t))];
+    };
+    const t0 = Math.atan2((my - b) / b, (mx - a) / a);
+    const [ex, ey] = at(t0);
+    const dist = Math.hypot(mx - ex, my - ey) || 1;
+    const dx = (mx - ex) / dist;
+    const dy = (my - ey) / dist;
+    const len = Math.max(12, Math.min(30, dist * 0.6));
+    const d = 9 / Math.min(a, b * 1.6);
+    const n = 110;
+    const pts = Array.from({ length: n + 1 }, (_, i) => at(t0 + d + (i / n) * (2 * Math.PI - 2 * d)));
+    const p = ([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`;
+    const tip = [ex + dx * len, ey + dy * len];
+    const bend = (q) => [(q[0] + tip[0]) / 2 - dy * 4, (q[1] + tip[1]) / 2 + dx * 4];
+    const path = `M${pts.map(p).join('L')}Q${p(bend(pts[n]))} ${p(tip)}Q${p(bend(pts[0]))} ${p(pts[0])}Z`;
+    svg.querySelectorAll('path').forEach((e) => e.setAttribute('d', path));
+  }
+  const inker = 'ResizeObserver' in window ? new ResizeObserver((list) => list.forEach((e) => ink(e.target))) : null;
 
   /* Nuvoletta: testo diviso in parole, che compaiono una dopo l'altra quando il personaggio parla */
   function balloon(el, text) {
     const words = text.split(/\s+/);
     const p = h('p', { class: 'cm-text' });
     words.forEach((w, i) => {
-      p.append(h('span', { class: 'cm-word', style: `--w:${i}`, text: w }));
+      const forte = /^\*.+\*$/.test(w);
+      p.append(h('span', { class: `cm-word${forte ? ' cm-forte' : ''}`, style: `--w:${i}`, text: forte ? w.slice(1, -1) : w }));
       if (i < words.length - 1) p.append(' ');
     });
-    el.replaceChildren(p, tail(/tail-(left|right)/.test(el.className)));
-    el.setAttribute('aria-label', text);
+    const svg = document.createElementNS(SVG, 'svg');
+    svg.setAttribute('class', 'cm-ink');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.innerHTML = '<path class="ink-b"/><path class="ink-a"/>';
+    el.replaceChildren(svg, p);
+    el.setAttribute('aria-label', text.replace(/\*/g, ''));
     el.style.setProperty('--words', String(words.length));
+    if (inker) inker.observe(el); else requestAnimationFrame(() => ink(el));
+  }
+
+  /* Onomatopee: una lettera per volta, sempre più grandi */
+  function sfx(el) {
+    el.replaceChildren(...[...el.textContent.trim()].map((c, i) => h('b', { style: `--i:${i}`, text: c })));
   }
 
   function fill() {
+    document.querySelectorAll('.cm-sfx').forEach(sfx);
     $('#cm-caption').textContent = FUMETTO.didascalia;
     FUMETTO.vignette.forEach((t, k) => balloon($(`#cm-b${k + 1}`), t));
     balloon($('#vc-intro-text'), FUMETTO.sorpresa);
@@ -4410,21 +5109,22 @@ const Gift = (() => {
     if (withV) {
       $('#bn-kicker').textContent = BUONI.presenta || '';
       $('#bn-title').textContent = BUONI.titolo;
-      $('#bn-list').replaceChildren(...BUONI.lista.map((b, i) => h('li', { class: 'bn-ticket', style: `--k:${i}` },
-        h('div', { class: 'bn-stub', 'aria-hidden': 'true' },
-          h('span', { class: 'bn-stub-label', text: 'Buono' }),
-          h('b', { class: 'bn-stub-n', text: String(i + 1).padStart(2, '0') })
-        ),
-        h('div', { class: 'bn-main' },
-          h('p', { class: 'bn-for', text: 'Valido per' }),
-          h('h4', { class: 'bn-name', text: b.titolo }),
-          h('p', { class: 'bn-text', text: b.testo }),
-          h('div', { class: 'bn-foot' },
-            h('span', { class: 'bn-serial', 'aria-hidden': 'true', text: `SI-2512-${String(i + 1).padStart(2, '0')}` }),
-            h('span', { class: 'bn-sign' }, h('small', { text: 'Firmato' }), h('b', { text: BUONI.firma || LETTERA.firma }))
-          )
-        )
-      )));
+      $('#bn-list').replaceChildren(...BUONI.lista.map((b, i) => {
+        const card = h('div', { class: 'bn-card' },
+          h('span', { class: 'bn-ombra', 'aria-hidden': 'true' }), h('span', { class: 'bn-spessore', 'aria-hidden': 'true' }), h('span', { class: 'bn-carta', 'aria-hidden': 'true' }),
+          h('div', { class: 'bn-stub', 'aria-hidden': 'true' }, h('b', { text: String(i + 1) })),
+          h('div', { class: 'bn-main' },
+            h('h4', { class: 'bn-name', text: b.titolo }),
+            h('p', { class: 'bn-text', text: b.testo }),
+            h('span', { class: 'bn-sign', text: BUONI.firma || LETTERA.firma })
+          ));
+        const li = h('li', { class: 'bn-ticket', style: `--k:${i}` }, card);
+        // si inclina sotto il dito e si solleva un poco, come un biglietto preso in mano
+        livingObject(card, li);
+        li.addEventListener('pointerdown', () => li.classList.add('is-presa'));
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => li.addEventListener(t, () => li.classList.remove('is-presa')));
+        return li;
+      }));
     }
     const n = withV ? 3 : 2;
     $('#gift-dots').replaceChildren(...Array.from({ length: n }, () => h('i')));
@@ -4553,6 +5253,7 @@ const Gift = (() => {
     $('#gift-more').addEventListener('click', goNext);
     $('#cm-next').addEventListener('click', goNext);
     $('#page-comic').addEventListener('click', advance);
+    livingObject($('#cm-grid'), $('#page-comic')); // la tavola si inclina col dito o col mouse, e da ferma ondeggia piano
     pages.addEventListener('scroll', syncDots, { passive: true });
     dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
     dlg.addEventListener('close', () => {

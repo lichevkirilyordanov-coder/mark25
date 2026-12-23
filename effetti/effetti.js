@@ -101,8 +101,9 @@
     cancelAnimationFrame(moto); moto = 0; tela.remove(); attivo = null; preso = false;
   }
   async function attiva(el) {
-    if (attivo && attivo.el === el) return attivo.pronto;
-    const v = voci[el.dataset.effetto]; if (!v || !avvia()) return;
+    const v = voci[el.dataset.effetto];
+    if (attivo && attivo.el === el && attivo.v === v) return attivo.pronto; // stesso riquadro ma figura diversa: si ricarica
+    if (!v || !avvia()) return;
     lascia(); posa = {}; const io = ++turno, q = attivo = { el, v, t: null };
     return q.pronto = carica(v).then(t => {
       if (io !== turno || attivo !== q) return;
@@ -144,6 +145,6 @@
     cancelAnimationFrame(moto); moto = 0; giro = meta = g; vel = 0; disegna(g, o); const gl = tela.getContext('webgl2'), p = new Uint8Array(tela.width * tela.height * 4);
     gl.readPixels(0, 0, tela.width, tela.height, gl.RGBA, gl.UNSIGNED_BYTE, p); return p;
   }
-  window.Effetti = { cerca, attiva, muovi, spegni, fotogramma, stato: () => ({ attivo: attivo && attivo.el.dataset.effetto, pronto: !!(attivo && attivo.t), tavole: trame.size, densita, fermo: !moto }) };
+  window.Effetti = { cerca, attiva, muovi, spegni, fotogramma, stato: () => ({ attivo: attivo && attivo.v.file, pronto: !!(attivo && attivo.t), tavole: trame.size, densita, fermo: !moto }) };
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', () => cerca()); else cerca();
 })();
