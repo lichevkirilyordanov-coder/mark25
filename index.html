@@ -26,8 +26,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" href="assets/fonts/stark-bold.otf" as="font" type="font/otf" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bangers&family=Bebas+Neue&family=Patrick+Hand&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=2737">
-  <script src="js/app.js?v=2737" defer></script>
+  <link rel="stylesheet" href="css/style.css?v=2755">
+  <script src="js/app.js?v=2755" defer></script>
 </head>
 <body>
   <h1 class="sr-only">STARK OS — Archivio personale di Marco</h1>
@@ -55,8 +55,8 @@
     <div class="intro-line" aria-hidden="true"></div>
     <div class="intro-load" id="intro-load" aria-hidden="true"></div>
     <!-- Per saltare bisogna tenere premuto: un tocco per sbaglio non fa niente -->
-    <button type="button" class="intro-skip" id="intro-skip" aria-label="Salta intro (tieni premuto, oppure Esc)">
-      <span class="skip-label">Tieni premuto per saltare</span>
+    <button type="button" class="intro-skip" id="intro-skip" aria-label="Salta intro (tenga premuto, oppure Esc)">
+      <span class="skip-label">Tenga premuto per saltare</span>
       <span class="skip-bar" aria-hidden="true"></span>
     </button>
   </section>
@@ -87,7 +87,7 @@
 
       <div class="jv-quick" id="jv-quick" role="group" aria-label="Risposte rapide" hidden></div>
       <form class="jv-input" id="q-form" autocomplete="off" novalidate>
-        <label for="q-input" class="sr-only">La tua risposta</label>
+        <label for="q-input" class="sr-only">La sua risposta</label>
         <div class="jv-field" id="jv-field">
           <input id="q-input" name="risposta" type="text" autocapitalize="off" autocorrect="off"
                  spellcheck="false" enterkeyhint="send" placeholder="Un attimo…">
@@ -237,13 +237,13 @@
             <h3 id="phases-h"><span class="st-word st-years" id="phases-word"><b>60</b> anni</span><span class="st-sub" id="phases-sub">in quattro fasi</span></h3>
           </div>
           <!-- le quattro fasi in una linea che si riempie leggendo: è anche l'indice, un tocco porta alla fase -->
-          <nav class="read-map" id="read-map" aria-label="Le fasi e le tue letture"></nav>
+          <nav class="read-map" id="read-map" aria-label="Le fasi e le letture"></nav>
           <div id="story-list"></div>
         </section>
 
         <div class="backup">
           <p class="kicker">Backup dei progressi</p>
-          <p class="backup-text">Letture, voti e note restano su questo dispositivo. Esportali in un file per ritrovarli su un altro.</p>
+          <p class="backup-text">Letture, voti e note restano su questo dispositivo. Con un file li ritrova anche su un altro.</p>
           <div class="backup-actions">
             <button type="button" class="pill-btn" id="export-btn">Esporta</button>
             <button type="button" class="pill-btn" id="import-btn">Importa</button>
@@ -381,14 +381,14 @@
             </section>
 
             <section class="dos-sec diary" aria-labelledby="dos-diary-h">
-              <h4 class="dos-h is-diary" id="dos-diary-h">Il tuo diario</h4>
+              <h4 class="dos-h is-diary" id="dos-diary-h">Diario</h4>
               <div class="diary-card">
                 <div class="diary-rate">
-                  <span>Il tuo voto</span>
+                  <span>Voto</span>
                   <div class="stars" id="dos-stars" role="group" aria-label="Voto"></div>
                 </div>
                 <label class="sr-only" for="dos-note">Nota personale</label>
-                <textarea class="note" id="dos-note" rows="3" maxlength="5000" placeholder="Una vignetta, una battuta, cosa ne pensi…"></textarea>
+                <textarea class="note" id="dos-note" rows="3" maxlength="5000" placeholder="Una vignetta, una battuta, cosa ne pensa…"></textarea>
                 <p class="note-saved" id="dos-saved" aria-live="polite"></p>
               </div>
             </section>
@@ -438,7 +438,7 @@
           </div>
         </div>
       </div>
-      <p class="cv-hint" aria-hidden="true">Trascinalo per girarlo</p>
+      <p class="cv-hint" aria-hidden="true">Si gira trascinandolo</p>
     </dialog>
 
     <!-- Il regalo a tutta pagina: la lettera, poi il buono. Pagine verticali, si scorre in giù -->
@@ -589,7 +589,7 @@
         </div>
         <p class="wn-label">J.A.R.V.I.S.</p>
         <p class="wn-text" id="wn-text" role="status"></p>
-        <p class="wn-skip" id="wn-skip">Tocca per continuare</p>
+        <p class="wn-skip" id="wn-skip">Tocchi per continuare</p>
       </div>
     </div>
 

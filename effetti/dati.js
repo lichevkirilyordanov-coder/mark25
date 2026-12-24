@@ -1,7 +1,7 @@
 // Ordine e nomi: cambia qui.
 window.DATI = {
   armature: [
-    {"file": "armature/mark-01", "nome": "Mark 1", "r": 0.5683, "sagoma": 1, "fondo": [82, 85, 86]},
+    {"file": "armature/mark-01", "nome": "Mark 1", "r": 0.5683, "sagoma": 1, "fondo": [82, 85, 86], "bianchi": [0.554, 0.229, 0.023], "ritagli": [0.318, 0.366, 0.05, 0.06, 0.254, 0.643, 0.05, 0.034]},
     {"file": "armature/mark-03", "nome": "Mark 3", "r": 0.408, "sagoma": 1, "fondo": [115, 54, 61]},
     {"file": "armature/mark-05", "nome": "Mark 5", "r": 0.48, "sagoma": 1, "fondo": [102, 66, 71]},
     {"file": "armature/mark-07", "nome": "Mark 7", "r": 0.4012, "sagoma": 1, "fondo": [115, 53, 61]},

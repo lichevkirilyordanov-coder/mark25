@@ -4328,9 +4328,6 @@ button.mx-arm-art:active img { transform: scale(0.97); }
   25% { box-shadow: 0 0 0 2px rgba(143, 227, 255, 0.7), 0 0 28px rgba(143, 227, 255, 0.18); }
   100% { box-shadow: 0 0 0 0 rgba(143, 227, 255, 0); }
 }
-/* in fondo alla pagina il selettore non copre più «Rivedi intro» */
-#panel-media { padding-bottom: 40px; }
-.dash-main:has(#panel-media:not([hidden])) .dash-foot, #panel-media:not([hidden]) ~ .dash-foot { margin-bottom: 64px; }
 @media (prefers-reduced-motion: reduce) {
   .mx-stagebox.is-leaving, .mx-sec.is-leaving { transform: none; }
   .mx-arm.is-spot, .mx-film.is-spot { animation: none; box-shadow: 0 0 0 2px rgba(143, 227, 255, 0.7); }
@@ -4724,7 +4721,7 @@ span.mx-arm-art, span.mx-poster { cursor: default; }
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: translate(calc(var(--sx) + var(--px, 0) * var(--ax)), calc(var(--sy) + var(--py, 0) * var(--ay))) scale(calc(1 + (var(--s) - 1) * 1.3 * var(--pop, 1)));
+  transform: translate(calc(var(--sx) + var(--px, 0) * var(--ax)), calc(var(--sy) + var(--py, 0) * var(--ay))) scale(calc(1 + (var(--s) - 1) * var(--pop, 1)));
   filter: drop-shadow(0 5px 6px rgba(0, 0, 0, 0.55));
 }
 @media (hover: hover) { .ril, .ril-fig { transition: transform 0.25s ease-out; } }
@@ -4737,7 +4734,7 @@ span.mx-arm-art, span.mx-poster { cursor: default; }
   position: static;
   width: 100%;
   height: 100%;
-  transform: translate(calc(var(--sx) + var(--px, 0) * var(--ax)), calc(var(--sy) + var(--py, 0) * var(--ay))) scale(calc(1 + (var(--s) - 1) * 1.3 * var(--pop, 1)));
+  transform: translate(calc(var(--sx) + var(--px, 0) * var(--ax)), calc(var(--sy) + var(--py, 0) * var(--ay))) scale(calc(1 + (var(--s) - 1) * var(--pop, 1)));
   transition: none;
   filter: drop-shadow(0 5px 6px rgba(0, 0, 0, 0.6));
 }
@@ -4847,7 +4844,7 @@ button.mx-arm-art:active .ril { transform: scale(0.97); }
   opacity: calc(0.72 * min(1, var(--pop)));
   transform:
     translate(calc(var(--sx) + (2.6% - var(--px, 0) * var(--ax) * 0.7) * var(--pop) * var(--cade)), calc(var(--sy) + (2.2% - var(--py, 0) * var(--ay) * 0.7) * var(--pop) * var(--cade)))
-    scale(calc(1 + (var(--s) - 1) * 1.1 * var(--pop)));
+    scale(calc(1 + (var(--s) - 1) * var(--pop)));
 }
 .ril .ril-clip .ril-fig, .cover-box .ril-clip .ril-fig, .comic .ril-clip .ril-fig, #book-obj .ril-clip .ril-fig { transition: none;
   position: relative; filter: drop-shadow(0 0 0.7px #000) drop-shadow(0 1px 0.4px rgba(0, 0, 0, 0.9));
@@ -5476,3 +5473,119 @@ button.mx-arm-art:active .ril { transform: scale(0.97); }
 .tel-go[hidden] { display: none; }
 .tel-go:active { transform: scale(0.97); }
 @media (min-width: 768px) { .tel-sheet { inset: 0; width: 460px; height: fit-content; margin: auto; border-radius: 24px; } .tel-sheet .grabber { display: none; } }
+
+/* in basso la pagina si spegne sotto le barre: titoli e card non restano tagliati a metà */
+.dashboard::after {
+  content: ""; position: fixed; left: 0; right: 0; bottom: 0; z-index: 17; pointer-events: none;
+  height: calc(var(--safe-b) + 128px);
+  background: linear-gradient(transparent, rgba(9, 9, 11, 0.86) 48%, #09090b 88%);
+}
+@media (max-width: 767px) { .dashboard:has(#panel-media:not([hidden]) .mx-switch:not(.is-tucked))::after { height: calc(var(--safe-b) + 172px); } }
+@media (max-width: 360px) { .rm-row { gap: 5px; } .rm-era { min-width: 0; flex-grow: 1; flex-basis: auto; } }
+
+/* =====================================================================
+   FUMETTI · profondità vera nell'albo in mano (dossier, primo piano, volume, visore)
+   la copertina è quella originale, intera; la figura è sollevata dalla carta (--alza) e la luce gira su tutto insieme all'albo
+   ===================================================================== */
+.ril-luce { display: none; }
+.comic > .ril-clip, .book-cover > .ril-clip { transform: translateZ(calc(var(--t, 1px) + var(--alza, 8px))); }
+.comic > .ril-clip .ril-fig, .book-cover > .ril-clip .ril-fig, .viewer-art .ril-clip .ril-fig { transform: translate(calc(var(--sx) + var(--px, 0) * var(--ax) * 0.5), calc(var(--sy) + var(--py, 0) * var(--ay) * 0.5)) scale(calc(1 + (var(--s) - 1) * var(--pop, 1))); }
+.comic .ril-luce, .book-cover .ril-luce, .viewer-art .ril-luce {
+  display: block; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light;
+  -webkit-mask: linear-gradient(transparent, transparent) center / 100% 100% no-repeat; mask: linear-gradient(transparent, transparent) center / 100% 100% no-repeat;
+  background: linear-gradient(104deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.1) 38%, rgba(0, 0, 0, 0.12) 56%, rgba(0, 0, 0, 0.7) 100%) calc(50% + var(--rx, 0) * 50%) 0 / 210% 100% no-repeat;
+  transform: translate(calc(var(--sx) + var(--px, 0) * var(--ax) * 0.5), calc(var(--sy) + var(--py, 0) * var(--ay) * 0.5)) scale(calc(1 + (var(--s) - 1) * var(--pop, 1)));
+}
+.is-salto .ril-luce { animation: ril-salto 0.75s 0.16s cubic-bezier(0.3, 1.7, 0.45, 1) backwards; }
+/* la carta patinata: un riflesso largo che si sposta con l'inclinazione, e il lato che si allontana si scurisce */
+.comic-shine {
+  background:
+    radial-gradient(70% 46% at calc(50% + var(--rx, 0) * 62%) calc(26% + var(--ry, 0) * 46%), rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.07) 46%, transparent 72%),
+    linear-gradient(90deg, rgba(0, 0, 0, calc(0.16 + var(--rx, 0) * 0.2)), transparent 46%, rgba(0, 0, 0, calc(0.16 - var(--rx, 0) * 0.2)));
+  background-size: auto; background-position: 0 0;
+}
+/* in primo piano l'albo getta la sua ombra sul fondo: si sposta dalla parte opposta */
+.cv-box::before {
+  content: ""; position: absolute; inset: 5% 3% -3%; z-index: -1; border-radius: 6px; background: rgba(0, 0, 0, 0.72); filter: blur(26px);
+  transform: translateY(18px);
+}
+/* le vignette */
+.vg-back { transform: scale(1.12); }
+.vg.is-in .vg-back { transform: translateY(calc(var(--sc, 0) * 2.6%)) scale(1.05); }
+.vg-fig { transform: scale(1.12); }
+.vg.is-in .vg-fig { transform: translateY(calc(var(--sc, 0) * 2.2%)) scale(1.065); }
+.mx-tab .vg-back, .mx-tab .vg-fig { transform: scale(1.02); }
+.mx-tab[aria-selected="true"] .vg-fig { transform: scale(1.04); }
+.tavola .vg.is-in .vg-back, .tavola .vg.is-in .vg-fig { transition: transform 1.6s var(--out); }
+.tavola .vg.is-in.is-viva .vg-back, .tavola .vg.is-in.is-viva .vg-fig { transition: none; }
+@media (prefers-reduced-motion: reduce) { .is-salto .ril-luce { animation: none; } }
+
+/* MEDIA sul telefono: il palco riempie la prima schermata. Le armature sono più grandi e il titolo sotto non finisce a metà dietro il selettore */
+@media (max-width: 767px) and (orientation: portrait) {
+  .mx-hero .hangar { height: clamp(220px, calc(100svh - var(--safe-t) - var(--safe-b) - 396px), 372px); }
+  .mx-hero { padding-bottom: 76px; min-height: calc(100svh - var(--safe-t) - 58px); }
+}
+/* telefono in orizzontale: le due barre stanno affiancate, non una sopra l'altra sul nome dell'armatura */
+@media (max-height: 480px) and (min-width: 640px) {
+  .tabbar { left: calc(var(--safe-l) + 16px); transform: none; animation: none; }
+  .tab { gap: 6px; padding: 0 13px; }
+  .mx-hero .hangar { height: 168px; }
+  .mx-switch { left: auto; right: calc(var(--safe-r) + 16px); bottom: calc(var(--safe-b) + 21px); }
+  .dashboard::after, .dashboard:has(#panel-media:not([hidden]) .mx-switch:not(.is-tucked))::after { height: calc(var(--safe-b) + 84px); }
+}
+
+/* la domanda di J.A.R.V.I.S. si tocca bene anche quando sta su una riga sola */
+.voice-q { padding-block: 8px; margin-block: -8px; min-height: calc(2.6em + 16px); }
+.voice.is-open .voice-q { min-height: calc(1.3em + 16px); }
+
+/* =====================================================================
+   TASTI · la pillola piena è una sola per schermata, l'azione principale. Il resto è testo con la sua icona,
+   come «Tutte le storie» e «Leggi la storia»
+   ===================================================================== */
+.hg-go, .hg-go.is-cinema, .mx-flip, .mx-disney, .mx-disney.is-cinema, .pill-btn, .foot-next, .quick:not(.is-primary) {
+  min-height: 44px; border: 0; border-radius: 8px; background: none;
+}
+.hg-go { padding: 0 12px; font-size: 15px; }
+.mx-flip { padding: 0 10px; margin-top: 6px; }
+.mx-disney { padding: 0; }
+.mx-film-go { gap: 0 18px; margin-top: 2px; }
+.pill-btn { padding: 0; color: var(--ai-strong); font-weight: 600; }
+.backup-actions { gap: 28px; }
+.quick:not(.is-primary) { min-height: 44px; padding: 0 10px; font-weight: 600; }
+.quick.is-primary { min-height: 44px; padding: 0 20px; }
+@media (hover: hover) {
+  .hg-go:not(.is-cinema):hover, .mx-flip:hover, .mx-disney:not(.is-cinema):hover, .foot-next:hover, .pill-btn:hover, .quick:not(.is-primary):hover { background: none; color: #fff; }
+}
+/* il dossier: da leggere è l'azione principale, letto è un segno di spunta tranquillo */
+.read-btn { border-color: var(--ai); background: var(--ai); color: #04141a; }
+.read-btn.is-on { border-color: var(--ai-line); background: none; color: var(--ai); }
+.read-btn.is-on .read-check { border-color: transparent; background: none; color: var(--ai); }
+.read-btn.is-on .read-check svg { width: 20px; height: 20px; stroke-width: 2.4; }
+
+/* «Rivedi intro» e «Blocca di nuovo» stanno solo nella Home */
+.dash-main:not(:has(#panel-messaggio:not([hidden]))) .dash-foot { display: none; }
+
+/* le file di schede sul computer: sfumano dove ce ne sono altre */
+@media (min-width: 768px) {
+  .rail { --da: 0px; --a: 0px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--da), #000 calc(100% - var(--a)), transparent); mask-image: linear-gradient(90deg, transparent, #000 var(--da), #000 calc(100% - var(--a)), transparent); }
+  .rail.is-prima { --da: 72px; }
+  .rail.is-altre { --a: 96px; }
+}
+
+/* i film sul telefono: locandina più grande, il testo parte dall'alto accanto a lei */
+@media (max-width: 767px) {
+  .mx-rail > li.mx-film { width: min(82vw, 340px); }
+  .mx-film { grid-template-columns: 152px minmax(0, 1fr); gap: 16px; align-items: start; }
+  .mx-film-body { padding-top: 4px; }
+}
+@media (max-width: 360px) { .mx-film { grid-template-columns: 126px minmax(0, 1fr); gap: 14px; } }
+
+/* Quando parla Kiril: il carattere del sito, in un bianco più caldo */
+.phase-text.is-kiril, #story-list .phase-text.is-kiril, .bb-text { color: #f3ead6; }
+.phase-text.is-kiril, #story-list .phase-text.is-kiril { max-width: 52ch; font-size: 16px; line-height: 1.55; text-wrap: pretty; }
+.kiril-firma { display: block; margin-top: 4px; }
+.book-back { padding: 6% 9%; }
+.bb-text { font-size: clamp(11px, 3.4vw, 15px); line-height: 1.45; text-wrap: wrap; }
+.bb-text::first-letter { float: none; margin: 0; font: inherit; color: inherit; }
+/* l'alone dietro al volume si vedeva come un rettangolo grigio */
+.book-glow { display: none; }

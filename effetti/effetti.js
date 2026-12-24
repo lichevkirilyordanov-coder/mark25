@@ -139,7 +139,7 @@
       spinta: o.rilievo === false ? 0 : w * (v.sagoma ? .42 : .2), pagina, libro: !s ? 0 : aperto ? 2 : 1,
       apre: aperto ? .1 + .3 * a : .02 + .5 * Math.sin(Math.min(a, .5) * Math.PI) * (a > .5 ? 1.35 - a * .7 : 1)
     };
-    c.metallo = posa.metallo; c.nitido = posa.nitido; c.lx = posa.lx; c.ly = posa.ly; c.rx = posa.rx || 0; c.pulisci = v.viola || 0;
+    c.metallo = posa.metallo; c.nitido = posa.nitido; c.lx = posa.lx; c.ly = posa.ly; c.rx = posa.rx || 0; c.pulisci = v.viola || 0; c.bianchi = v.bianchi; c.ritagli = v.ritagli;
     if (v.luci && posa.cinema) { // luce da cinema: il quinto numero dice di che gruppo è la lampada (0 reattore, 1 occhi)
       v.lampade = v.lampade || new Float32Array(20).map((_, i) => (v.luci[i >> 2] || [])[i % 4] || 0);
       c.cinema = posa.cinema; c.lampade = v.lampade;

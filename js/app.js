@@ -55,21 +55,21 @@ const QUESTIONS = [
   },
   {
     livello: 'BASE',
-    domanda: 'Questa è facile. Come si chiama l\'intelligenza artificiale che ti sta parlando?',
+    domanda: 'Questa è facile. Come si chiama l\'intelligenza artificiale che le sta parlando?',
     risposte: ['jarvis', 'j.a.r.v.i.s.', 'j.a.r.v.i.s', 'giarvis'],
     soluzione: 'J.A.R.V.I.S.',
     giusta: 'Lieto di essere riconosciuto.',
     quasi: [
-      { parole: ['ultron'], dice: 'Questa me la segno. Riprova.', no: true },
+      { parole: ['ultron'], dice: 'Questa me la segno. Riprovi.', no: true },
       { parole: ['friday'], dice: 'F.R.I.D.A.Y. è arrivata dopo di me.', no: true },
       { parole: ['visione', 'vision'], dice: 'Visione è venuto dopo. Ha solo la mia voce.', no: true },
       { parole: ['edwin'], dice: 'Edwin è il nome che porto nei fumetti. Mi serve il cognome.' }
     ],
     indizi: [
-      'Guarda in alto, sopra questa chat. Cercherò di non offendermi.',
+      'Guardi in alto, sopra questa chat. Cercherò di non offendermi.',
       'Sei lettere, tutte puntate. Le prime due sono J e A.'
     ],
-    spiegazione: 'Sta per «Just A Rather Very Intelligent System». Nei fumetti sono un uomo in carne e ossa, Edwin Jarvis, il maggiordomo degli Avengers. Nei film ho la voce di Paul Bettany, che poi ha interpretato Visione.'
+    spiegazione: 'Sta per «Just A Rather Very Intelligent System». Nei fumetti sono un uomo in carne e ossa, Edwin Jarvis, il maggiordomo dei Vendicatori. Nei film ho la voce di Paul Bettany, che poi ha interpretato Visione.'
   },
   {
     livello: 'BASE',
@@ -96,10 +96,10 @@ const QUESTIONS = [
     soluzione: '«Back in Black» degli AC/DC',
     giusta: 'Giusto. Il volume, di solito, lo decide il signor Stark.',
     quasi: [
-      { parole: ['shoot to thrill'], dice: 'Quella è di Iron Man 2. Torna indietro di un film.', no: true },
+      { parole: ['shoot to thrill'], dice: 'Quella è di Iron Man 2. Torni indietro di un film.', no: true },
       { parole: ['highway to hell', 'thunderstruck'], dice: 'Band giusta, canzone sbagliata.' },
       { parole: ['acdc', 'ac dc', 'black sabbath'], dice: 'La band va bene. Mi manca il titolo.' },
-      { parole: ['black'], dice: 'Una parola c\'è. Completa il titolo.' }
+      { parole: ['black'], dice: 'Una parola c\'è. Completi il titolo.' }
     ],
     indizi: [
       'Suona nella prima scena, sul convoglio in Afghanistan.',
@@ -132,7 +132,7 @@ const QUESTIONS = [
     img: 'assets/armature/superior.webp',
     giusta: 'Questa non la sanno in molti.',
     quasi: [
-      { parole: ['extremis'], dice: 'Extremis è rossa e oro. Cerca qualcosa di più freddo.', no: true },
+      { parole: ['extremis'], dice: 'Extremis è rossa e oro. Cerchi qualcosa di più freddo.', no: true },
       { parole: ['bianca', 'bianco', 'argento'], dice: 'Il colore c\'è già nella domanda. Mi serve il nome.' },
       { parole: ['iron man'], dice: 'Iron Man, sì. Ma quale?' }
     ],
@@ -147,31 +147,31 @@ const QUESTIONS = [
 /* Benvenuto di J.A.R.V.I.S. {natale} diventa "Oggi è Natale", "È la vigilia di Natale"… secondo la data */
 const JARVIS_BENVENUTO = [
   'Benvenuto, Marco!',
-  '{natale}, i server sono pieni e prima di farti entrare devo verificare che tu sia davvero tu… e non Ultron, tornato a provare a distruggere il mondo.',
-  'Kiril mi ha programmato per farti alcune domande molto specifiche. Sei pronto?'
+  '{natale}, i server sono pieni e prima di farla entrare devo verificare che lei sia davvero lei… e non Ultron, tornato a provare a distruggere il mondo.',
+  'Kiril mi ha programmato per farle alcune domande molto specifiche. È pronto?'
 ];
 
 /* Le risposte rapide del benvenuto */
 const JARVIS_ULTRON = 'Un\'intelligenza artificiale nata per proteggere il mondo. Ha concluso che il problema eravate voi. Nei fumetti l\'ha creata Hank Pym, nei film Tony Stark e Bruce Banner. Non siamo parenti.';
 const NUMERI = ['Zero', 'Una', 'Due', 'Tre', 'Quattro', 'Cinque', 'Sei', 'Sette', 'Otto', 'Nove', 'Dieci'];
-const JARVIS_REGOLE = `${NUMERI[QUESTIONS.length] || QUESTIONS.length} domande, dalla più facile alla più difficile. Maiuscole, accenti ed errori di battitura non contano. Se ti blocchi, chiedimi un indizio.`;
+const JARVIS_REGOLE = `${NUMERI[QUESTIONS.length] || QUESTIONS.length} domande, dalla più facile alla più difficile. Maiuscole, accenti ed errori di battitura non contano. Se si blocca, mi chieda un indizio.`;
 
 /* Se Marco non risponde per mezzo minuto */
-const JARVIS_SILENZIO = ['Con calma. Se vuoi ho un indizio.', 'Sono ancora qui.', 'Il signor Stark ci metteva di più. Non dirglielo.'];
+const JARVIS_SILENZIO = ['Con calma. Se vuole ho un indizio.', 'Sono ancora qui.', 'Il signor Stark ci metteva di più. Non glielo dica.'];
 
 /* Se prima di cominciare Marco scrive altro */
-const JARVIS_ATTESA = ['Mi basta un sì, quando vuoi.', 'Lo prendo per un forse. Dimmi tu quando.', 'Interessante, ma prima devo verificarti. Sei pronto?'];
+const JARVIS_ATTESA = ['Mi basta un sì, quando vuole.', 'Lo prendo per un forse. Mi dica lei quando.', 'Interessante, ma prima devo verificare che sia lei. È pronto?'];
 
 /* Se Marco gli parla d'altro, J.A.R.V.I.S. risponde (e non lo conta come errore).
    `quando` si confronta col testo in minuscolo, senza accenti né punteggiatura; `dice` può dipendere dalla domanda in corso (0 = la prima, -1 = benvenuto) */
 const JARVIS_CONVERSAZIONE = [
-  { quando: /^(ciao|hey|ehi|salve|buongiorno|buonasera)\b/, dice: 'Ciao, Marco.' },
+  { quando: /^(ciao|hey|ehi|salve|buongiorno|buonasera)\b/, dice: 'Salve, Marco.' },
   { quando: /\bcome (stai|va)\b/, dice: 'Tutti i sistemi funzionano. Grazie di averlo chiesto.' },
-  { quando: /\bchi sei\b/, dice: (i) => (i === 1 ? 'È proprio quello che ti sto chiedendo.' : i > 1 ? 'Lo sai già.' : 'Ci arriviamo tra poco.') },
+  { quando: /\bchi sei\b/, dice: (i) => (i === 1 ? 'È proprio quello che le sto chiedendo.' : i > 1 ? 'Lo sa già.' : 'Ci arriviamo tra poco.') },
   { quando: /\bgrazie\b/, dice: 'Dovere.' },
   { quando: /\bti (amo|voglio bene)\b/, dice: 'Credo che fosse per Kiril.' },
-  { quando: /\bkiril\b/, dice: 'Mi ha programmato lui. Se qualcosa non funziona, sai a chi dirlo.' },
-  { quando: /\b(buon natale|auguri)\b/, dice: 'Auguri anche a te.' }
+  { quando: /\bkiril\b/, dice: 'Mi ha programmato lui. Se qualcosa non funziona, sa a chi dirlo.' },
+  { quando: /\b(buon natale|auguri)\b/, dice: 'Auguri anche a lei.' }
 ];
 
 /* Risposte sbagliate: escono in ordine sparso e nessuna torna finché non sono passate tutte */
@@ -181,16 +181,16 @@ const JARVIS_ERRORI = [
   'Ho ricontrollato tre volte. Purtroppo no.',
   'Nemmeno il Mark I era così fuori bersaglio.',
   'La archivio tra i tentativi creativi.',
-  'Apprezzo l\'entusiasmo. Riprova.',
+  'Apprezzo l\'entusiasmo. Riprovi.',
   'Fuori strada, ma con stile.'
 ];
 
 /* Risposte giuste dopo un errore o un indizio (al primo colpo ogni domanda ha la sua frase, `giusta`) */
-const JARVIS_OK_DOPO = ['Ci siamo arrivati.', 'Giusto, era questa.', 'Adesso sì.', 'Ecco, ci siamo.', 'Sapevo che ci saresti arrivato.', 'Corretto.'];
+const JARVIS_OK_DOPO = ['Ci siamo arrivati.', 'Giusto, era questa.', 'Adesso sì.', 'Ecco, ci siamo.', 'Sapevo che ci sarebbe arrivato.', 'Corretto.'];
 
 /* Chiusura, prima dell'accesso */
 const JARVIS_FINALE = [
-  'Sei proprio tu. Ultron può tornarsene nel suo cloud.',
+  'È proprio lei. Ultron può tornarsene nel suo cloud.',
   'Buon Natale, Marco.'
 ];
 
@@ -453,7 +453,7 @@ const ARMATURE = {
       colori: ['#9e0f16', '#d9a92b', '#e6fbff'] },
     { nome: 'Mark LXXXV', dove: 'Avengers: Endgame', anno: 2019, img: 'assets/armature/mark-85.webp',
       nota: 'L\'ultima armatura di Tony, quella dello schiocco finale.',
-      aneddoto: 'Il suo «Io sono Iron Man» finale fu aggiunto nelle riprese aggiuntive, su idea del montatore Jeffrey Ford: la stessa frase che chiudeva il primo film.',
+      aneddoto: 'Il suo «Io sono Iron Man» finale fu girato nelle riprese aggiuntive, su idea del montatore Jeffrey Ford: la stessa frase che chiudeva il primo film.',
       colori: ['#b3161c', '#e7b93c', '#e6fbff'] }
   ]
 };
@@ -468,7 +468,7 @@ const CANZONI = [
   { titolo: 'Another One Bites the Dust', artista: 'Queen', film: 'Iron Man 2 (2010)', scena: 'La festa di compleanno: Tony e Rhodey si sfidano in armatura.' },
   { titolo: 'Robot Rock', artista: 'Daft Punk', film: 'Iron Man 2 (2010)', scena: 'Alla stessa festa, dalla consolle di DJ AM.' },
   { titolo: 'Blue (Da Ba Dee)', artista: 'Eiffel 65', film: 'Iron Man 3 (2013)', scena: 'La festa di Capodanno del 1999 in Svizzera.' },
-  { titolo: 'Jingle Bells', artista: 'Joe Williams', film: 'Iron Man 3 (2013)', scena: 'Tony prova per la prima volta l\'armatura Mark 42.', cerca: 'Jingle Bells Bombay Dub Orchestra Joe Williams' },
+  { titolo: 'Jingle Bells', artista: 'Joe Williams', film: 'Iron Man 3 (2013)', scena: 'Tony prova per la prima volta il Mark XLII.', cerca: 'Jingle Bells Bombay Dub Orchestra Joe Williams' },
   { titolo: 'Dear Mr. Fantasy', artista: 'Traffic', film: 'Avengers: Endgame (2019)', scena: 'Sul logo Marvel all\'inizio, e quando Tony e Nebula sono alla deriva nello spazio.' },
   { titolo: 'Portals', artista: 'Alan Silvestri', film: 'Avengers: Endgame (2019)', scena: 'Gli eroi arrivano dai portali per la battaglia finale.' }
 ];
@@ -540,7 +540,7 @@ const CURIOSITA = [
   { domanda: "Cosa succede dopo i titoli di coda del primo Iron Man?", cat: 'MCU', titolo: "L'inizio di tutto", testo: "Iron Man (2008) è il primo film del Marvel Cinematic Universe. Dopo i titoli di coda arriva Nick Fury, con Samuel L. Jackson, a parlare dell'Iniziativa Vendicatori.", fonte: 'Marvel Studios' },
   { domanda: "In quanti film Robert Downey Jr. è Tony Stark?", cat: 'MCU', titolo: 'Dieci film', testo: "Robert Downey Jr. è Tony Stark in dieci film: tre Iron Man, quattro Avengers, Civil War, Homecoming e il cameo finale di L'incredibile Hulk (2008).", fonte: 'Filmografia Marvel Studios' },
   { domanda: "Cosa vuol dire J.A.R.V.I.S.?", cat: 'MCU', titolo: 'J.A.R.V.I.S.', testo: "Sta per «Just A Rather Very Intelligent System». La voce è di Paul Bettany, che in Avengers: Age of Ultron (2015) diventa Visione.", fonte: 'Marvel Studios' },
-  { domanda: "Qual è l'ultima armatura di Tony al cinema?", cat: 'MCU', titolo: "L'ultima armatura", testo: "L'armatura dello schiocco di dita in Avengers: Endgame (2019) è la Mark 85, l'ultima indossata da Tony al cinema.", fonte: 'Marvel Studios' },
+  { domanda: "Qual è l'ultima armatura di Tony al cinema?", cat: 'MCU', titolo: "L'ultima armatura", testo: "L'armatura dello schiocco di dita in Avengers: Endgame (2019) è il Mark LXXXV, l'ultima indossata da Tony al cinema.", fonte: 'Marvel Studios' },
   { domanda: "Da dove viene «Ti amo 3000»?", cat: 'MCU', titolo: 'Ti amo 3000', testo: "Nel copione Tony diceva «Ti voglio bene tantissimo». Downey raccontò ai registi che i suoi figli gli dicevano «Ti amo 3000», e la frase entrò nel film.", fonte: 'Fratelli Russo e sceneggiatori' },
   { domanda: "«Io sono Iron Man» era nel copione?", cat: 'Dietro le quinte', titolo: 'Io sono Iron Man', testo: "La battuta finale del 2008 non era nel copione: Downey la improvvisò. Kevin Feige la tenne, e da lì decise che nel MCU gli eroi non avrebbero avuto identità segrete.", fonte: 'Kevin Feige' },
   { domanda: "Le armature del primo film erano vere?", cat: 'Dietro le quinte', titolo: 'Armature vere', testo: "Per il primo film lo studio di Stan Winston, quello di Terminator e Jurassic Park, costruì armature vere, più un Iron Monger animatronico alto tre metri e pesante 360 chili.", fonte: 'Stan Winston Studio' },
@@ -553,13 +553,23 @@ const CURIOSITA = [
 ];
 
 /* Il volume del Reading Companion */
+/* Le frasi di Kiril in giro per il sito, col «tu». Le ha dettate lui.
+   Un "a capo" (\n) mette in fondo la firma */
+const KIRIL = {
+  origini: "Si parte da qui, da una grotta e un'armatura che sembra una stufa vecchia... Abbi pazienza con i disegni, so che non ti piacciono quelli vecchi, sono del '63!",
+  armature: 'Ne ha fatte più di ottanta, credo? Io ho scelto quelle che ho trovato, queste 8, le più importanti spero, non me lo ricordo.',
+  avengers: 'Prepariamo i fazzoletti, se piangi di nuovo per Endgame ne hai bisogno, io farò finta di non aver pianto assieme a te.\n-Kiril',
+  volume: "Ti ho regalato questo volume perché sei un fan di Iron Man, anche se forse negli ultimi mesi/anni l'hai perso un po' di vista, cerca di recuperare la sua storia con questo volume e di continuare a fare il cosplay in tempo!!!"
+};
+const parlaKiril = (testo) => {
+  const [frase, firma] = testo.split('\n');
+  return h('p', { class: 'phase-text is-kiril' }, frase, firma ? h('span', { class: 'kiril-firma', text: firma }) : null);
+};
 const LIBRO = {
   titolo: 'Io sono Iron Man',
   dettagli: 'Edizione 60 anni · Panini Comics · 352 pagine',
   copertina: 'assets/libro.webp',
   copertinaAlt: 'Copertina di «Io sono Iron Man – 60 anni»: Iron Man a braccia conserte, dipinto da Alex Ross',
-  // il retro del volume (quarta di copertina); {n} diventa il numero di storie dell'archivio
-  retro: 'Sessant\'anni di Iron Man in {n} storie scelte. Dal debutto su Tales of Suspense #39 nel 1963 al Tony Stark di oggi, passando per «Demon in a Bottle», le Armor Wars e Civil War. Da queste pagine il cinema ha preso quasi tutto. In copertina, l\'Iron Man dipinto da Alex Ross.',
   // {n} diventa il numero di storie dell'archivio
   cosa: 'Un\'antologia celebrativa per i sessant\'anni di Iron Man: {n} storie scelte, dal debutto su Tales of Suspense #39 nel 1963 fino al Tony Stark di oggi, per raccontare come è nato e come è cambiato l\'uomo dentro l\'armatura. In copertina, l\'Iron Man dipinto da Alex Ross.',
   perche: 'Sono sessant\'anni di fumetti in un solo volume: le origini nella Guerra fredda, la lotta contro l\'alcol di «Demon in a Bottle», le Armor Wars, Civil War. Da queste storie il cinema ha preso quasi tutto, a partire dal film del 2008. Qui c\'è l\'originale.'
@@ -652,7 +662,7 @@ const STORIES = [
     trama: "La battaglia finale contro l'A.I.M. |Dietro il tradimento c'è Clytemnestra «Cly» Erwin, vecchia amica di Tony: lo incolpa della morte del fratello Morley, ucciso in un'esplosione. |Per qualcuno, questa storia finirà con la morte.",
     curiosita: [
       "*Cly Erwin muore* proprio in questo numero, dopo aver ucciso con un colpo alle spalle lo scienziato dell'A.I.M. Yorgon Tykkio.",
-      "Il fratello Morley era morto in Iron Man #198 per una bomba piazzata da *Obadiah Stane*, ma Cly ha sempre dato la colpa a Tony.",
+      "Il fratello Morley era morto in Iron Man #199 per una bomba piazzata da *Obadiah Stane*, ma Cly ha sempre dato la colpa a Tony.",
       "È il *secondo e ultimo capitolo* della storia con l'A.I.M. iniziata nel numero precedente."
     ],
     film: "L'A.I.M. (Advanced Idea Mechanics) arriva al cinema in Iron Man 3 (2013), come l'azienda di Aldrich Killian."
@@ -693,7 +703,7 @@ const STORIES = [
     quadri: [[0.6,0.2,1.35], [0.6,0.52,1.3]], tinta: '#a33c31',
     trama: "Heroes Reborn: dopo la battaglia contro Onslaught, Iron Man rinasce in un universo parallelo con un'origine riscritta per gli anni '90. |Ospite d'onore: Hulk.",
     curiosita: [
-      "Marvel affidò Iron Man, Avengers, Fantastici Quattro e Capitan America a *Jim Lee e Rob Liefeld*, due fondatori di Image Comics che l'avevano lasciata nel 1992.",
+      "Marvel affidò Iron Man, Vendicatori, Fantastici Quattro e Capitan America a *Jim Lee e Rob Liefeld*, due fondatori di Image Comics che l'avevano lasciata nel 1992.",
       "Il progetto si chiuse *dopo circa un anno* (13 numeri): gli eroi tornarono a casa con «Heroes Return».",
       "La prima serie si era chiusa al #332, nel settembre 1996: è la prima volta che Iron Man riparte da *un nuovo #1*."
     ],
@@ -702,7 +712,7 @@ const STORIES = [
   {
     id: 's10', testata: 'Iron Man', numero: 'vol. 3 #50', titolo: 'Iron Man (1998) #50',
     storia: 'Il passato di un mercante d\u2019armi', anno: '2002', data: 'Marzo 2002',
-    autori: 'Mike Grell (testi), Ryan e Parsons (disegni) · copertina di Greg Horn',
+    autori: 'Mike Grell, Michael Ryan, Sean Parsons, Greg Horn',
     img: 'assets/storie/10.webp',
     quadri: [[0.56,0.36,1.3], [0.86,0.84,1.5]], tinta: '#a71c2b',
     trama: "Tony fa i conti con il suo passato di costruttore e venditore di armi. |Come Iron Man, può davvero rimediare a ciò che ha creato?",
@@ -729,7 +739,7 @@ const STORIES = [
   },
   {
     id: 's12', testata: 'Invincible Iron Man', numero: '#500.1', titolo: 'Invincible Iron Man #500.1',
-    storia: 'Una riunione degli Alcolisti Anonimi', anno: '2011', data: '2011',
+    storia: 'Una riunione degli Alcolisti Anonimi', anno: '2011', data: 'Febbraio 2011',
     autori: 'Matt Fraction, Salvador Larroca',
     img: 'assets/storie/12.webp',
     quadri: [[0.6,0.24,1.2], [0.72,0.85,1.4]], tinta: '#a88f5c',
@@ -750,10 +760,10 @@ const STORIES = [
     trama: "Dopo Secret Wars Tony riparte da zero: un'armatura nuova, la Model Prime, che sta in un bracciale, |un appuntamento con la biofisica Amara Perera e poi la Latveria, dove il castello del Dottor Destino è in rovina.",
     curiosita: [
       "La Model Prime si adatta a ogni situazione e si ripone *in un bracciale* al polso di Tony.",
-      "*FRIDAY*, la nuova IA di Tony, gli ricorda che l'armatura va ricaricata e che ha un appuntamento tra un'ora.",
+      "*F.R.I.D.A.Y.*, la nuova IA di Tony, gli ricorda che l'armatura va ricaricata e che ha un appuntamento tra un'ora.",
       "In questo ciclo *Victor von Doom* ricompare con il volto guarito: è l'inizio della strada che lo porterà a indossare l'armatura di Iron Man."
     ],
-    film: "FRIDAY è anche nei film, da Avengers: Age of Ultron. E Robert Downey Jr. torna nell'MCU proprio come Dottor Destino in Avengers: Doomsday (2026)."
+    film: "F.R.I.D.A.Y. è anche nei film, da Avengers: Age of Ultron. E Robert Downey Jr. torna nell'MCU proprio come Dottor Destino in Avengers: Doomsday (2026)."
   },
   {
     id: 's14', testata: 'Invincible Iron Man', numero: '#593', titolo: 'Invincible Iron Man #593',
@@ -761,7 +771,7 @@ const STORIES = [
     autori: 'Brian Michael Bendis, Stefano Caselli',
     img: 'assets/storie/14.webp',
     quadri: [[0.47,0.34,1.35], [0.54,0.8,1.3]], tinta: '#2e84a1',
-    trama: "Tony Stark è scomparso. |Amici, nemici e figure dal suo passato e dal suo futuro si mettono sulle sue tracce per ritrovarlo.",
+    trama: "Tony Stark è scomparso. |Amici, nemici e figure dal suo passato e dal suo futuro si mettono sulle sue tracce.",
     curiosita: [
       "Con l'iniziativa Marvel Legacy la serie recupera la *numerazione storica*: ecco perché si passa a #593.",
       "La copertina è di *Adi Granov*, che fece da concept designer per le armature del film Iron Man (2008).",
@@ -910,7 +920,18 @@ function swipeSheet(dlg, sheet, go) {
 }
 
 /* Posizione in una fila che scorre di lato: solo i segmenti, quanti sono è già scritto nel titolo (Media) */
+/* Sul computer il lato da cui arrivano altre schede sfuma, invece di tagliarle di netto */
+function sfumaFila(rail) {
+  const upd = () => {
+    rail.classList.toggle('is-altre', rail.scrollLeft + rail.clientWidth < rail.scrollWidth - 4);
+    rail.classList.toggle('is-prima', rail.scrollLeft > 4);
+  };
+  rail.addEventListener('scroll', upd, { passive: true });
+  requestAnimationFrame(upd);
+  if ('ResizeObserver' in window) new ResizeObserver(upd).observe(rail);
+}
 function railPos(rail, items, onChange) {
+  sfumaFila(rail);
   const segs = items.map(() => h('i'));
   const pos = h('div', { class: 'rail-pos', 'aria-hidden': 'true' }, h('span', { class: 'rail-segs' }, ...segs));
   let cur = -1;
@@ -1047,49 +1068,50 @@ function livingObject(obj, stage) {
     },
   };
 }
-/* RILIEVO · le immagini dei fumetti su due livelli: dietro la tavola senza la figura, davanti la figura
-   ritagliata, un po' più grande, che esce dal riquadro. I file stanno in assets/rilievo/ (<nome>-dietro e
-   <nome>-davanti; le copertine dell'Archivio sono n01…n15). Un'immagine che non è qui si vede piatta, come prima.
-   [larghezza, altezza, origine x %, origine y %, ingrandimento, lati dove la figura è già tagliata dalla tavola] */
+/* RILIEVO · le immagini dei fumetti su due livelli: dietro la copertina originale, intera e mai ritoccata, davanti la figura
+   ritagliata, un po' più grande, che esce dal riquadro e copre quella stampata. Le figure stanno in assets/rilievo/
+   (<nome>-davanti; le copertine dell'Archivio sono n01…n15). Un'immagine che non è qui si vede piatta, come prima.
+   [larghezza, altezza, origine x %, origine y %, ingrandimento, lati dove la figura è già tagliata dalla tavola].
+   Origine e ingrandimento sono calcolati: di più, e sotto spunterebbe la figura stampata (si vede doppio) */
 const RILIEVO = {
-  'n01': [732, 1060, 71, 56, 1.15, ''],
-  'n02': [900, 1312, 10, 80, 1.07, ''],
-  'n03': [400, 586, 89, 25, 1.133, ''],
-  'n04': [258, 397, 0, 100, 1.07, 'blr'],
-  'n05': [400, 615, 46, 17, 1.15, ''],
-  'n06': [400, 615, 0, 24, 1.15, 'l'],
-  'n07': [323, 500, 33, 16, 1.104, ''],
-  'n08': [399, 501, 52, 100, 1.15, 'b'],
-  'n09': [323, 500, 50, 100, 1.07, 'blr'],
-  'n10': [900, 1384, 100, 100, 1.098, 'br'],
-  'n11': [839, 1280, 100, 14, 1.098, 'r'],
-  'n12': [550, 835, 100, 100, 1.07, 'br'],
-  'n13': [323, 500, 0, 42, 1.15, 'l'],
-  'n14': [650, 1000, 54, 100, 1.08, ''],
-  'n15': [665, 1000, 40, 70, 1.08, ''],
-  'arctic': [900, 591, 50, 45, 1.05, ''],
-  'bleeding-edge': [593, 900, 13, 67, 1.07, ''],
-  'dorata': [399, 501, 50, 55, 1.118, ''],
-  'extremis': [593, 900, 85, 100, 1.072, 'b'],
-  'grigia': [250, 356, 60, 69, 1.101, ''],
-  'hulkbuster-fumetto': [658, 1000, 55, 100, 1.092, 'b'],
-  'infamous': [657, 892, 60, 100, 1.07, 'b'],
-  'iron-man-2020': [653, 1000, 52, 9, 1.07, ''],
-  'iron-monger': [671, 1000, 100, 10, 1.07, 'r'],
-  'iron-spider': [656, 1000, 38, 17, 1.129, ''],
-  'ironheart': [650, 1000, 53, 24, 1.123, ''],
-  'modular': [363, 550, 46, 100, 1.15, 'b'],
-  'rescue': [660, 1000, 60, 95, 1.15, ''],
-  'rosso-oro': [612, 603, 0, 100, 1.139, 'bl'],
-  'silver-centurion': [495, 619, 50, 40, 1.06, ''],
-  'space': [661, 1000, 100, 100, 1.07, 'br'],
-  'stealth': [756, 1000, 93, 28, 1.07, ''],
-  'superior': [633, 801, 0, 100, 1.07, 'b'],
-  'telepresence': [359, 557, 54, 100, 1.128, 'b'],
-  'thorbuster': [506, 780, 26, 100, 1.07, 'b'],
-  'uru': [595, 795, 100, 100, 1.079, 'br'],
-  'war-machine': [695, 1000, 0, 100, 1.07, 'bl'],
-  'libro': [500, 756, 50, 82, 1.07, '']
+  'n01': [732, 1060, 40, 40, 1.07, ''],
+  'n02': [900, 1312, 50, 60, 1.03, ''],
+  'n03': [400, 586, 40, 50, 1.04, ''],
+  'n04': [258, 397, 50, 100, 1.07, 'blr'],
+  'n05': [400, 615, 50, 60, 1.03, ''],
+  'n06': [400, 615, 0, 40, 1.02, 'l'],
+  'n07': [323, 500, 40, 60, 1.03, ''],
+  'n08': [399, 501, 40, 100, 1.07, 'b'],
+  'n09': [323, 500, 30, 100, 1.03, 'blr'],
+  'n10': [900, 1384, 100, 100, 1.012, 'br'],
+  'n11': [839, 1280, 100, 70, 1.02, 'r'],
+  'n12': [550, 835, 100, 100, 1.012, 'br'],
+  'n13': [323, 500, 0, 90, 1.07, 'l'],
+  'n14': [650, 1000, 60, 40, 1.03, ''],
+  'n15': [665, 1000, 70, 40, 1.07, ''],
+  'arctic': [900, 591, 60, 70, 1.02, ''],
+  'bleeding-edge': [593, 900, 60, 40, 1.02, ''],
+  'dorata': [399, 501, 50, 20, 1.05, ''],
+  'extremis': [593, 900, 60, 100, 1.02, 'b'],
+  'grigia': [250, 356, 50, 40, 1.03, ''],
+  'hulkbuster-fumetto': [658, 1000, 50, 100, 1.02, 'b'],
+  'infamous': [657, 892, 30, 100, 1.07, 'b'],
+  'iron-man-2020': [653, 1000, 50, 70, 1.07, ''],
+  'iron-monger': [671, 1000, 100, 40, 1.012, 'r'],
+  'iron-spider': [656, 1000, 40, 70, 1.07, ''],
+  'ironheart': [650, 1000, 60, 50, 1.02, ''],
+  'modular': [363, 550, 50, 100, 1.02, 'b'],
+  'rescue': [660, 1000, 70, 50, 1.04, ''],
+  'rosso-oro': [612, 603, 0, 100, 1.012, 'bl'],
+  'silver-centurion': [495, 619, 40, 40, 1.03, ''],
+  'space': [661, 1000, 100, 100, 1.012, 'br'],
+  'stealth': [756, 1000, 60, 60, 1.04, ''],
+  'superior': [633, 801, 50, 100, 1.012, 'b'],
+  'telepresence': [359, 557, 60, 100, 1.03, 'b'],
+  'thorbuster': [506, 780, 20, 100, 1.012, 'b'],
+  'uru': [595, 795, 100, 100, 1.012, 'br'],
+  'war-machine': [695, 1000, 0, 100, 1.012, 'bl'],
+  'libro': [500, 756, 60, 60, 1.03, '']
 };
 const rilievoOf = (src) => {
   const m = /(storie|armature|assets)\/([\w-]+)\.webp$/.exec(src || '');
@@ -1103,21 +1125,21 @@ function rilievo(src, { alt = '', loading = 'lazy', cls = '' } = {}) {
   const [w, ht, ox, oy, sc, cut] = r.data;
   // dove la tavola taglia la figura, il taglio resta fermo sul bordo; sugli altri lati è libera di uscire
   const side = (k) => (cut.includes(k) ? '0' : '-30%');
-  const slack = (a, b) => (cut.includes(a) === cut.includes(b) ? '0%' : cut.includes(b) ? '1.5%' : '-1.5%');
-  const amp = (a, b) => (cut.includes(a) || cut.includes(b) ? '1.8%' : '4.2%');
-  const file = (k) => `assets/rilievo/${r.key}-${k}.webp`;
-  const dietro = h('img', { class: cls, src: file('dietro'), alt, loading, decoding: 'async', draggable: 'false' });
+  const amp = (a, b) => (cut.includes(a) || cut.includes(b) ? '0.2%' : '0.4%');
+  const file = (k) => `assets/rilievo/${r.key}-${k}.webp`; // solo la figura: lo sfondo è l'originale
+  const dietro = h('img', { class: cls, src, alt, loading, decoding: 'async', draggable: 'false' });
   const fig = h('img', { class: 'ril-fig', src: file('davanti'), alt: '', loading, decoding: 'async', draggable: 'false',
-    style: `transform-origin:${ox}% ${oy}%;--s:${sc};--sx:${slack('l', 'r')};--sy:${slack('t', 'b')};--ax:${amp('l', 'r')};--ay:${amp('t', 'b')}` });
+    style: `transform-origin:${ox}% ${oy}%;--s:${sc};--sx:0%;--sy:0%;--ax:${amp('l', 'r')};--ay:${amp('t', 'b')}` });
   // l'ombra a retino: la stessa sagoma, fatta di puntini, che resta indietro sulla carta. Arriva insieme alla figura
   const ombra = h('span', { class: 'ril-ombra', style: fig.getAttribute('style') });
-  const inked = () => { const u = `url("${fig.currentSrc || fig.src}")`; ombra.style.webkitMaskImage = u; ombra.style.maskImage = u; };
+  // la luce sulla figura: segue l'inclinazione e resta dentro la sua sagoma, così sembra un corpo e non un adesivo
+  const luce = h('span', { class: 'ril-luce', style: fig.getAttribute('style') });
+  const inked = () => { const u = `url("${fig.currentSrc || fig.src}")`; for (const e of [ombra, luce]) { e.style.webkitMaskImage = u; e.style.maskImage = u; } };
   if (fig.complete && fig.naturalWidth) inked(); else fig.addEventListener('load', inked, { once: true });
-  const davanti = h('span', { class: 'ril-clip', 'aria-hidden': 'true', style: `clip-path:inset(${side('t')} ${side('r')} ${side('b')} ${side('l')})` }, ombra, fig);
+  const davanti = h('span', { class: 'ril-clip', 'aria-hidden': 'true', style: `clip-path:inset(${side('t')} ${side('r')} ${side('b')} ${side('l')});--alza:${cut ? 2 : 4}px` }, ombra, fig, luce);
   // solo nelle viste grandi: le linee d'impatto, un attimo, quando la figura salta fuori
   const lampo = h('span', { class: 'ril-lampo', 'aria-hidden': 'true', style: `--ox:${ox}%;--oy:${Math.min(oy, 60)}%` });
-  const flat = () => { davanti.remove(); if (!dietro.src.endsWith(src)) dietro.src = src; };
-  dietro.addEventListener('error', flat, { once: true });
+  const flat = () => davanti.remove();
   fig.addEventListener('error', flat, { once: true });
   return { dietro, davanti, lampo, ar: (w / ht).toFixed(4) };
 }
@@ -1132,7 +1154,7 @@ function rilievoBox(src, opts) {
    della copertina (dietro la tavola, davanti la figura, che entra un po' in ritardo) */
 function vignetta(src, [cx, cy, z], { testo = '', basso = false, loading = 'eager' } = {}) {
   const r = rilievoOf(src);
-  const file = (k) => (r ? `assets/rilievo/${r.key}-${k}.webp` : src);
+  const file = (k) => (r && k === 'davanti' ? `assets/rilievo/${r.key}-davanti.webp` : src);
   const img = (cls, k) => h('img', { class: cls, src: file(k), alt: '', loading, decoding: 'async', draggable: 'false' });
   const ar = r ? r.data[0] / r.data[1] : 0.66;
   return h('div', { class: `vg${basso ? ' is-low' : ''}`, style: `--ar:${ar.toFixed(3)};--z:${z};--cx:${cx};--cy:${cy}` },
@@ -1153,6 +1175,23 @@ function tavola(src, pezzi, quadri) {
     if (vgSeen) vgSeen.observe(v); else v.classList.add('is-in');
     return v;
   });
+}
+/* Scorrendo la storia ogni vignetta è una finestra: la tavola scorre piano, la figura appena di più. --sc va da -1 (in basso) a 1 (in alto) */
+function vignetteVive(scroll) {
+  if (prefersReducedMotion()) return;
+  let raf = 0;
+  const upd = () => {
+    raf = 0;
+    const H = scroll.clientHeight, top = scroll.getBoundingClientRect().top;
+    for (const v of scroll.querySelectorAll('.tavola .vg')) {
+      const b = v.getBoundingClientRect();
+      if (b.bottom < top - 60 || b.top > top + H + 60) continue;
+      // finita l'entrata, segue il dito senza ritardo
+      if (v.classList.contains('is-in') && !v.dataset.viva) { v.dataset.viva = '1'; setTimeout(() => v.classList.add('is-viva'), 1700); }
+      v.style.setProperty('--sc', Math.max(-1, Math.min(1, 1 - ((b.top + b.height / 2 - top) / H) * 2)).toFixed(3));
+    }
+  };
+  scroll.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true });
 }
 /* Le storie delle armature si dividono da sole: due vignette, tagliate al punto più vicino a metà */
 function inDue(t) {
@@ -2240,7 +2279,7 @@ const Terminal = (() => {
     ].filter(Boolean));
     mode = 'welcome';
     setInputEnabled(true);
-    el.input.placeholder = 'Scrivi a J.A.R.V.I.S.';
+    el.input.placeholder = 'Scriva a J.A.R.V.I.S.';
   }
 
   /* Marco dice qualcosa (con un tocco o scrivendo): le sue parole salgono sotto il nucleo */
@@ -2274,7 +2313,7 @@ const Terminal = (() => {
     const ok = await say(q.domanda, { kind: 'question', chip: `Domanda ${i + 1}`, level: q.livello, think: 600 });
     if (!ok) return;
     questionChoices();
-    el.input.placeholder = 'Scrivi la tua risposta…';
+    el.input.placeholder = 'Scriva la sua risposta…';
     setInputEnabled(true);
     readyAt = performance.now();
     focusInput();
@@ -2306,7 +2345,7 @@ const Terminal = (() => {
 
   async function giveHint() {
     if (hintsGiven >= (QUESTIONS[index].indizi || []).length) {
-      if (await say('Gli indizi sono finiti. Se vuoi ti dico la risposta.', { think: 300 })) resume();
+      if (await say('Gli indizi sono finiti. Se vuole le dico la risposta.', { think: 300 })) resume();
       return;
     }
     if (await sayHint()) resume();
@@ -2341,7 +2380,7 @@ const Terminal = (() => {
     const key = normalizza(value);
     if (given.has(key)) { // la stessa di prima: glielo dice, e non conta come errore
       bubble.msg.classList.add('is-wrong');
-      if (await say('Questa me l\'hai già data.', { think: 250 })) resume();
+      if (await say('Questa me l\'ha già data.', { think: 250 })) resume();
       return;
     }
     given.add(key);
@@ -2358,7 +2397,7 @@ const Terminal = (() => {
     if (errors === 2 && hintsGiven === 0 && (QUESTIONS[index].indizi || []).length) {
       if (!(await sayHint())) return;
     } else if (errors === 3) {
-      if (!(await say('Se vuoi ti dico la risposta. Resta tra noi.', { think: 300 }))) return;
+      if (!(await say('Se vuole le dico la risposta. Resta tra noi.', { think: 300 }))) return;
     }
     resume();
   }
@@ -2409,7 +2448,7 @@ const Terminal = (() => {
   /* Quando si va avanti col pulsante il campo resta in disparte: niente seconda freccia accesa.
      Invio funziona lo stesso, e dove c'è una tastiera vera lo si dice */
   function restInput() {
-    el.input.placeholder = window.matchMedia('(hover: none)').matches ? '' : 'Oppure premi Invio';
+    el.input.placeholder = window.matchMedia('(hover: none)').matches ? '' : 'Oppure prema Invio';
     setInputEnabled(true);
     el.form.classList.add('is-rest');
   }
@@ -3042,7 +3081,7 @@ const Reading = (() => {
   /* Epoche: dividono la griglia in capitoli */
   const ERE = [
     { fino: 1979, titolo: 'Le origini', breve: 'Origini',
-      testo: "Nasce in piena Guerra fredda: un industriale delle armi, ferito e prigioniero, costruisce un'armatura per salvarsi. In sedici anni passa dalla latta grigia al rosso e oro, fino al nemico più difficile: l'alcol di «Demon in a Bottle»." },
+      testo: KIRIL.origini, kiril: true },
     { fino: 1995, titolo: 'Gli anni di Armor Wars', breve: 'Armor Wars',
       testo: "Michelinie e Layton tornano sulla serie. Tony scopre che la sua tecnologia è stata rubata e venduta, e riprendersela gli costa amici e reputazione. Il tema diventa la responsabilità di chi inventa." },
     { fino: 2005, titolo: 'Rinascita', breve: 'Rinascita',
@@ -3092,6 +3131,7 @@ const Reading = (() => {
     };
     rail.addEventListener('scroll', updateArrows, { passive: true });
     requestAnimationFrame(updateArrows);
+    sfumaFila(rail);
     items.forEach((li, k) => li.style.setProperty('--k', k));
     rilievoRail(rail);
     return h('section', {
@@ -3103,7 +3143,7 @@ const Reading = (() => {
       head,
       h('div', { class: 'phase-body', id: bodyId },
         h('div', { class: 'phase-inner' },
-          h('p', { class: 'phase-text', text: ERE[e].testo }),
+          ERE[e].kiril ? parlaKiril(ERE[e].testo) : h('p', { class: 'phase-text', text: ERE[e].testo }),
           h('div', { class: 'rail-wrap' }, rail, arrows)
         )
       )
@@ -3300,9 +3340,9 @@ const Reading = (() => {
         h('dt', { text: 'Uscita' }), h('dd', { text: story.data }),
         h('dt', { text: 'Autori' }), h('dd', { text: story.autori || 'Da confermare' })),
       h('div', { class: 'cb-mine' },
-        st.voto ? h('p', { class: 'cb-stars', role: 'img', 'aria-label': `Il tuo voto: ${st.voto} su 5` }, '★'.repeat(st.voto), h('i', { text: '★'.repeat(5 - st.voto) })) : null,
+        st.voto ? h('p', { class: 'cb-stars', role: 'img', 'aria-label': `Voto: ${st.voto} su 5` }, '★'.repeat(st.voto), h('i', { text: '★'.repeat(5 - st.voto) })) : null,
         nota ? h('p', { class: 'cb-note', text: nota }) : null,
-        !st.voto && !nota ? h('p', { class: 'cb-empty', text: 'Qui resteranno il tuo voto e la tua nota.' }) : null)
+        !st.voto && !nota ? h('p', { class: 'cb-empty', text: 'Qui resteranno il suo voto e la sua nota.' }) : null)
     );
   }
 
@@ -3438,6 +3478,7 @@ const Reading = (() => {
     $('#dos-close').addEventListener('click', close);
     // la barra in alto è trasparente sopra la copertina e si vela solo quando il testo ci passa sotto
     $('#dos-scroll').addEventListener('scroll', (e) => sheetHead(dossier, e.currentTarget), { passive: true });
+    vignetteVive($('#dos-scroll'));
     $('#dos-prev').addEventListener('click', () => fill(current - 1, -1));
     $('#dos-next').addEventListener('click', () => fill(current + 1, 1));
     $('#dos-upnext').addEventListener('click', () => fill(current + 1, 1));
@@ -3584,7 +3625,7 @@ const Reading = (() => {
       $('#book-cover').alt = LIBRO.copertinaAlt;
     }
     $('#book-glow').style.backgroundImage = `url('${LIBRO.copertina}')`;
-    $('#book-blurb').textContent = LIBRO.retro.replace('{n}', String(STORIES.length));
+    $('#book-blurb').textContent = KIRIL.volume;
     $('#bb-bg').style.backgroundImage = `url('${LIBRO.copertina}')`;
     // il volume in tre numeri, calcolati dai dati
     $('#phases-sub').textContent = `in ${['', 'una', 'due', 'tre', 'quattro', 'cinque'][ERE.length] || ERE.length} fasi`;
@@ -3722,7 +3763,7 @@ const Home = (() => {
     $('#voice').classList.toggle('is-open', open);
     $('#voice-q').setAttribute('aria-expanded', String(open));
     $('#voice-a').setAttribute('aria-hidden', String(!open));
-    $('#voice-hint').textContent = open ? 'Tocca il nucleo per un\'altra' : 'Tocca il nucleo per la risposta';
+    $('#voice-hint').textContent = open ? 'Tocchi il nucleo per un\'altra' : 'Tocchi il nucleo per la risposta';
   }
 
   function reveal() {
@@ -4119,7 +4160,7 @@ const Home = (() => {
       $('#resume-cta').firstChild.textContent = done ? 'Rileggi ' : 'Continua ';
       // avanzamento dentro la stessa card
       renderSegbar($('#home-segbar'), st.flags);
-      $('#home-count').textContent = done ? 'Archivio completato' : ''; // quanti ne ha letti lo dice già l'anello in alto
+      $('#home-count').textContent = ''; // quanti ne ha letti lo dice già l'anello in alto
       resume.setAttribute('aria-label', `${$('#resume-kicker').textContent}: ${story.storia}, ${story.titolo}. ${st.read} numeri letti su ${st.total}. Apri il dossier`);
     }
 
@@ -4166,7 +4207,7 @@ const Home = (() => {
    PRIMO INGRESSO · J.A.R.V.I.S. scrive un pensiero, poi la Home compare piano
    ===================================================================== */
 const KEY_WELCOME = 'pensierino_visto';
-const PENSIERINO = 'Questo è un pensierino in aggiunta al regalo. Kiril spera che tu possa apprezzarlo e trovarlo interessante!';
+const PENSIERINO = 'Questo è un pensierino in aggiunta al regalo. Kiril spera che lei possa apprezzarlo e trovarlo interessante!';
 
 const Welcome = (() => {
   const box = $('#welcome-note');
@@ -4358,7 +4399,7 @@ const Media = (() => {
     };
     rail.addEventListener('scroll', upd, { passive: true });
     requestAnimationFrame(upd);
-    return [text ? h('p', { class: 'phase-text', text }) : null, h('div', { class: 'rail-wrap' }, rail, arrows), railPos(rail, items, onItem)];
+    return [Object.values(KIRIL).includes(text) ? parlaKiril(text) : text ? h('p', { class: 'phase-text', text }) : null, h('div', { class: 'rail-wrap' }, rail, arrows), railPos(rail, items, onItem)];
   }
   function group({ bg, name, years, open, ...rest }, ...inner) {
     return h('section', { class: `phase mx-group${open ? ' is-bare' : ''}` }, // is-bare: niente riquadro intorno
@@ -4493,10 +4534,10 @@ const Media = (() => {
         sec('is-intel', 'Dove trovarla',
           h('ul', { class: 'arm-albi' }, ...a.albi.map(([albo, anno, cosa]) => h('li', {},
             h('b', { text: albo }), h('span', { class: 'arm-anno', text: anno }), h('p', { text: cosa })))),
-          vol ? h('button', { type: 'button', class: 'arm-vol', 'aria-label': `Nel tuo volume, numero ${a.volume[0]}: ${vol.storia}. Apri il dossier`, onclick: () => apriVolume(a.volume[0] - 1) },
+          vol ? h('button', { type: 'button', class: 'arm-vol', 'aria-label': `Nel volume, numero ${a.volume[0]}: ${vol.storia}. Apri il dossier`, onclick: () => apriVolume(a.volume[0] - 1) },
             h('span', { class: 'arm-vol-cover paper', 'aria-hidden': 'true' }, h('img', { src: vol.img, alt: '', decoding: 'async' })),
             h('span', { class: 'arm-vol-body' },
-              h('span', { class: 'arm-vol-k', text: `Nel tuo volume · N.${pad(a.volume[0])}` }),
+              h('span', { class: 'arm-vol-k', text: `Nel volume · N.${pad(a.volume[0])}` }),
               h('b', { text: vol.storia }),
               h('span', { text: a.volume[1] })),
             h('span', { class: 'arm-go', 'aria-hidden': 'true', html: ICON.go })) : null),
@@ -4537,6 +4578,7 @@ const Media = (() => {
       $('#arm-prev').addEventListener('click', () => fill(i - 1, -1));
       $('#arm-next').addEventListener('click', () => fill(i + 1, 1));
       scroll.addEventListener('scroll', () => sheetHead(dlg, scroll), { passive: true });
+      vignetteVive(scroll);
       dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
       dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });
       dlg.addEventListener('keydown', (e) => {
@@ -4570,7 +4612,7 @@ const Media = (() => {
             h('span', { class: 'mx-poster-year', text: String(f.anno) }),
             h('span', { class: 'mx-poster-title', text: f.titolo })),
       h('div', { class: 'mx-film-body' },
-        h('span', { class: 'mx-film-meta', text: String(f.anno) }),
+        h('span', { class: 'mx-film-meta', text: f.id ? String(f.anno) : `${f.anno} · Al cinema` }),
         h('b', { class: 'mx-film-title', text: f.titolo }),
         h('span', { class: 'mx-film-role', text: f.ruolo }),
         f.spoiler
@@ -4581,7 +4623,7 @@ const Media = (() => {
         h('div', { class: 'mx-film-go' },
           f.id
             ? h('a', { class: 'mx-disney', href: DISNEY_URL(f.id), target: '_blank', rel: 'noopener', 'aria-label': `Guarda ${f.titolo} su Disney+`, html: `Disney+ ${ICON.ext}` })
-            : h('span', { class: 'mx-disney is-cinema', text: 'Al cinema' }),
+            : null,
           f.fumetto
             ? h('button', { type: 'button', class: 'mx-comic-link', 'data-story': String(f.fumetto - 1), 'aria-label': `Nel fumetto: N.${pad(f.fumetto)}, ${STORIES[f.fumetto - 1].storia}` },
                 h('span', { text: `Fumetto N.${pad(f.fumetto)}` }), h('span', { 'aria-hidden': 'true', html: ICON.go }))
@@ -4596,7 +4638,7 @@ const Media = (() => {
       head('mx-h-arm', 'Armature', 'Dalla latta alla nanotecnologia'),
       comicGroup(),
       group({ open: true, name: 'Nei film', years: `${span(film)} · ${film.length} armature`,
-        text: 'Nei film Tony ne costruisce più di ottanta. Queste sono le più importanti, dalla grotta allo schiocco finale.',
+        text: KIRIL.armature,
         label: 'Armature dei film', items: film.map((a, k) => armorCard(a, k, 'film')) })
     );
 
@@ -4653,7 +4695,7 @@ const Media = (() => {
     $('#media-film').replaceChildren(
       head('mx-h-film', 'Film', 'Tony Stark al cinema'),
       cine(saga, 'La trilogia di Iron Man', 'I tre film tutti suoi: dalla grotta in Afghanistan al Natale contro il Mandarino.'),
-      cine(team, 'Con gli Avengers', 'Da New York a Titano, fino all\'ultima battaglia: Tony guida la squadra e poi la salva.')
+      cine(team, 'Con gli Avengers', KIRIL.avengers)
     );
   }
 
@@ -5012,7 +5054,7 @@ const Media = (() => {
       dlg = $('#sala'); box = $('#sala-box'); img = box.querySelector('img');
       name = $('#sala-name'); meta = $('#sala-meta'); hint = $('#sala-hint');
       const mouse = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-      hint.textContent = mouse ? 'Trascina per girarla, usa la rotella per avvicinarti' : 'Trascina per girarla, allarga due dita per avvicinarti';
+      hint.textContent = mouse ? 'Si gira trascinandola, si avvicina con la rotella' : 'Si gira trascinandola, si avvicina con due dita';
       $('#sala-close').addEventListener('click', () => hide());
       $('#sala-prev').addEventListener('click', () => put(i - 1));
       $('#sala-next').addEventListener('click', () => put(i + 1));
@@ -5130,7 +5172,7 @@ const Media = (() => {
         f.style.opacity = op.toFixed(2);
         // locandine e dischi si scuriscono con un velo: i filtri in Safari li disegnavano a pezzi
         if (!o.statue) f.style.setProperty('--dim', (1 - br).toFixed(2));
-        else f.style.filter = t2 > 0 ? `brightness(${br.toFixed(2)}) grayscale(${t2.toFixed(2)}) blur(${(t2 * 2.5).toFixed(1)}px)` : `brightness(${br.toFixed(2)})`;
+        else f.style.filter = t2 > 0 ? `brightness(${br.toFixed(2)}) grayscale(${t2.toFixed(2)})` : `brightness(${br.toFixed(2)})`;
         f.style.zIndex = String(10 - Math.round(a * 2));
         f.classList.toggle('is-center', a < 0.5);
         f.style.pointerEvents = a > 1.6 ? 'none' : '';
@@ -5911,9 +5953,9 @@ const Telefono = (() => {
     safari: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z'
   };
   const PASSI = {
-    ios: [['condividi', 'Tocca *Condividi*', 'Se non lo vedi, è dentro i tre puntini'], ['aggiungi', 'Scegli *Aggiungi alla schermata Home*', 'È un po\' più in basso nell\'elenco'], ['fatto', 'Conferma con *Aggiungi*', 'Poi aprilo dalla nuova icona']],
-    dentro: [['safari', 'Apri questa pagina in *Safari*', 'Da qui dentro non si può aggiungere']],
-    android: [['menu', 'Apri il menu del browser', 'I tre puntini in alto'], ['aggiungi', 'Scegli *Aggiungi a schermata Home*', 'O *Installa app*, se c\'è'], ['fatto', 'Conferma', 'Poi aprilo dalla nuova icona']]
+    ios: [['condividi', 'Tocchi *Condividi*', 'Se non lo vede, è dentro i tre puntini'], ['aggiungi', 'Scelga *Aggiungi alla schermata Home*', 'È un po\' più in basso nell\'elenco'], ['fatto', 'Confermi con *Aggiungi*', 'Poi lo apra dalla nuova icona']],
+    dentro: [['safari', 'Apra questa pagina in *Safari*', 'Da qui dentro non si può aggiungere']],
+    android: [['menu', 'Apra il menu del browser', 'I tre puntini in alto'], ['aggiungi', 'Scelga *Aggiungi a schermata Home*', 'O *Installa app*, se c\'è'], ['fatto', 'Confermi', 'Poi lo apra dalla nuova icona']]
   };
   let invito = null; // Chrome: la finestra di installazione vera, da aprire col nostro tasto
   const row = $('#tel-row'), dlg = $('#tel');
@@ -5923,13 +5965,13 @@ const Telefono = (() => {
   function scrivi(titolo, sotto) { $('#tel-row-title').textContent = titolo; $('#tel-row-sub').textContent = sotto; }
   function mostra() {
     row.hidden = app || !(iOS || android || invito);
-    scrivi(`Tieni STARK OS sul ${dove}`, 'Come un\'app, anche senza rete');
+    scrivi(`STARK OS sul ${dove}`, 'Come un\'app, anche senza rete');
   }
 
   function apri() {
     if (row.classList.contains('is-salva')) return;
     const passi = invito ? [] : iOS ? (/Safari\//.test(UA) ? PASSI.ios : PASSI.dentro) : PASSI.android;
-    $('#tel-title').textContent = invito ? `Sul tuo ${dove}` : 'Sulla schermata Home';
+    $('#tel-title').textContent = invito ? `Sul suo ${dove}` : 'Sulla schermata Home';
     $('#tel-lead').textContent = iOS || android ? 'Si apre a tutto schermo. La prima volta si salva da solo sul telefono, poi non lo riscarica più.' : 'Si apre in una finestra sua. La prima volta si salva da solo sul computer, poi non lo riscarica più.';
     $('#tel-steps').replaceChildren(...passi.map(([ic, t, d]) => h('li', {},
       h('span', { class: 'tel-ic', 'aria-hidden': 'true', html: `<svg viewBox="0 0 24 24"><path d="${ICONE[ic]}"/></svg>` }),
