@@ -52,6 +52,8 @@ window.Rilievo = function (tela) {
       vec2 b=smoothstep(vec2(0.),vec2(orlo),uv)*smoothstep(vec2(0.),vec2(orlo),1.-uv);
       float z=sagoma>.5 ? m.b-.45 : m.b*b.x*b.y;
       vec2 q=scena(uv);
+      // figure intere: tolta la prospettiva che la foto ha già, così di fronte coincide con l'originale (niente teste rimpicciolite)
+      if(sagoma>.5) q=.5+(q-.5)*(1.-z*spinta/(fuoco-pos.z));
       if(dorso>0.) p=gira(vec3(-misura.x*.5,(.5-uv.y)*misura.y,-dorso*uv.x));
       else p=gira(piega(vec3((q.x-.5)*misura.x,(.5-q.y)*misura.y,z*spinta),misura));
     }
@@ -65,11 +67,13 @@ window.Rilievo = function (tela) {
   uniform sampler2D colore, rilievo; uniform vec2 rot; uniform float sagoma, ombra, vela, luce; uniform vec3 scorri; // x, y, scala
   uniform float libro, carta, apre, dorso, pagina; uniform vec2 misura;
   uniform float metallo, nitido; uniform vec2 lume; // armature: forza dei riflessi, nitidezza, dove sta la luce
+  // luce da cinema: solo per le armature che hanno le "luci" in dati.js. lampade: x, y, larghezza, altezza; accese: forza e inclinazione di ognuna
+  uniform float cinema, pulisci; uniform vec4 lampade[5]; uniform vec2 accese[5];
   // le luci dello studio, come si specchiano sul metallo: una striscia grande, una stretta, il soffitto
   float studio(vec3 r){
     vec2 q=r.xy-lume*.55;
     float a=(q.x-.42)/.17, b=(q.x+.62)/.11, c=(q.y-.7)/.2;
-    return exp(-a*a)*smoothstep(-.75,.1,q.y)+.65*exp(-b*b)*smoothstep(-.6,.2,q.y)+.5*exp(-c*c);
+    return (.8*exp(-a*a)+.45*exp(-a*a*7.))*smoothstep(-.75,.1,q.y)+.65*exp(-b*b)*smoothstep(-.6,.2,q.y)+.5*exp(-c*c);
   }
   // ombra della cordonatura (chiuso) o della piega centrale (aperto)
   float quad(float x){ return x*x; } // mai pow() su numeri negativi: su molti telefoni dà macchie nere
@@ -110,21 +114,82 @@ window.Rilievo = function (tela) {
     vec3 L=normalize(vec3(-.45,.5,.75)), H=normalize(L+vec3(0,0,1));
     if(metallo>0.){
       // le linee e le piastre della foto diventano rilievo fine, così ogni bordo prende la luce
-      const vec3 Y=vec3(.3,.59,.11); vec2 px=1.4/vec2(textureSize(colore,0));
-      float dx=dot(texture(colore,u+vec2(px.x,0.)).rgb-texture(colore,u-vec2(px.x,0.)).rgb,Y);
-      float dy=dot(texture(colore,u-vec2(0.,px.y)).rgb-texture(colore,u+vec2(0.,px.y)).rgb,Y);
+      // girata, il filo chiaro del ritaglio si allargherebbe: lungo il contorno il colore si prende da poco più dentro
+      float girata=smoothstep(.04,.22,abs(rot.y)+abs(rot.x)*.6);
+      vec2 tx=1./vec2(textureSize(colore,0));
+      float a3=1.; vec2 gx=dFdx(u)/tx, gy=dFdy(u)/tx; float liv=max(0.,.5*log2(max(dot(gx,gx),dot(gy,gy))));
+      if(textureLod(colore,u,2.).a<.998){ // quanto siamo vicini al contorno, e da che parte sta il dentro
+        vec2 v=vec2(0.); a3=c.a;
+        for(int i=0;i<12;i++){ float an=float(i)*.5236; vec2 d=vec2(cos(an),sin(an)); float q=textureLod(colore,u+d*tx*(i%2==0?3.:1.5),.5).a; a3+=q; v+=d*q; }
+        a3/=13.; float lv=length(v);
+        if(girata>0.&&lv>.05){
+          vec4 d=textureLod(colore,u+v/lv*tx*3.5*(1.-smoothstep(.55,.99,a3)),liv);
+          float a=c.a*mix(1.,smoothstep(.2,.45,a3),girata);
+          c=vec4(mix(c.rgb/max(c.a,.01),d.rgb/max(d.a,.01),girata*smoothstep(.4,.8,d.a))*a,a);
+        }
+      }
+      { // i riflessi viola dello sfondo di partenza, vicino al contorno, tornano del colore del metallo
+        float viola=girata*pulisci*(1.-smoothstep(.9,1.,textureLod(colore,u,5.).a))*smoothstep(.38,.6,c.b/max(c.r,.02))*smoothstep(1.05,1.35,c.b/max(c.g,.02));
+        c.rgb=mix(c.rgb,vec3(c.r*.9,c.g,max(c.g*1.02,min(c.b,c.r*.24))),viola*step(c.b,c.r*1.6));
+      }
+      const vec3 Y=vec3(.3,.59,.11); vec2 px=2./vec2(textureSize(colore,0)); float gl=max(liv,1.);
+      float dx=dot(textureLod(colore,u+vec2(px.x,0.),gl).rgb-textureLod(colore,u-vec2(px.x,0.),gl).rgb,Y);
+      float dy=dot(textureLod(colore,u-vec2(0.,px.y),gl).rgb-textureLod(colore,u+vec2(0.,px.y),gl).rgb,Y);
       vec4 morbido=textureLod(colore,u,2.5);
       float dentro=smoothstep(.8,1.,morbido.a), pieno=smoothstep(.2,.7,n.z);
-      vec3 nb=normalize(n+vec3(-dx,-dy,0.)*.9*dentro), gb=gira(nb);
+      vec3 nb=normalize(n+vec3(-dx,-dy,0.)*.22*dentro), gb=gira(nb);
       vec3 L2=normalize(vec3(-.45,.5,.75)+vec3(lume*.8,0.));
       float k=1.+metallo*pieno*1.05*(dot(gb,L2)-dot(n,L));
       vec3 V=vec3(0.,0.,1.);
       float e=studio(reflect(-V,gb))-.55*studio(reflect(-V,n)); // la foto ha già i suoi riflessi: conta la differenza
       float chiaro=dot(c.rgb,Y);
-      vec3 rgb=c.rgb*clamp(k,.45,1.5);
-      rgb+=metallo*pieno*max(e,0.)*(c.rgb*.62+c.a*vec3(1.,.97,.92)*(.05+.16*chiaro));
-      float bordo=1.-clamp(g.z,0.,1.); rgb+=c.a*metallo*dentro*bordo*bordo*bordo*vec3(.16,.3,.36);
+      // ciò che fa luce da sé (reattore, occhi) non va mai in ombra
+      float acceso=smoothstep(.62,.86,min(c.r,min(c.g,c.b))); k=mix(k,max(k,1.),acceso);
+      // dove la foto è già chiara la luce aggiunge poco, se no l'acciaio si brucia
+      float posto=1.-smoothstep(.3,.85,dot(morbido.rgb,Y));
+      k=k>1.?1.+(k-1.)*mix(.25,1.,posto):k;
+      vec3 rgb=c.rgb*mix(clamp(k,.7,1.35),1.,.15);
+      // una luce principale calda, alta e a sinistra: dà volume anche di fronte. Sul lato opposto un filo di luce fredda
+      vec3 K0=normalize(vec3(-.5+lume.x*.4,.55+lume.y*.5,.68));
+      vec3 tono=mix(vec3(.7,.69,.72),vec3(1.16,1.12,1.06),smoothstep(.1,1.,dot(gb,K0)));
+      tono=mix(tono,min(tono,vec3(1.03)),1.-posto);
+      rgb*=mix(vec3(1.),tono,metallo*(1.-cinema)*(1.-acceso));
+      rgb+=c.rgb*metallo*(1.-cinema)*dentro*smoothstep(.5,.95,dot(gb.xy,vec2(.94,.16)))*vec3(.42,.52,.66);
+      // i riflessi hanno il colore del metallo e il cuore quasi bianco; gomma e giunti scuri riflettono poco
+      float er=max(e,0.); vec3 tinta=c.rgb/(max(c.r,max(c.g,c.b))+.06);
+      rgb+=metallo*pieno*er*mix(.3,1.,posto)*smoothstep(.02,.22,chiaro)*(c.rgb*.68+tinta*c.a*.09+c.a*vec3(1.,.97,.93)*(.03+.13*chiaro+.05*er));
+      float bordo=1.-clamp(g.z,0.,1.); rgb+=c.a*metallo*dentro*bordo*bordo*bordo*vec3(.16,.3,.36)*(1.-.8*girata);
+      rgb*=mix(1.,.72+.28*smoothstep(.5,.97,a3),girata); // il contorno scivola in ombra, come su un volume vero
       rgb+=(c.rgb-morbido.rgb)*nitido*dentro;
+      if(cinema>0.){
+        // una sola luce calda, alta e di lato; il resto scende in ombra fredda, con un filo di luce sul bordo opposto
+        vec3 K=normalize(vec3(-.5+lume.x*.4,.5+lume.y*.5,.72));
+        float presa=smoothstep(.12,1.,dot(gb,K));
+        vec3 film=rgb*mix(vec3(.7,.67,.65),vec3(1.12,1.09,1.03),presa);
+        film+=c.rgb*dentro*smoothstep(.45,.95,dot(gb.xy,vec2(.94,.12)))*vec3(.3,.42,.55);
+        float rr=misura.x/misura.y, z0=texture(rilievo,vUv).b;
+        for(int i=0;i<5;i++){
+          vec4 a=lampade[i]; if(a.z<=0.) continue;
+          vec2 q=(u-a.xy)*vec2(rr,1.); float P=accese[i].x, ca=cos(accese[i].y), sa=sin(accese[i].y);
+          // il vetro: spento è scuro, acceso torna quello della foto
+          float vetro=smoothstep(.2,.42,max(c.g,c.b))*(1.-smoothstep(.0,.11,c.r-c.b))*(1.-smoothstep(.85,1.1,length(vec2(ca*q.x+sa*q.y,ca*q.y-sa*q.x)/a.zw)));
+          float occhio=step(a.w,.01), k2=dot(q/a.zw,q/a.zw);
+          // acceso ha un cuore bianco e verso il bordo diventa azzurro
+          vec3 fuoco=mix(vec3(1.),vec3(.66,.95,1.),smoothstep(.25,1.1,k2)*(1.-.55*occhio))*c.a;
+          film=mix(film,mix(c.rgb*vec3(.11,.14,.17),fuoco*max(.92,dot(c.rgb,Y)),min(P,1.)),vetro);
+          // la luce che esce cade sulle piastre intorno, secondo come sono girate
+          vec3 l=vec3(-q.x,q.y,(textureLod(rilievo,a.xy,0.).b-z0)*.42*rr+a.z*1.1);
+          float d2=dot(l,l), R=a.z*a.z*12.;
+          float cade=max(dot(nb,l)/sqrt(d2+1e-6),0.)/((1.+d2/R)*(1.+d2/R));
+          film+=P*(1.-vetro)*cade*(c.rgb*.95+c.a*.07)*vec3(.72,.92,1.)*(1.-.75*occhio)*(c.a-min(film,vec3(c.a))*.8);
+          // più lontano arriva piano: petto, spalle, sotto il mento
+          float R2=a.z*a.z*70.; film+=P*(1.-vetro)*(1.-occhio)*max(dot(nb,l)/sqrt(d2+1e-6)*.9+.1,0.)/((1.+d2/R2)*(1.+d2/R2))*c.rgb*.2*vec3(.7,.92,1.);
+          // l'alone dell'obiettivo: si somma senza bruciare i colori sotto
+          float dl=length(q), al=P*(1.-vetro)*(.42*exp(-dl*dl/(a.z*a.z*1.15))+.05*exp(-dl/(a.z*1.6)))*step(.015,a.z+occhio)*(1.-.6*occhio);
+          vec3 alone=al*vec3(.42,.86,1.); film+=alone*(c.a-min(film,vec3(c.a)));
+        }
+        rgb=mix(rgb,film,cinema);
+      }
       esce=vec4(clamp(rgb,vec3(0.),vec3(c.a)),c.a)*vela; return;
     }
     // differenza rispetto alla posa frontale: da ferma l'immagine resta identica all'originale
@@ -219,7 +284,7 @@ window.Rilievo = function (tela) {
     ['schermo', 'misura', 'pos', 'rot', 'fuoco', 'alza', 't', 'r', 'vela', 'dietro', 'fa', 'fb', 'fc', 'libro', 'apre', 'foglio'].forEach(n => { V[n] = gl.getUniformLocation(Q, n); });
     P = fai(VS, FS); gl.useProgram(P);
     U = {};
-    ['schermo', 'misura', 'pos', 'rot', 'fuoco', 'spinta', 'sagoma', 'ombra', 'vela', 'luce', 'colore', 'rilievo', 't', 'libera', 'muovi', 'snodoA', 'snodoB', 'scorri', 'libro', 'apre', 'foglio', 'carta', 'dorso', 'pagina', 'orlo', 'metallo', 'nitido', 'lume']
+    ['schermo', 'misura', 'pos', 'rot', 'fuoco', 'spinta', 'sagoma', 'ombra', 'vela', 'luce', 'colore', 'rilievo', 't', 'libera', 'muovi', 'snodoA', 'snodoB', 'scorri', 'libro', 'apre', 'foglio', 'carta', 'dorso', 'pagina', 'orlo', 'metallo', 'nitido', 'lume', 'cinema', 'pulisci', 'lampade', 'accese']
       .forEach(n => { U[n] = gl.getUniformLocation(P, n); });
     const griglia = (nx, ny) => {
       const v = [], ix = [], vao = gl.createVertexArray();
@@ -277,6 +342,15 @@ window.Rilievo = function (tela) {
       }
       return t;
     },
+    // profondità già ripulita, con la virgola: niente gradini
+    tramaDati(F, w, h) {
+      const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.FLOAT, F);
+      [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
+      [gl.TEXTURE_MAG_FILTER, gl.TEXTURE_MIN_FILTER].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR));
+      return t;
+    },
     libera(t) { gl.deleteTexture(t); },
     pulisci() {
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -325,6 +399,7 @@ window.Rilievo = function (tela) {
       if (!fogli) gl.clear(gl.DEPTH_BUFFER_BIT); // ogni strato copre ciò che sta sotto
       gl.uniform1f(U.ombra, 0); gl.uniform1f(U.vela, c.vela); gl.uniform1f(U.luce, c.luce);
       gl.uniform1f(U.metallo, c.metallo || 0); gl.uniform1f(U.nitido, c.nitido || 0); gl.uniform2f(U.lume, c.lx || 0, c.ly || 0);
+      gl.uniform1f(U.cinema, c.cinema || 0); gl.uniform1f(U.pulisci, c.pulisci || 0); if (c.cinema) { gl.uniform4fv(U.lampade, c.lampade); gl.uniform2fv(U.accese, c.accese); }
       gl.uniform2f(U.misura, c.w, c.h); gl.uniform3f(U.pos, c.x, c.y, c.z); gl.uniform2f(U.rot, c.rx, c.ry);
       const conRilievo = c.rilievo && spinta;
       gl.uniform1f(U.spinta, conRilievo ? spinta : 0); gl.uniform1f(U.sagoma, c.sagoma);

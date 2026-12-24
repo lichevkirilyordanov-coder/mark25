@@ -4732,12 +4732,12 @@ const Media = (() => {
      Il motore sta nella cartella effetti/ e si carica solo quando il palco si vede. Disegna una sola
      armatura per volta, quella al centro; le altre restano immagini. Se manca qualcosa (motore, file,
      scheda grafica) resta l'immagine normale.
-     GIRO: quanto può ruotare ognuna verso sinistra e verso destra (0.35 = circa 18 gradi, 0.56 = circa 30).
+     GIRO: quanto può ruotare ognuna verso sinistra e verso destra (0.35 = circa 18 gradi; oltre, l'illusione si rompe).
      È diverso per ognuna: dal lato in cui il viso si stringe o si vedono i bordi si ferma prima.
      Il terzo numero è la proporzione dell'immagine (larghezza / altezza) */
   const GIRO = {
-    'mark-01': [0.2, 0.33, 0.5683], 'mark-03': [0.54, 0.56, 0.408], 'mark-05': [0.42, 0.56, 0.48], 'mark-07': [0.36, 0.56, 0.4012],
-    'mark-42': [0.36, 0.52, 0.4558], hulkbuster: [0.34, 0.36, 0.9362], 'mark-50': [0.56, 0.46, 0.3922], 'mark-85': [0.38, 0.56, 0.4418],
+    'mark-01': [0.2, 0.28, 0.5683], 'mark-03': [0.34, 0.36, 0.408], 'mark-05': [0.32, 0.36, 0.48], 'mark-07': [0.3, 0.32, 0.4012],
+    'mark-42': [0.3, 0.36, 0.4558], hulkbuster: [0.28, 0.3, 0.9362], 'mark-50': [0.36, 0.34, 0.3922], 'mark-85': [0.32, 0.36, 0.4418],
   };
   const slug3d = (src) => src.split('/').pop().replace('.webp', '');
   let motore3d = null;
@@ -4745,6 +4745,19 @@ const Media = (() => {
     const v = (document.querySelector('script[src*="js/app.js"]')?.src.split('?')[1]) || '';
     document.head.append(h('script', { src: `effetti/${f}.js?${v}`, onload: ok, onerror: no }));
   })), Promise.resolve()).then(() => window.Effetti).catch(() => null));
+
+  // L'accensione, in secondi da quando l'armatura è in 3D: la sala si abbassa, parte il reattore, poi gli occhi.
+  // Vale solo per le armature che hanno le "luci" in effetti/dati.js, le altre la ignorano
+  const ACCESA = 2.4;
+  function accensione(t, subito) {
+    const s = (a, b) => { const x = Math.max(0, Math.min(1, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
+    const cinema = s(0, subito ? 0.35 : 0.7);
+    if (subito) return { cinema, reattore: 1, occhi: 1 };
+    // un colpo a vuoto, poi prende e si assesta
+    const via = (a) => Math.max(s(a, a + 0.05) * (1 - s(a + 0.07, a + 0.16)) * 0.55, s(a + 0.24, a + 0.42)) + 0.5 * s(a + 0.26, a + 0.4) * (1 - s(a + 0.42, a + 1));
+    const respiro = 1 + 0.07 * Math.sin((t - ACCESA) * 1.7) * s(ACCESA, ACCESA + 0.6);
+    return { cinema, reattore: via(0.75) * respiro, occhi: via(1.2) };
+  }
 
   // se la rete perde l'immagine: prima quella di riserva, poi un altro tentativo; finché non c'è, niente riquadri vuoti
   function img3d(img, nome, riserva) {
@@ -4770,8 +4783,10 @@ const Media = (() => {
     const els = figs.map((f) => f.querySelector('.hg-3d'));
     let live = -1;                  // quale armatura è in 3D adesso
     let g = 0, to = 0, k = 9;       // angolo attuale, angolo da raggiungere, prontezza
+    let slancio = 0;                // velocità del giro: la luce lo anticipa, e quando si ferma si assesta dopo
     let raf = 0, last = 0, show0 = 0, later = 0, off = 0, off2 = 0, turn = 0, held = false, away = false;
-    const GIROLENTO = 1.05;         // da sola si gira piano, di continuo, a destra e a sinistra
+    let nata = 0, uscita = 1;       // quando è comparsa in 3D; sotto 1 le luci tornano quelle dell'immagine, prima di lasciarla
+    const GIROLENTO = 0.72;         // da sola si gira piano, di continuo, a destra e a sinistra
     const lim = (s) => { const [l, r] = GIRO[els[live]?.dataset.nome] || [0.3, 0.3]; return s < 0 ? s * l : s * r; };
     const load = (i) => { const el = els[i], im = el.firstElementChild; if (!im.getAttribute('src')) im.src = `effetti/img/armature/${el.dataset.nome}.webp`; };
     const step = (now) => {
@@ -4783,11 +4798,17 @@ const Media = (() => {
         const t = (now - show0) / 1000;
         if (!visible()) { show0 = 0; to = 0; } else { k = 5; to = lim(Math.sin(t * GIROLENTO) * Math.min(1, t * 1.5)); }
       }
+      const g0 = g;
       g += (to - g) * (1 - Math.exp(-dt * k));
+      slancio += (Math.max(-0.6, Math.min(0.6, (g - g0) / dt)) - slancio) * (1 - Math.exp(-dt * 4));
+      const quieta = Math.abs(slancio) < 0.004;
       if (!show0 && Math.abs(to - g) < 0.0015) g = to;
       // la luce va incontro al giro, così i riflessi scorrono sul metallo
-      window.Effetti.muovi(els[live], g, { metallo: 1, nitido: 0.2, lx: -g * 1.1, rx: 0 });
-      if (show0 || g !== to) raf = requestAnimationFrame(step); else last = 0; // ferma = nessun consumo
+      if (uscita < 1) uscita = Math.max(0, uscita - dt / 0.22);
+      const on = (now - nata) / 1000, luci = accensione(on, prefersReducedMotion());
+      luci.cinema *= uscita;
+      window.Effetti.muovi(els[live], g, { metallo: 1, nitido: 0.08, lx: -g * 1.4 - slancio * 0.9, rx: show0 ? Math.sin(((now - show0) / 1000) * 0.47) * 0.03 * Math.min(1, (now - show0) / 3000) : 0, ...luci });
+      if (show0 || g !== to || !quieta || on < ACCESA || (uscita < 1 && uscita > 0)) raf = requestAnimationFrame(step); else last = 0; // ferma = nessun consumo
     };
     const run = () => { if (!raf && live >= 0) raf = requestAnimationFrame(step); };
     // riparte da sola poco dopo che la lasci
@@ -4825,6 +4846,7 @@ const Media = (() => {
       setTimeout(() => {
         if (my !== turn || live !== i) return;
         el.classList.add('is-live');
+        nata = performance.now(); uscita = 1;
         run();
         again(0);
       }, 270);
@@ -4849,7 +4871,7 @@ const Media = (() => {
         return s * (a <= ZONA ? a * 0.12 : ZONA * 0.12 + a - ZONA);
       },
       steps: (d) => (Math.abs(d) < 0.8 ? 0 : Math.sign(d) * Math.max(1, Math.round(Math.abs(d) - ZONA / 2))),
-      go(i, wait) { cur = i; if (i !== live) turn++; aim(0, 10); clearTimeout(later); later = setTimeout(() => wake(cur), wait); },
+      go(i, wait) { cur = i; if (i !== live) { turn++; uscita = Math.min(uscita, 0.999); } else uscita = 1; aim(0, 10); clearTimeout(later); later = setTimeout(() => wake(cur), wait); },
       // la sala usa lo stesso motore: il palco glielo lascia e poi se lo riprende
       leave() { away = true; turn++; clearTimeout(later); flat(); },
       enter() { away = false; wake(cur); },
@@ -4869,6 +4891,7 @@ const Media = (() => {
     const MAX = 3.4;
     let dlg, box, img, name, meta, hint, items = [], i = 0, back = null;
     let open = false, closing = false, live = false, turn = 0, raf = 0, last = 0, idle = 0, sway = 0;
+    let nata = 0, giaAccesa = false, spegne = 1; // arrivando dal palco è già accesa; cambiando armatura si riaccende
     const cur = { g: 0, rx: 0, z: 1, x: 0, y: 0, lx: 0, ly: 0 }, to = { ...cur };
     let W = 0, H = 0, w = 0, cy = 0, ratio = 0.45, k = 12;
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -4894,9 +4917,9 @@ const Media = (() => {
       // lasciata ferma, riprende a girarsi piano da sola
       if (!prefersReducedMotion() && !closing && !fingers.size && to.z < 1.05 && now > idle) {
         sway += dt;
-        const s = Math.sin(sway * 0.95);
+        const s = Math.sin(sway * 0.7);
         const [l, r] = GIRO[box.dataset.nome] || [0.3, 0.3];
-        to.g = (s < 0 ? l : r) * s * 0.92; to.rx = Math.sin(sway * 0.6) * 0.05; to.lx = -s * 0.5; to.ly = 0;
+        to.g = (s < 0 ? l : r) * s * 0.92; to.rx = Math.sin(sway * 0.47) * 0.04; to.lx = -s * 0.5 - Math.cos(sway * 0.7) * 0.2; to.ly = 0;
       }
       let moving = false;
       const f = 1 - Math.exp(-dt * k), slow = 1 - Math.exp(-dt * 5);
@@ -4906,10 +4929,13 @@ const Media = (() => {
         if (Math.abs(d) > (key === 'x' || key === 'y' ? 0.2 : 0.0008)) moving = true;
       }
       const y = cur.y + cy * (closing || cur.z < 1 ? 1 : 1 / cur.z);
-      if (live) window.Effetti.muovi(box, cur.g, { rx: cur.rx, zoom: cur.z, x: cur.x, y, w, metallo: 1, nitido: clamp(0.25 + (cur.z - 1) * 0.2, 0.25, 0.6), lx: cur.lx, ly: cur.ly });
+      const on = (now - nata) / 1000, luci = accensione(on, giaAccesa || prefersReducedMotion());
+      if (closing) spegne = Math.max(0, spegne - dt / 0.3);
+      luci.cinema *= spegne;
+      if (live) window.Effetti.muovi(box, cur.g, { rx: cur.rx, zoom: cur.z, x: cur.x, y, w, metallo: 1, nitido: clamp(0.1 + (cur.z - 1) * 0.12, 0.1, 0.35), lx: cur.lx, ly: cur.ly, ...luci });
       else img.style.transform = `translate(${cur.x}px, ${y}px) scale(${cur.z})`;
       dlg.style.setProperty('--near', clamp((cur.z - 1) / 0.8, 0, 1).toFixed(3));
-      if (moving || fingers.size || (!prefersReducedMotion() && to.z < 1.05) || now < idle) raf = requestAnimationFrame(step); else last = 0;
+      if (moving || fingers.size || on < ACCESA || (!prefersReducedMotion() && to.z < 1.05) || now < idle) raf = requestAnimationFrame(step); else last = 0;
     };
     const run = () => { if (!raf && open) raf = requestAnimationFrame(step); };
     const touch = (ms = 3500) => { idle = performance.now() + ms; sway = 0; run(); };
@@ -4949,6 +4975,7 @@ const Media = (() => {
       const tela = box.querySelector('canvas');
       if (!tela.inSala) { tela.inSala = true; tela.addEventListener('webglcontextlost', () => { live = false; box.classList.remove('is-live'); }); }
       live = true;
+      nata = performance.now(); giaAccesa = !!from; spegne = 1;
       last = 0; run();
       requestAnimationFrame(() => requestAnimationFrame(() => { if (my === turn && live) box.classList.add('is-live'); }));
     }
