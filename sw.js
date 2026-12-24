@@ -5,8 +5,8 @@
    e quanto pesa. Quando esce una versione nuova si scaricano soltanto i file con l'impronta diversa.
    ===================================================================== */
 /*INIZIO*/
-const VERSIONE = 2735;
-const PESO = 13347548;
+const VERSIONE = 2728;
+const PESO = 13334997;
 const LISTA = {
   'manifest.webmanifest': ['a743300929', 650],
   'assets/apple-touch-icon.png': ['252fe8fa07', 35315],
@@ -192,9 +192,9 @@ const LISTA = {
   'assets/storie/14.webp': ['d1421f83e1', 140990],
   'assets/storie/15.webp': ['13768042f8', 97420],
   'css/style.css': ['1395183137', 268211],
-  'effetti/dati.js': ['f4370e05fd', 5263],
-  'effetti/effetti.js': ['0ccbf0b0b3', 15223],
-  'effetti/rilievo.js': ['5fe768b982', 25463],
+  'effetti/dati.js': ['2997612d6b', 4961],
+  'effetti/effetti.js': ['a48dca5532', 10247],
+  'effetti/rilievo.js': ['263371d92d', 20347],
   'effetti/scene.js': ['5901990578', 10584],
   'effetti/img/armature/hulkbuster-rilievo.webp': ['29f8dc1c59', 29716],
   'effetti/img/armature/hulkbuster.webp': ['b62fe626e2', 320672],
@@ -212,7 +212,7 @@ const LISTA = {
   'effetti/img/armature/mark-50.webp': ['57a775c996', 138022],
   'effetti/img/armature/mark-85-rilievo.webp': ['ed348c9168', 13200],
   'effetti/img/armature/mark-85.webp': ['cb035f5d82', 134992],
-  'js/app.js': ['1ed223aa9e', 326023],
+  'js/app.js': ['1bbf870dfe', 323866],
 };
 /*FINE*/
 

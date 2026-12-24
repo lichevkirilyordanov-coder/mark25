@@ -8,9 +8,7 @@ window.DATI = {
     {"file": "armature/mark-42", "nome": "Mark 42", "r": 0.4558, "sagoma": 1, "fondo": [98, 88, 70]},
     {"file": "armature/hulkbuster", "nome": "Hulkbuster", "r": 0.9362, "sagoma": 1, "fondo": [105, 64, 69]},
     {"file": "armature/mark-50", "nome": "Mark 50", "r": 0.3922, "sagoma": 1, "fondo": [109, 59, 65]},
-    {"file": "armature/mark-85", "nome": "Mark 85", "r": 0.4418, "sagoma": 1, "fondo": [105, 63, 68], "viola": 1, // la sua foto ha riflessi viola sul contorno: da girata si tolgono
-     // luci: x, y, larghezza, altezza, gruppo (0 reattore, 1 occhi), gradi
-     "luci": [[0.524, 0.2306, 0.03, 0.027, 0], [0.4243, 0.06, 0.0119, 0.0042, 1, 12], [0.5235, 0.0616, 0.0115, 0.0044, 1, -6], [0.319, 0.166, 0.011, 0.012, 0], [0.658, 0.164, 0.011, 0.012, 0]]},
+    {"file": "armature/mark-85", "nome": "Mark 85", "r": 0.4418, "sagoma": 1, "fondo": [105, 63, 68]},
     {"file": "armature/grigia", "nome": "Grigia", "r": 0.7022, "sagoma": 0, "fondo": [76, 92, 82], "strati": 1},
     {"file": "armature/dorata", "nome": "Dorata", "r": 0.7964, "sagoma": 0, "fondo": [116, 92, 53], "strati": 1},
     {"file": "armature/rosso-oro", "nome": "Rosso e oro", "r": 1.0149, "sagoma": 0, "fondo": [98, 95, 70], "strati": 1},

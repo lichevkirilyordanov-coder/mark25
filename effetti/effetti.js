@@ -7,7 +7,6 @@
 //   Effetti.muovi(el, giro)    con data-comando="esterno": giro da -0.75 a 0.75, lo decide il sito
 //   Effetti.muovi(el, giro, posa) posa facoltativa { rx, zoom, x, y, w, metallo, nitido, lx, ly }: inclinazione, vicinanza,
 //                              spostamento in pixel, larghezza di partenza, riflessi, nitidezza, posizione della luce
-//                              cinema, reattore, occhi (0..1): solo per le armature con "luci" in dati.js
 //   data-pieno                 il canvas occupa tutto l'elemento (vista a schermo intero, dove si può ingrandire)
 //   data-manuale               lo accende e lo spegne solo il sito: il motore non lo sceglie da solo quando è in vista
 //   Effetti.spegni()           toglie il canvas e libera la memoria grafica
@@ -38,60 +37,10 @@
     if (new URL(u).origin !== location.origin) img.crossOrigin = 'anonymous';
     img.src = u; await img.decode(); return R.trama(img, mappa);
   }
-  // Armature intere: la profondità si ripulisce una volta, al caricamento. Tre cose rovinavano i bordi da girate:
-  // i valori sbagliati fuori dalla sagoma (contorno seghettato), i gradini della mappa (a 256 livelli) e i salti troppo
-  // ripidi, che stiravano l'immagine. PENDENZA è il massimo ammesso: sotto 1.7 nessuna parte si ripiega sull'altra.
-  const PENDENZA = 1.25;
-  async function modella(nome) {
-    const [img, map] = await Promise.all([nome, nome + '-rilievo'].map(async n => { const i = new Image(); i.src = base + n + '.webp'; await i.decode(); return i; }));
-    const w = map.naturalWidth, h = map.naturalHeight, n = w * h, k = document.createElement('canvas'); k.width = w; k.height = h;
-    const x = k.getContext('2d', { willReadFrequently: true });
-    x.drawImage(map, 0, 0); const M = x.getImageData(0, 0, w, h).data;
-    x.clearRect(0, 0, w, h); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, w, h); const A = x.getImageData(0, 0, w, h).data;
-    // dentro la sagoma, un paio di punti lontano dal contorno; da lì i valori buoni si allargano verso fuori
-    const da = new Int32Array(n).fill(-1), coda = new Int32Array(n); let q = 0, e = 0;
-    const pieno = (i, j) => i >= 0 && j >= 0 && i < w && j < h && A[(j * w + i) * 4 + 3] > 200;
-    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (pieno(i, j) && pieno(i - 2, j) && pieno(i + 2, j) && pieno(i, j - 2) && pieno(i, j + 2)) { const p = j * w + i; da[p] = p; coda[e++] = p; }
-    while (q < e) {
-      const p = coda[q++], i = p % w;
-      if (i > 0 && da[p - 1] < 0) { da[p - 1] = da[p]; coda[e++] = p - 1; }
-      if (i < w - 1 && da[p + 1] < 0) { da[p + 1] = da[p]; coda[e++] = p + 1; }
-      if (p >= w && da[p - w] < 0) { da[p - w] = da[p]; coda[e++] = p - w; }
-      if (p < n - w && da[p + w] < 0) { da[p + w] = da[p]; coda[e++] = p + w; }
-    }
-    let z = new Float32Array(n), t = new Float32Array(n);
-    for (let p = 0; p < n; p++) z[p] = M[(da[p] < 0 ? p : da[p]) * 4 + 2] / 255;
-    const sfuma = (a, b, passo, lungo, giro, salto) => { // media mobile di 5 punti
-      for (let r = 0; r < giro; r++) for (let i = 0; i < lungo; i++) { const o = r * salto; let m = 0; for (let d = -2; d <= 2; d++) m += a[o + Math.max(0, Math.min(lungo - 1, i + d)) * passo]; b[o + i * passo] = m / 5; }
-    };
-    const liscia = (a, volte) => { for (let r = 0; r < volte; r++) { sfuma(a, t, 1, w, h, w); sfuma(t, a, w, h, w, 1); } return a; };
-    liscia(z, 2);
-    // lungo il contorno la profondità cambia piano, così il profilo resta dritto quando gira
-    const largo = liscia(z.slice(), 14), bordo = new Float32Array(n);
-    for (let p = 0; p < n; p++) bordo[p] = da[p] === p ? 0 : 1;
-    liscia(bordo, 8);
-    for (let p = 0; p < n; p++) { const k = Math.min(1, bordo[p] * 2.2); z[p] += (largo[p] - z[p]) * k; }
-    // limite di pendenza: media tra il profilo più basso e il più alto che la rispettano (in verticale il doppio, lì non si gira)
-    const L = PENDENZA / (w * .42), V = L * 2, D = Math.hypot(L, V) * .95, su = z.slice(), giu = z.slice();
-    for (const [a, s] of [[su, 1], [giu, -1]]) {
-      const f = (p, r, c) => { const y = a[r] + s * c; if (s > 0 ? y < a[p] : y > a[p]) a[p] = y; };
-      for (let g = 0; g < 2; g++) {
-        for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const p = j * w + i; if (i) f(p, p - 1, L); if (j) { f(p, p - w, V); if (i) f(p, p - w - 1, D); if (i < w - 1) f(p, p - w + 1, D); } }
-        for (let j = h - 1; j >= 0; j--) for (let i = w - 1; i >= 0; i--) { const p = j * w + i; if (i < w - 1) f(p, p + 1, L); if (j < h - 1) { f(p, p + w, V); if (i < w - 1) f(p, p + w + 1, D); if (i) f(p, p + w - 1, D); } }
-      }
-    }
-    // l'orientamento delle superfici, sfumato: i volumi prendono la luce senza macchie
-    const X = new Float32Array(n), Y = new Float32Array(n), Z = new Float32Array(n);
-    for (let p = 0; p < n; p++) { const d = (da[p] < 0 ? p : da[p]) * 4; X[p] = M[d] / 255; Y[p] = M[d + 1] / 255; Z[p] = (su[p] + giu[p]) / 2; }
-    liscia(X, 4); liscia(Y, 4); liscia(Z, 2);
-    const F = new Float32Array(n * 4);
-    for (let p = 0; p < n; p++) { F[p * 4] = X[p]; F[p * 4 + 1] = Y[p]; F[p * 4 + 2] = Z[p]; F[p * 4 + 3] = 1; }
-    return R.tramaDati(F, w, h);
-  }
   async function carica(v) {
     if (trame.has(v.file)) { const t = trame.get(v.file); trame.delete(v.file); trame.set(v.file, t); return t; }
     const nomi = v.strati ? ['-figura', '-rilievo', '-sfondo'] : ['', '-rilievo'];
-    const [nitida, rilievo, sfondo] = await Promise.all(nomi.map(n => (n === '-rilievo' && v.sagoma && !v.strati ? modella(v.file).catch(() => prendi(v.file + n, true)) : prendi(v.file + n, n === '-rilievo'))));
+    const [nitida, rilievo, sfondo] = await Promise.all(nomi.map(n => prendi(v.file + n, n === '-rilievo')));
     if (SCENE[v.file] && !pagina) pagina = await prendi(PAGINA);
     const t = { nitida, rilievo, sfondo }; trame.set(v.file, t);
     while (trame.size > 2) { const [k, x] = trame.entries().next().value; trame.delete(k); Object.values(x).forEach(y => y && R.libera(y)); }
@@ -119,15 +68,7 @@
       spinta: o.rilievo === false ? 0 : w * (v.sagoma ? .42 : .2), pagina, libro: !s ? 0 : aperto ? 2 : 1,
       apre: aperto ? .1 + .3 * a : .02 + .5 * Math.sin(Math.min(a, .5) * Math.PI) * (a > .5 ? 1.35 - a * .7 : 1)
     };
-    c.metallo = posa.metallo; c.nitido = posa.nitido; c.lx = posa.lx; c.ly = posa.ly; c.rx = posa.rx || 0; c.pulisci = v.viola || 0;
-    if (v.luci && posa.cinema) { // luce da cinema: il quinto numero dice di che gruppo è la lampada (0 reattore, 1 occhi)
-      v.lampade = v.lampade || new Float32Array(20).map((_, i) => (v.luci[i >> 2] || [])[i % 4] || 0);
-      c.cinema = posa.cinema; c.lampade = v.lampade;
-      c.accese = new Float32Array(10).map((_, i) => {
-        const l = v.luci[i >> 1]; if (!l) return 0;
-        return i % 2 ? (l[5] || 0) * Math.PI / 180 : (l[4] ? posa.occhi : posa.reattore) || 0;
-      });
-    }
+    c.metallo = posa.metallo; c.nitido = posa.nitido; c.lx = posa.lx; c.ly = posa.ly; c.rx = posa.rx || 0;
     if (posa.w) { c.w = posa.w * (posa.zoom || 1); c.h = c.w / v.r; c.x = posa.x || 0; c.y = -(posa.y || 0); c.z = 0; c.spinta = c.w * .42; }
     if (c.sfondo && !c.scena) c.scena = { }; // figura ferma, senza effetti
     R.pulisci(); if (o.ombra !== false) R.ombra(c, c.y - c.h / 2 - 8); R.carta(c);
