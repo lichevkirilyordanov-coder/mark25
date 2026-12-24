@@ -5589,3 +5589,37 @@ button.mx-arm-art:active .ril { transform: scale(0.97); }
 .bb-text::first-letter { float: none; margin: 0; font: inherit; color: inherit; }
 /* l'alone dietro al volume si vedeva come un rettangolo grigio */
 .book-glow { display: none; }
+
+/* =====================================================================
+   RILIEVO · la figura ritagliata sta sollevata sopra la pagina ed esce dal bordo
+   --alto: quanto è sollevata. --pop: quanto è uscita. --apre: si richiude quando l'albo gira
+   ===================================================================== */
+.ril-clip { --k: calc(var(--pop, 1) * var(--apre, 1)); }
+.cv-box { --alto: calc(var(--w) * 0.15); }
+.dh .comic { --alto: calc(min(56vw, 250px, 38dvh * 2 / 3) * 0.15); }
+.book-cover { --alto: 30px; }
+.cover-box, .ril { --alto: 20px; }
+.viewer-art .ril { --alto: 46px; }
+.arm-art .ril { --alto: 36px; }
+.msg-pic .ril { --alto: 12px; }
+.resume-cover.is-ril { --alto: 14px; }
+.ril-clip, .comic > .ril-clip, .book-cover > .ril-clip { transform-style: preserve-3d; transform: translateZ(var(--t, 0px)); -webkit-backface-visibility: visible; backface-visibility: visible; }
+.ril-carta, .ril-su, .ril-taglio { position: absolute; inset: 0; display: block; }
+.ril-carta, .ril-su { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.ril-carta { overflow: hidden; border-radius: inherit; transform: translateZ(0.3px); }
+.ril-su { transform: translate(calc(var(--px, 0) * var(--ax) * var(--k)), calc(var(--py, 0) * var(--ay) * var(--k))) translateZ(calc(1px + var(--alto, 20px) * var(--su) * var(--k))) scale(calc(1 + (var(--s) - 1) * var(--k))); }
+.ril-clip .ril-su .ril-fig, .ril .ril-clip .ril-su .ril-fig, .is-fumetti .mx-arm-art .ril .ril-su .ril-fig { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: none; transition: none; animation: none; }
+.ril-buio, .ril-clip .ril-ombra { position: absolute; inset: 0; animation: none; transition: none; -webkit-mask-position: center; mask-position: center; -webkit-mask-size: cover; mask-size: cover; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.ril-buio { background: #050506; opacity: calc(0.84 * min(1, var(--k))); }
+/* l'ombra cade a destra e in basso, e si allunga o si accorcia girando l'albo */
+.ril-clip .ril-ombra { opacity: calc(0.78 * min(1, var(--k))); transform: translate(calc((5.5% - var(--px, 0) * 2.6%) * var(--k)), calc((4% - var(--py, 0) * 1.6%) * var(--k))) scale(calc(1 + (var(--s) - 1) * 0.5 * var(--k))); }
+.is-salto.ril-clip, .is-salto > .ril-clip { animation: ril-salto 0.75s 0.16s cubic-bezier(0.3, 1.7, 0.45, 1) backwards; }
+@media (prefers-reduced-motion: reduce) { .is-salto.ril-clip, .is-salto > .ril-clip { animation: none; } }
+/* le copertine piccole: si gira tutto il riquadro, seguendo la fila che scorre o il mouse */
+.ril, .arm-art, .cover-box { transform-style: preserve-3d; }
+.cover-box { transform: perspective(620px) rotateX(calc(var(--py, 0) * -10deg)) rotateY(calc(var(--px, 0) * 16deg)); }
+.cover-card:active .cover-box { transform: perspective(620px) rotateY(calc(var(--px, 0) * 13deg)) scale(0.97); }
+@media (hover: hover) { #story-list .cover-card:hover .cover-box { transform: perspective(620px) translateY(-5px) rotateX(calc(var(--py, 0) * -9deg)) rotateY(calc(var(--px, 0) * 16deg)); } }
+.arm-art { margin-top: 34px; margin-bottom: 44px; }
+.viewer-art:has(.ril) { margin-bottom: 40px; }
+.resume.is-book .resume-cover.is-ril, .resume .resume-cover.is-ril { transform-style: preserve-3d; transform: perspective(480px) rotate(-3deg) rotateY(14deg) rotateX(3deg); }

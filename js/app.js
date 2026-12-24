@@ -1014,7 +1014,7 @@ function livingObject(obj, stage) {
     const dt = Math.min(0.05, (now - (lastT || now)) / 1000);
     lastT = now;
     if (mode === 'mouse' && now - lastMouse > 3000) mode = 'idle';
-    if (mode === 'idle') { p.tx = Math.sin(now / 2300) * 0.35; p.ty = Math.sin(now / 3100) * 0.2; }
+    if (mode === 'idle') { p.tx = Math.sin(now / 1900) * 0.55; p.ty = Math.sin(now / 2700) * 0.35; }
     // a passi piccoli: la molla resta stabile anche quando il telefono perde qualche fotogramma
     for (let left = dt; left > 0; left -= 0.012) {
       const d = Math.min(left, 0.012);
@@ -1026,7 +1026,9 @@ function livingObject(obj, stage) {
       p.vf += (p.kf * (p.tf - p.f) - cf * p.vf) * d; p.f += p.vf * d;
     }
     obj.style.setProperty('--flip', `${p.f.toFixed(2)}deg`);
-    const nowBack = Math.cos(p.f * Math.PI / 180) < 0;
+    const giro = Math.cos(p.f * Math.PI / 180), nowBack = giro < 0;
+    // girandolo la figura resta fuori e lo segue; rientra solo quando è quasi di taglio
+    obj.style.setProperty('--apre', Math.max(0, Math.min(1, giro / 0.22)).toFixed(3));
     if (nowBack !== back) side(nowBack);
     obj.style.setProperty('--rx', p.x.toFixed(3));
     obj.style.setProperty('--ry', p.y.toFixed(3));
@@ -1072,46 +1074,47 @@ function livingObject(obj, stage) {
    ritagliata, un po' più grande, che esce dal riquadro e copre quella stampata. Le figure stanno in assets/rilievo/
    (<nome>-davanti; le copertine dell'Archivio sono n01…n15). Un'immagine che non è qui si vede piatta, come prima.
    [larghezza, altezza, origine x %, origine y %, ingrandimento, lati dove la figura è già tagliata dalla tavola].
-   Origine e ingrandimento sono calcolati: di più, e sotto spunterebbe la figura stampata (si vede doppio) */
+   La figura è piatta e nitida, sollevata dalla pagina e più grande del disegno: esce dal bordo. Al suo posto, sulla carta,
+   resta un'ombra piena: copre quella stampata, che altrimenti si vedrebbe doppia */
 const RILIEVO = {
-  'n01': [732, 1060, 40, 40, 1.07, ''],
-  'n02': [900, 1312, 50, 60, 1.03, ''],
-  'n03': [400, 586, 40, 50, 1.04, ''],
-  'n04': [258, 397, 50, 100, 1.07, 'blr'],
-  'n05': [400, 615, 50, 60, 1.03, ''],
-  'n06': [400, 615, 0, 40, 1.02, 'l'],
-  'n07': [323, 500, 40, 60, 1.03, ''],
-  'n08': [399, 501, 40, 100, 1.07, 'b'],
-  'n09': [323, 500, 30, 100, 1.03, 'blr'],
-  'n10': [900, 1384, 100, 100, 1.012, 'br'],
-  'n11': [839, 1280, 100, 70, 1.02, 'r'],
-  'n12': [550, 835, 100, 100, 1.012, 'br'],
-  'n13': [323, 500, 0, 90, 1.07, 'l'],
-  'n14': [650, 1000, 60, 40, 1.03, ''],
-  'n15': [665, 1000, 70, 40, 1.07, ''],
-  'arctic': [900, 591, 60, 70, 1.02, ''],
-  'bleeding-edge': [593, 900, 60, 40, 1.02, ''],
-  'dorata': [399, 501, 50, 20, 1.05, ''],
-  'extremis': [593, 900, 60, 100, 1.02, 'b'],
-  'grigia': [250, 356, 50, 40, 1.03, ''],
-  'hulkbuster-fumetto': [658, 1000, 50, 100, 1.02, 'b'],
-  'infamous': [657, 892, 30, 100, 1.07, 'b'],
-  'iron-man-2020': [653, 1000, 50, 70, 1.07, ''],
-  'iron-monger': [671, 1000, 100, 40, 1.012, 'r'],
-  'iron-spider': [656, 1000, 40, 70, 1.07, ''],
-  'ironheart': [650, 1000, 60, 50, 1.02, ''],
-  'modular': [363, 550, 50, 100, 1.02, 'b'],
-  'rescue': [660, 1000, 70, 50, 1.04, ''],
-  'rosso-oro': [612, 603, 0, 100, 1.012, 'bl'],
-  'silver-centurion': [495, 619, 40, 40, 1.03, ''],
-  'space': [661, 1000, 100, 100, 1.012, 'br'],
-  'stealth': [756, 1000, 60, 60, 1.04, ''],
-  'superior': [633, 801, 50, 100, 1.012, 'b'],
-  'telepresence': [359, 557, 60, 100, 1.03, 'b'],
-  'thorbuster': [506, 780, 20, 100, 1.012, 'b'],
-  'uru': [595, 795, 100, 100, 1.012, 'br'],
-  'war-machine': [695, 1000, 0, 100, 1.012, 'bl'],
-  'libro': [500, 756, 60, 60, 1.03, '']
+  'n01': [732, 1060, 71, 56, 1.15, ''],
+  'n02': [900, 1312, 10, 80, 1.07, ''],
+  'n03': [400, 586, 89, 25, 1.133, ''],
+  'n04': [258, 397, 0, 100, 1.07, 'blr'],
+  'n05': [400, 615, 46, 17, 1.15, ''],
+  'n06': [400, 615, 0, 24, 1.15, 'l'],
+  'n07': [323, 500, 33, 16, 1.104, ''],
+  'n08': [399, 501, 52, 100, 1.15, 'b'],
+  'n09': [323, 500, 50, 100, 1.07, 'blr'],
+  'n10': [900, 1384, 100, 100, 1.098, 'br'],
+  'n11': [839, 1280, 100, 14, 1.098, 'r'],
+  'n12': [550, 835, 100, 100, 1.07, 'br'],
+  'n13': [323, 500, 0, 42, 1.15, 'l'],
+  'n14': [650, 1000, 54, 100, 1.08, ''],
+  'n15': [665, 1000, 40, 70, 1.08, ''],
+  'arctic': [900, 591, 50, 45, 1.05, ''],
+  'bleeding-edge': [593, 900, 13, 67, 1.07, ''],
+  'dorata': [399, 501, 50, 55, 1.118, ''],
+  'extremis': [593, 900, 85, 100, 1.072, 'b'],
+  'grigia': [250, 356, 60, 69, 1.101, ''],
+  'hulkbuster-fumetto': [658, 1000, 55, 100, 1.092, 'b'],
+  'infamous': [657, 892, 60, 100, 1.07, 'b'],
+  'iron-man-2020': [653, 1000, 52, 9, 1.07, ''],
+  'iron-monger': [671, 1000, 100, 10, 1.07, 'r'],
+  'iron-spider': [656, 1000, 38, 17, 1.129, ''],
+  'ironheart': [650, 1000, 53, 24, 1.123, ''],
+  'modular': [363, 550, 46, 100, 1.15, 'b'],
+  'rescue': [660, 1000, 60, 95, 1.15, ''],
+  'rosso-oro': [612, 603, 0, 100, 1.139, 'bl'],
+  'silver-centurion': [495, 619, 50, 40, 1.06, ''],
+  'space': [661, 1000, 100, 100, 1.07, 'br'],
+  'stealth': [756, 1000, 93, 28, 1.07, ''],
+  'superior': [633, 801, 0, 100, 1.07, 'b'],
+  'telepresence': [359, 557, 54, 100, 1.128, 'b'],
+  'thorbuster': [506, 780, 26, 100, 1.07, 'b'],
+  'uru': [595, 795, 100, 100, 1.079, 'br'],
+  'war-machine': [695, 1000, 0, 100, 1.07, 'bl'],
+  'libro': [500, 756, 50, 82, 1.07, '']
 };
 const rilievoOf = (src) => {
   const m = /(storie|armature|assets)\/([\w-]+)\.webp$/.exec(src || '');
@@ -1125,18 +1128,17 @@ function rilievo(src, { alt = '', loading = 'lazy', cls = '' } = {}) {
   const [w, ht, ox, oy, sc, cut] = r.data;
   // dove la tavola taglia la figura, il taglio resta fermo sul bordo; sugli altri lati è libera di uscire
   const side = (k) => (cut.includes(k) ? '0' : '-30%');
-  const amp = (a, b) => (cut.includes(a) || cut.includes(b) ? '0.2%' : '0.4%');
   const file = (k) => `assets/rilievo/${r.key}-${k}.webp`; // solo la figura: lo sfondo è l'originale
   const dietro = h('img', { class: cls, src, alt, loading, decoding: 'async', draggable: 'false' });
-  const fig = h('img', { class: 'ril-fig', src: file('davanti'), alt: '', loading, decoding: 'async', draggable: 'false',
-    style: `transform-origin:${ox}% ${oy}%;--s:${sc};--sx:0%;--sy:0%;--ax:${amp('l', 'r')};--ay:${amp('t', 'b')}` });
-  // l'ombra a retino: la stessa sagoma, fatta di puntini, che resta indietro sulla carta. Arriva insieme alla figura
-  const ombra = h('span', { class: 'ril-ombra', style: fig.getAttribute('style') });
-  // la luce sulla figura: segue l'inclinazione e resta dentro la sua sagoma, così sembra un corpo e non un adesivo
-  const luce = h('span', { class: 'ril-luce', style: fig.getAttribute('style') });
-  const inked = () => { const u = `url("${fig.currentSrc || fig.src}")`; for (const e of [ombra, luce]) { e.style.webkitMaskImage = u; e.style.maskImage = u; } };
+  const fig = h('img', { class: 'ril-fig', src: file('davanti'), alt: '', loading, decoding: 'async', draggable: 'false' });
+  // sulla carta: il posto lasciato vuoto e l'ombra a retino, la stessa sagoma. Restano dentro la pagina
+  const buio = h('span', { class: 'ril-buio' }), ombra = h('span', { class: 'ril-ombra' });
+  const inked = () => { const u = `url("${fig.currentSrc || fig.src}")`; for (const e of [buio, ombra]) { e.style.webkitMaskImage = u; e.style.maskImage = u; } };
   if (fig.complete && fig.naturalWidth) inked(); else fig.addEventListener('load', inked, { once: true });
-  const davanti = h('span', { class: 'ril-clip', 'aria-hidden': 'true', style: `clip-path:inset(${side('t')} ${side('r')} ${side('b')} ${side('l')});--alza:${cut ? 2 : 4}px` }, ombra, fig, luce);
+  const davanti = h('span', { class: 'ril-clip', 'aria-hidden': 'true', style: `--s:${sc};--su:${cut ? 0.6 : 1};--ax:${/[lr]/.test(cut) ? 1 : 3.4}%;--ay:${/[tb]/.test(cut) ? 0.6 : 2.6}%` },
+    h('span', { class: 'ril-carta' }, ombra, buio),
+    h('span', { class: 'ril-su', style: `transform-origin:${ox}% ${oy}%` },
+      h('span', { class: 'ril-taglio', style: `clip-path:inset(${side('t')} ${side('r')} ${side('b')} ${side('l')})` }, fig)));
   // solo nelle viste grandi: le linee d'impatto, un attimo, quando la figura salta fuori
   const lampo = h('span', { class: 'ril-lampo', 'aria-hidden': 'true', style: `--ox:${ox}%;--oy:${Math.min(oy, 60)}%` });
   const flat = () => davanti.remove();
@@ -1235,7 +1237,7 @@ const evidenzia = (t) => t.split('*').map((p, i) => (i % 2 ? h('b', { text: p })
 
 function rilievoRail(rail) {
   if (prefersReducedMotion()) return;
-  let raf = 0;
+  let raf = 0, over = null;
   const upd = () => {
     raf = 0;
     const R = rail.getBoundingClientRect();
@@ -1245,6 +1247,8 @@ function rilievoRail(rail) {
       if (b.right < R.left - 60 || b.left > R.right + 60) continue;
       const x = Math.max(-1, Math.min(1, ((b.left + b.width / 2) - (R.left + R.width / 2)) / (R.width * 0.5)));
       li.style.setProperty('--px', x.toFixed(3));
+      // e scorrendo il sito su e giù le copertine si inclinano con lui
+      if (li !== over) li.style.setProperty('--py', Math.max(-1, Math.min(1, ((b.top + b.height / 2) / window.innerHeight) * 2 - 1)).toFixed(3));
       // al centro della fila la figura esce tutta, ai lati rientra nella tavola
       li.style.setProperty('--pop', Math.max(0.35, Math.min(1, 1.35 - Math.abs(x))).toFixed(3));
     }
@@ -1252,8 +1256,9 @@ function rilievoRail(rail) {
   const ask = () => { if (!raf) raf = requestAnimationFrame(upd); };
   rail.addEventListener('scroll', ask, { passive: true });
   if ('ResizeObserver' in window) new ResizeObserver(ask).observe(rail);
+  const suGiu = () => { if (rail.isConnected) ask(); else window.removeEventListener('scroll', suGiu, true); };
+  window.addEventListener('scroll', suGiu, { passive: true, capture: true });
   ask();
-  let over = null;
   const leave = () => { if (over) { over.classList.remove('is-tilt'); over.style.removeProperty('--py'); over = null; ask(); } };
   rail.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse') return;
