@@ -5,8 +5,8 @@
    e quanto pesa. Quando esce una versione nuova si scaricano soltanto i file con l'impronta diversa.
    ===================================================================== */
 /*INIZIO*/
-const VERSIONE = 2726;
-const PESO = 13332804;
+const VERSIONE = 2728;
+const PESO = 13334997;
 const LISTA = {
   'manifest.webmanifest': ['a743300929', 650],
   'assets/apple-touch-icon.png': ['252fe8fa07', 35315],
@@ -191,7 +191,7 @@ const LISTA = {
   'assets/storie/13.webp': ['bcc327c14a', 42000],
   'assets/storie/14.webp': ['d1421f83e1', 140990],
   'assets/storie/15.webp': ['13768042f8', 97420],
-  'css/style.css': ['0d903f26a6', 266987],
+  'css/style.css': ['1395183137', 268211],
   'effetti/dati.js': ['2997612d6b', 4961],
   'effetti/effetti.js': ['a48dca5532', 10247],
   'effetti/rilievo.js': ['263371d92d', 20347],
@@ -212,7 +212,7 @@ const LISTA = {
   'effetti/img/armature/mark-50.webp': ['57a775c996', 138022],
   'effetti/img/armature/mark-85-rilievo.webp': ['ed348c9168', 13200],
   'effetti/img/armature/mark-85.webp': ['cb035f5d82', 134992],
-  'js/app.js': ['bd3f0458c7', 322897],
+  'js/app.js': ['1bbf870dfe', 323866],
 };
 /*FINE*/
 

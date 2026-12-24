@@ -5975,9 +5975,30 @@ const Telefono = (() => {
 /* =====================================================================
    AVVIO
    ===================================================================== */
+/* iPhone, app dalla schermata Home: appena aperta è più corta dello schermo e si allunga entro un secondo (css, SCHERMO INTERO).
+   Si aspetta quel momento al buio, così l'intro non cambia misura mentre va. Se non si allunga, lo si segna e si parte lo stesso */
+function schermoIntero(via) {
+  const corta = () => {
+    const manca = window.screen.height - window.innerHeight; // la barra dell'ora è alta 44-62, una tastiera molto di più
+    return navigator.standalone === true && window.innerWidth === window.screen.width && manca > 20 && manca < 100;
+  };
+  const segna = () => document.documentElement.classList.toggle('is-corta', corta());
+  let partita = false;
+  const parti = () => {
+    if (partita) return;
+    partita = true;
+    segna();
+    window.addEventListener('resize', segna);
+    via();
+  };
+  if (!corta()) { parti(); return; }
+  window.addEventListener('resize', () => { if (!corta()) parti(); });
+  setTimeout(parti, 1000);
+}
+
 function boot() {
   if (storage.get('session', KEY_INTRO)) afterIntro();
   else Intro.start(afterIntroPlayed);
 }
 
-boot();
+schermoIntero(boot);

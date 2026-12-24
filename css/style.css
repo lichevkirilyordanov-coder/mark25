@@ -58,7 +58,7 @@ body {
   margin: 0;
   min-height: 100vh;
   min-height: 100dvh;
-  background: var(--bg);
+  background: #09090b; /* lo stesso nero di tutte le schermate: se in un angolo si vede lo sfondo, non stacca */
   color: var(--text);
   font-family: var(--font-text);
   font-size: var(--fs-md);
@@ -77,6 +77,17 @@ body::before {
   background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(185, 28, 28, 0.12), transparent 70%);
 }
 html.no-scroll, html.no-scroll body { overflow: hidden; }
+
+/* SCHERMO INTERO · su iPhone l'app aperta dalla schermata Home parte più corta dello schermo (manca l'altezza della
+   barra dell'ora) e sotto resta una fascia vuota: è un difetto di iOS (WebKit 313800). Se la pagina è alta quanto
+   lo schermo vero, iOS la allunga da solo. La misura si ferma allo schermo, così non si può scorrere a vuoto */
+html.is-app { min-height: min(100lvh, calc(100% + env(safe-area-inset-top, 0px))); }
+/* Se iOS non la allunga lo stesso (js/app.js, schermoIntero): la fascia non si può disegnare, ma la si fa sparire nel nero.
+   La stanghetta di iOS sta già lì sotto, quindi il margine in basso non serve più */
+html.is-corta { --safe-b: 0px; }
+.is-corta .intro::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; height: 22%; pointer-events: none; background: linear-gradient(transparent, #09090b 96%); }
+.is-corta .view.terminal::before { background: radial-gradient(90% 45% at 50% -5%, rgba(143, 227, 255, 0.1), transparent 70%); }
+.is-corta .dashboard::before { background: radial-gradient(120% 60% at 15% -10%, rgba(143, 227, 255, 0.09), transparent 60%); }
 /* Gli scrollIntoView non finiscono sotto la barra superiore */
 html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 72px); }
 
